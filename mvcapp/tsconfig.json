@@ -13,5 +13,5 @@
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
-, "app/home.tsx", "app/(tabs)/book.jsx", "app/login.jsx", "app/+not-found.tsx", "app/+html.tsx", "app/(tabs)/Home.tsx", "app/(tabs)/explore.tsx", "app/welcome.tsx"  ]
+, "app/home.tsx", "app/(tabs)/book.jsx", "app/login.jsx", "app/+not-found.tsx", "app/+html.tsx", "app/(tabs)/Home.tsx", "app/(tabs)/explore.tsx", "app/welcome.jsx"  ]
 }
