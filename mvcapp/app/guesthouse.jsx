@@ -30,12 +30,12 @@ const Guesthouse = () => {
   const [showCheckOutCalendar, setShowCheckOutCalendar] = useState(false);
   const [numberOfPersons, setNumberOfPersons] = useState('');
 
-  const handleDateSelect = (date, type) => {
-    if (type === 'checkIn') {
-      setCheckInDate(date);
+  const handleDateSelect = (date) => {
+    if (showCheckInCalendar) {
+      setCheckInDate(date.dateString);
       setShowCheckInCalendar(false);
-    } else if (type === 'checkOut') {
-      setCheckOutDate(date);
+    } else if (showCheckOutCalendar) {
+      setCheckOutDate(date.dateString);
       setShowCheckOutCalendar(false);
     }
   };
@@ -74,38 +74,42 @@ const Guesthouse = () => {
       />
 
       {/* Check-in Date Picker */}
-      <TouchableOpacity onPress={() => setShowCheckInCalendar(true)} accessible={true} accessibilityLabel="Check-in Date Picker">
+      <View style={styles.dateContainer}>
         <TextInput
-          style={styles.input}
-          placeholder="Check-in Date"
+          style={styles.dateInput}
+          placeholder="Check-in"
           placeholderTextColor="#b0b0b0"
           value={checkInDate ? new Date(checkInDate).toLocaleDateString() : ''}
           editable={false}
         />
-      </TouchableOpacity>
-
+        <TouchableOpacity onPress={() => setShowCheckInCalendar(true)} style={styles.dateButton}>
+          <Text style={styles.buttonText}>Add Date</Text>
+        </TouchableOpacity>
+      </View>
       <DatePickerModal 
         visible={showCheckInCalendar}
         onClose={() => setShowCheckInCalendar(false)}
-        onDaySelect={(day) => handleDateSelect(day.dateString, 'checkIn')}
+        onDaySelect={handleDateSelect}
         selectedDate={checkInDate}
       />
 
       {/* Check-out Date Picker */}
-      <TouchableOpacity onPress={() => setShowCheckOutCalendar(true)} accessible={true} accessibilityLabel="Check-out Date Picker">
+      <View style={styles.dateContainer}>
         <TextInput
-          style={styles.input}
-          placeholder="Check-out Date"
+          style={styles.dateInput}
+          placeholder="Check-out"
           placeholderTextColor="#b0b0b0"
           value={checkOutDate ? new Date(checkOutDate).toLocaleDateString() : ''}
           editable={false}
         />
-      </TouchableOpacity>
-
+        <TouchableOpacity onPress={() => setShowCheckOutCalendar(true)} style={styles.dateButton}>
+          <Text style={styles.buttonText}>Add Date</Text>
+        </TouchableOpacity>
+      </View>
       <DatePickerModal 
         visible={showCheckOutCalendar}
         onClose={() => setShowCheckOutCalendar(false)}
-        onDaySelect={(day) => handleDateSelect(day.dateString, 'checkOut')}
+        onDaySelect={handleDateSelect}
         selectedDate={checkOutDate}
       />
 
@@ -149,6 +153,29 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     paddingHorizontal: 10,
     borderRadius: 5,
+  },
+  dateContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  dateInput: {
+    flex: 1,
+    height: 40,
+    borderColor: '#ccc',
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    borderRadius: 5,
+  },
+  dateButton: {
+    backgroundColor: '#007bff',
+    padding: 10,
+    borderRadius: 5,
+    marginLeft: 10,
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 14,
   },
   uploadButton: {
     backgroundColor: '#007bff',

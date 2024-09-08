@@ -1,10 +1,41 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, Button, StyleSheet, TouchableOpacity, Platform } from 'react-native';
-import { useRouter } from 'expo-router';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { View, Text, TextInput, Button, StyleSheet, Pressable, Modal } from 'react-native';
+import { Calendar } from 'react-native-calendars';
+import { useNavigation } from '@react-navigation/native';
+
+const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
+  <Modal transparent={true} visible={visible} animationType="slide" onRequestClose={onClose}>
+    <View style={styles.modalContainer}>
+      <View style={styles.calendarContainer}>
+        <Calendar
+          onDayPress={(day) => {
+            onDateSelect(day.dateString);
+            onClose();
+          }}
+          theme={{
+            backgroundColor: 'white', // Background color of the calendar
+            calendarBackground: 'white', // Background color of the calendar
+            textSectionTitleColor: 'black', // Color of the month title
+            selectedDayBackgroundColor: 'blue', // Color of the selected day
+            selectedDayTextColor: 'white', // Color of the text on the selected day
+            todayTextColor: 'red', // Color of the text for today
+            dayTextColor: 'black', // Color of the text for days
+            textDisabledColor: '#d9e1e8', // Color of the disabled text
+            arrowColor: 'black', // Color of the arrows
+            monthTextColor: 'black', // Color of the month text
+            indicatorColor: 'blue', // Color of the indicator
+          }}
+        />
+        <Pressable style={styles.closeButton} onPress={onClose}>
+          <Text style={styles.closeButtonText}>Close</Text>
+        </Pressable>
+      </View>
+    </View>
+  </Modal>
+);
 
 const Alumni = () => {
-  const router = useRouter();
+  const navigation = useNavigation();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [checkInDate, setCheckInDate] = useState(null);
@@ -13,14 +44,11 @@ const Alumni = () => {
   const [showCheckInPicker, setShowCheckInPicker] = useState(false);
   const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
 
-  const handleDateChange = (event, selectedDate, type) => {
-    const currentDate = selectedDate || (type === 'checkIn' ? checkInDate : checkOutDate);
+  const handleDateSelect = (date, type) => {
     if (type === 'checkIn') {
-      setShowCheckInPicker(false);
-      setCheckInDate(currentDate);
+      setCheckInDate(date);
     } else {
-      setShowCheckOutPicker(false);
-      setCheckOutDate(currentDate);
+      setCheckOutDate(date);
     }
   };
 
@@ -32,10 +60,6 @@ const Alumni = () => {
       Check-out Date: ${checkOutDate ? checkOutDate.toLocaleDateString() : ''}
       Number of Persons: ${numberOfPersons}
     `);
-  };
-
-  const handleBack = () => {
-    router.back();
   };
 
   return (
@@ -58,40 +82,44 @@ const Alumni = () => {
       />
 
       {/* Check-in Date Picker */}
-      <TouchableOpacity onPress={() => setShowCheckInPicker(true)} style={styles.datePickerButton}>
+      <View style={styles.dateContainer}>
         <TextInput
-          style={styles.input}
-          placeholder="Check-in Date"
+          style={styles.dateInput}
+          placeholder="Check-in"
           placeholderTextColor="#b0b0b0"
           value={checkInDate ? checkInDate.toLocaleDateString() : ''}
           editable={false}
         />
-      </TouchableOpacity>
+        <Pressable onPress={() => setShowCheckInPicker(true)} style={styles.dateButton}>
+          <Text style={styles.buttonText}>Add Date</Text>
+        </Pressable>
+      </View>
       {showCheckInPicker && (
-        <DateTimePicker
-          value={checkInDate || new Date()}
-          mode="date"
-          display={Platform.OS === 'ios' ? 'inline' : 'default'}
-          onChange={(event, selectedDate) => handleDateChange(event, selectedDate, 'checkIn')}
+        <CustomDatePicker
+          visible={showCheckInPicker}
+          onClose={() => setShowCheckInPicker(false)}
+          onDateSelect={(date) => handleDateSelect(new Date(date), 'checkIn')}
         />
       )}
 
       {/* Check-out Date Picker */}
-      <TouchableOpacity onPress={() => setShowCheckOutPicker(true)} style={styles.datePickerButton}>
+      <View style={styles.dateContainer}>
         <TextInput
-          style={styles.input}
-          placeholder="Check-out Date"
+          style={styles.dateInput}
+          placeholder="Check-out"
           placeholderTextColor="#b0b0b0"
           value={checkOutDate ? checkOutDate.toLocaleDateString() : ''}
           editable={false}
         />
-      </TouchableOpacity>
+        <Pressable onPress={() => setShowCheckOutPicker(true)} style={styles.dateButton}>
+          <Text style={styles.buttonText}>Add Date</Text>
+        </Pressable>
+      </View>
       {showCheckOutPicker && (
-        <DateTimePicker
-          value={checkOutDate || new Date()}
-          mode="date"
-          display={Platform.OS === 'ios' ? 'inline' : 'default'}
-          onChange={(event, selectedDate) => handleDateChange(event, selectedDate, 'checkOut')}
+        <CustomDatePicker
+          visible={showCheckOutPicker}
+          onClose={() => setShowCheckOutPicker(false)}
+          onDateSelect={(date) => handleDateSelect(new Date(date), 'checkOut')}
         />
       )}
 
@@ -104,15 +132,15 @@ const Alumni = () => {
         onChangeText={setNumberOfPersons}
       />
 
-      <TouchableOpacity style={styles.uploadButton} onPress={() => { /* Future functionality */ }}>
+      <Pressable style={styles.uploadButton} onPress={() => { /* Future functionality */ }}>
         <Text style={styles.uploadButtonText}>Upload Receipt</Text>
-      </TouchableOpacity>
+      </Pressable>
 
       <Button title="Book Room" onPress={handleBookRoom} />
 
-      <TouchableOpacity style={styles.backButton} onPress={handleBack}>
+      <Pressable style={styles.backButton} onPress={() => navigation.goBack()}>
         <Text style={styles.backButtonText}>Back to Booking</Text>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 };
@@ -136,6 +164,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 5,
   },
+  dateContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  dateInput: {
+    flex: 1,
+    height: 40,
+    borderColor: '#ccc',
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    borderRadius: 5,
+  },
+  dateButton: {
+    backgroundColor: '#007bff',
+    padding: 10,
+    borderRadius: 5,
+    marginLeft: 10,
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 14,
+  },
   uploadButton: {
     backgroundColor: '#007bff',
     padding: 15,
@@ -158,8 +209,28 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 16,
   },
-  datePickerButton: {
-    marginBottom: 15,
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  calendarContainer: {
+    backgroundColor: 'white',
+    borderRadius: 10,
+    padding: 20,
+    width: '80%',
+    alignItems: 'center',
+  },
+  closeButton: {
+    marginTop: 15,
+    padding: 10,
+    backgroundColor: '#007bff',
+    borderRadius: 5,
+  },
+  closeButtonText: {
+    color: '#fff',
+    fontSize: 16,
   },
 });
 
