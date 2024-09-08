@@ -1,21 +1,21 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import FontAwesome from 'react-native-vector-icons/FontAwesome'; // Import FontAwesome from react-native-vector-icons
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
 
 const _layout = () => {
   return (
     <Tabs
       screenOptions={{
         tabBarStyle: {
-          height: 60, // Adjust the height to make it shorter
-          paddingBottom: 5, // Reduce padding to bring buttons closer
-          paddingTop: 5, // Reduce padding to bring buttons closer
+          height: 60,
+          paddingBottom: 5,
+          paddingTop: 5,
         },
         tabBarLabelStyle: {
-          fontSize: 12, // Adjust the font size if needed
+          fontSize: 12,
         },
         tabBarItemStyle: {
-          marginHorizontal: -5, // Adjust horizontal margins for closer buttons
+          marginHorizontal: -5,
         },
       }}
     >

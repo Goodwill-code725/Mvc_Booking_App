@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, Button, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 
 export default function LoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false); // State for Remember Me checkbox
   const router = useRouter();
 
   const handleLogin = () => {
@@ -15,20 +16,44 @@ export default function LoginScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Login</Text>
+      
+      {/* Username Field with Label */}
+      <Text style={styles.label}>Email</Text>
       <TextInput
         style={styles.input}
-        placeholder="Username"
+        placeholder="Enter your email"
         value={username}
         onChangeText={setUsername}
       />
+      
+      {/* Password Field with Label */}
+      <Text style={styles.label}>Password</Text>
       <TextInput
         style={styles.input}
-        placeholder="Password"
+        placeholder="Enter your password"
         value={password}
         onChangeText={setPassword}
         secureTextEntry 
       />
-      <Button title="Login" onPress={handleLogin} />
+
+      {/* Remember Me Checkbox */}
+      <View style={styles.checkboxContainer}>
+        <TouchableOpacity
+          onPress={() => setRememberMe(!rememberMe)} // Toggle remember me state
+          style={[styles.checkbox, rememberMe && styles.checkedCheckbox]} // Conditional styling
+        >
+          {rememberMe && <Text style={styles.checkmark}>✔</Text>}
+        </TouchableOpacity>
+        <Text style={styles.checkboxLabel}>Remember Me</Text>
+      </View>
+
+      {/* Custom Login Button */}
+      <TouchableOpacity
+        style={styles.loginButton}
+        onPress={handleLogin}
+      >
+        <Text style={styles.loginButtonText}>Login</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -38,14 +63,19 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: 16,
-    backgroundColor: '#213a57',  // Set background color to #213a57
+    backgroundColor: '#213a57',
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 20,
     textAlign: 'center',
-    color: '#fff',  // Set text color to white for better contrast
+    color: '#fff',
+  },
+  label: {
+    fontSize: 16,
+    color: '#fff',
+    marginBottom: 5,
   },
   input: {
     height: 40,
@@ -54,6 +84,50 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     marginBottom: 20,
     paddingHorizontal: 10,
-    backgroundColor: '#fff',  // Set input background color to white for better contrast
+    backgroundColor: '#fff',
+  },
+  checkboxContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    marginRight: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  checkedCheckbox: {
+    backgroundColor: '#28a745', // Checked checkbox color
+  },
+  checkmark: {
+    color: '#fff',
+    fontSize: 14,
+  },
+  checkboxLabel: {
+    color: '#fff',
+  },
+  loginButton: {
+    backgroundColor: '#007BFF', // Same color as the "Alumni" button
+    paddingVertical: 15, // Adjust padding for height
+    paddingHorizontal: 30,
+    borderRadius: 10,
+    alignItems: 'center',
+    width: '90%',
+    alignSelf: 'center', // Center the button horizontally
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  loginButtonText: {
+    color: '#fff',
+    fontSize: 20, // Font size for emphasis
+    fontWeight: '600',
   },
 });
+
