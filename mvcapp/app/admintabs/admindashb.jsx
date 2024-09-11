@@ -1,10 +1,16 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { Calendar } from 'react-native-calendars';
 
 const AdminDashboard = () => {
   return (
     <View style={styles.container}>
-      <Text>Admin Dashboard</Text>
+      <Calendar
+        // You can customize the calendar here with props as needed
+        markedDates={{ '2024-09-01': { selected: true, marked: true } }}
+        style={styles.calendar}
+      />
+      <Text style={styles.earningsText}>Total Earnings This Month</Text>
     </View>
   );
 };
@@ -12,8 +18,16 @@ const AdminDashboard = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    padding: 20,
+    backgroundColor: '#f9f9f9',
+  },
+  calendar: {
+    marginBottom: 20,
+  },
+  earningsText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
 });
 
