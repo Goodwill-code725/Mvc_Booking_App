@@ -13,6 +13,12 @@ export default function LoginScreen() {
     router.push('/(tabs)');  
   };
 
+  const handleAdminLogin = () => {
+    // Navigate to the "adminlogin" screen
+    router.push('/adminlogin');  
+  };
+  
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Login</Text>
@@ -36,15 +42,22 @@ export default function LoginScreen() {
         secureTextEntry 
       />
 
-      {/* Remember Me Checkbox */}
-      <View style={styles.checkboxContainer}>
-        <TouchableOpacity
-          onPress={() => setRememberMe(!rememberMe)} // Toggle remember me state
-          style={[styles.checkbox, rememberMe && styles.checkedCheckbox]} // Conditional styling
-        >
-          {rememberMe && <Text style={styles.checkmark}>✔</Text>}
+      {/* Remember Me Checkbox and Admin Login on the Same Row */}
+      <View style={styles.rowContainer}>
+        <View style={styles.checkboxContainer}>
+          <TouchableOpacity
+            onPress={() => setRememberMe(!rememberMe)} // Toggle remember me state
+            style={[styles.checkbox, rememberMe && styles.checkedCheckbox]} // Conditional styling
+          >
+            {rememberMe && <Text style={styles.checkmark}>✔</Text>}
+          </TouchableOpacity>
+          <Text style={styles.checkboxLabel}>Remember Me</Text>
+        </View>
+        
+        {/* Admin Login Button (Text Only) */}
+        <TouchableOpacity onPress={handleAdminLogin} style={styles.adminButton}>
+          <Text style={styles.adminButtonText}>Admin Login</Text>
         </TouchableOpacity>
-        <Text style={styles.checkboxLabel}>Remember Me</Text>
       </View>
 
       {/* Custom Login Button */}
@@ -86,10 +99,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     backgroundColor: '#fff',
   },
+  rowContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between', // Align items to the left and right edges
+    marginBottom: 20,
+  },
   checkboxContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 20,
   },
   checkbox: {
     width: 20,
@@ -109,6 +127,14 @@ const styles = StyleSheet.create({
   },
   checkboxLabel: {
     color: '#fff',
+  },
+  adminButton: {
+    paddingHorizontal: 10,
+  },
+  adminButtonText: {
+    color: '#007BFF', // Text color for emphasis
+    fontSize: 16,
+    textDecorationLine: 'underline',
   },
   loginButton: {
     backgroundColor: '#007BFF', // Same color as the "Alumni" button
@@ -130,4 +156,3 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
-
