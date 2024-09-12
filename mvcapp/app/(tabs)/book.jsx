@@ -7,9 +7,9 @@ const Book = () => {
 
   // Room types data with corresponding screen names
   const roomTypes = [
-    { id: '1', name: 'Alumni', description: 'Comfortable rooms for alumni visitors.', screen: '/alumni' },
-    { id: '2', name: 'Guesthouse', description: 'Spacious guesthouse with amenities.', screen: '/guesthouse' },
-    { id: '3', name: 'Pioneer', description: 'Affordable rooms for students and staff.', screen: '/pioneer' },
+    { id: '1', name: 'Alumni', description: 'Comfortable rooms for alumni visitors.', screen: '/userbooking/alumni' },
+    { id: '2', name: 'Guesthouse', description: 'Spacious guesthouse with amenities.', screen: '/userbooking/guesthouse' },
+    { id: '3', name: 'Pioneer', description: 'Affordable rooms for students and staff.', screen: '/userbooking/pioneer' },
   ];
 
   // Handler function when a room type is selected
@@ -19,6 +19,7 @@ const Book = () => {
 
   return (
     <View style={styles.container}>
+      
       <Text style={styles.header}>Book a Room</Text>
       
       {/* Display room types */}

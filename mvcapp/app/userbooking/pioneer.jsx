@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, Button, StyleSheet, Modal, TouchableOpacity } from 'react-native';
+import { View, Text, TextInput, Button, StyleSheet, Modal, TouchableOpacity, useColorScheme } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import { useRouter } from 'expo-router';
 
@@ -20,7 +20,8 @@ const DatePickerModal = ({ visible, onClose, onDaySelect, selectedDate }) => (
   </Modal>
 );
 
-const pioneer = () => {
+const Pioneer = () => {
+  const colorScheme = useColorScheme();
   const router = useRouter();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -51,24 +52,24 @@ const pioneer = () => {
   };
 
   const handleBack = () => {
-    router.back();
+    router.push('/book');
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.header}>Book Guesthouse Room</Text>
+    <View style={[styles.container, { backgroundColor: colorScheme === 'dark' ? '#333' : '#f5f5f5' }]}>
+      <Text style={[styles.header, { color: colorScheme === 'dark' ? '#fff' : '#000' }]}>Book Guesthouse Room</Text>
 
       <TextInput
-        style={styles.input}
+        style={[styles.input, { borderColor: colorScheme === 'dark' ? '#555' : '#ccc' }]}
         placeholder="First Name"
-        placeholderTextColor="#b0b0b0"
+        placeholderTextColor={colorScheme === 'dark' ? '#aaa' : '#b0b0b0'}
         value={firstName}
         onChangeText={setFirstName}
       />
       <TextInput
-        style={styles.input}
+        style={[styles.input, { borderColor: colorScheme === 'dark' ? '#555' : '#ccc' }]}
         placeholder="Last Name"
-        placeholderTextColor="#b0b0b0"
+        placeholderTextColor={colorScheme === 'dark' ? '#aaa' : '#b0b0b0'}
         value={lastName}
         onChangeText={setLastName}
       />
@@ -76,13 +77,13 @@ const pioneer = () => {
       {/* Check-in Date Picker */}
       <View style={styles.dateContainer}>
         <TextInput
-          style={styles.dateInput}
+          style={[styles.dateInput, { borderColor: colorScheme === 'dark' ? '#555' : '#ccc' }]}
           placeholder="Check-in"
-          placeholderTextColor="#b0b0b0"
+          placeholderTextColor={colorScheme === 'dark' ? '#aaa' : '#b0b0b0'}
           value={checkInDate ? new Date(checkInDate).toLocaleDateString() : ''}
           editable={false}
         />
-        <TouchableOpacity onPress={() => setShowCheckInCalendar(true)} style={styles.dateButton}>
+        <TouchableOpacity onPress={() => setShowCheckInCalendar(true)} style={[styles.dateButton, { backgroundColor: colorScheme === 'dark' ? '#555' : '#007bff' }]}>
           <Text style={styles.buttonText}>Add Date</Text>
         </TouchableOpacity>
       </View>
@@ -96,13 +97,13 @@ const pioneer = () => {
       {/* Check-out Date Picker */}
       <View style={styles.dateContainer}>
         <TextInput
-          style={styles.dateInput}
+          style={[styles.dateInput, { borderColor: colorScheme === 'dark' ? '#555' : '#ccc' }]}
           placeholder="Check-out"
-          placeholderTextColor="#b0b0b0"
+          placeholderTextColor={colorScheme === 'dark' ? '#aaa' : '#b0b0b0'}
           value={checkOutDate ? new Date(checkOutDate).toLocaleDateString() : ''}
           editable={false}
         />
-        <TouchableOpacity onPress={() => setShowCheckOutCalendar(true)} style={styles.dateButton}>
+        <TouchableOpacity onPress={() => setShowCheckOutCalendar(true)} style={[styles.dateButton, { backgroundColor: colorScheme === 'dark' ? '#555' : '#007bff' }]}>
           <Text style={styles.buttonText}>Add Date</Text>
         </TouchableOpacity>
       </View>
@@ -114,21 +115,21 @@ const pioneer = () => {
       />
 
       <TextInput
-        style={styles.input}
+        style={[styles.input, { borderColor: colorScheme === 'dark' ? '#555' : '#ccc' }]}
         placeholder="Number of Persons"
-        placeholderTextColor="#b0b0b0"
+        placeholderTextColor={colorScheme === 'dark' ? '#aaa' : '#b0b0b0'}
         keyboardType="numeric"
         value={numberOfPersons}
         onChangeText={setNumberOfPersons}
       />
 
-      <TouchableOpacity style={styles.uploadButton} onPress={() => { /* Future functionality */ }}>
+      <TouchableOpacity style={[styles.uploadButton, { backgroundColor: colorScheme === 'dark' ? '#555' : '#007bff' }]} onPress={() => { /* Future functionality */ }}>
         <Text style={styles.uploadButtonText}>Upload Receipt</Text>
       </TouchableOpacity>
 
-      <Button title="Book Room" onPress={handleBookRoom} />
+      <Button title="Book Room" onPress={handleBookRoom} color={colorScheme === 'dark' ? '#fff' : '#007bff'} />
 
-      <TouchableOpacity style={styles.backButton} onPress={handleBack}>
+      <TouchableOpacity style={[styles.backButton, { backgroundColor: colorScheme === 'dark' ? '#6c757d' : '#6c757d' }]} onPress={handleBack}>
         <Text style={styles.backButtonText}>Back to Booking</Text>
       </TouchableOpacity>
     </View>
@@ -139,7 +140,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: '#f5f5f5',
   },
   header: {
     fontSize: 24,
@@ -148,7 +148,6 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 40,
-    borderColor: '#ccc',
     borderWidth: 1,
     marginBottom: 15,
     paddingHorizontal: 10,
@@ -162,13 +161,11 @@ const styles = StyleSheet.create({
   dateInput: {
     flex: 1,
     height: 40,
-    borderColor: '#ccc',
     borderWidth: 1,
     paddingHorizontal: 10,
     borderRadius: 5,
   },
   dateButton: {
-    backgroundColor: '#007bff',
     padding: 10,
     borderRadius: 5,
     marginLeft: 10,
@@ -178,7 +175,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   uploadButton: {
-    backgroundColor: '#007bff',
     padding: 15,
     borderRadius: 5,
     marginBottom: 15,
@@ -189,7 +185,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   backButton: {
-    backgroundColor: '#6c757d',
     padding: 15,
     borderRadius: 5,
     marginTop: 20,
@@ -215,13 +210,11 @@ const styles = StyleSheet.create({
   closeButton: {
     marginTop: 15,
     padding: 10,
-    backgroundColor: '#007bff',
     borderRadius: 5,
   },
   closeButtonText: {
-    color: '#fff',
     fontSize: 16,
   },
 });
 
-export default pioneer;
+export default Pioneer;

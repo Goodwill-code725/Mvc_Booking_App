@@ -5,10 +5,19 @@ import { useNavigation } from '@react-navigation/native'; // Import the useNavig
 const Home = () => {
   const navigation = useNavigation(); // Initialize the navigation hook
 
+  // Sample data to represent user requests and their statuses
+  const requests = [
+    { id: 1, room: 'Alumni', status: 'Accepted' },
+    { id: 2, room: 'Guest House', status: 'Pending' },
+    { id: 3, room: 'Pioneer', status: 'Declined' },
+  ];
+
   return (
     <View style={styles.container}>
+      {/* Page Title */}
+      <Text style={styles.title}>View Rooms</Text>
 
-      {/* Categories */}
+      {/* Room Categories */}
       <TouchableOpacity style={styles.categoryButton}>
         <Text style={styles.buttonText}>Alumni</Text>
       </TouchableOpacity>
@@ -17,13 +26,26 @@ const Home = () => {
         <Text style={styles.buttonText}>Guest House</Text>
       </TouchableOpacity>
 
-      {/* Navigation Button */}
-      <TouchableOpacity
-        style={styles.navigationButton}
-        onPress={() => navigation.navigate('login')} // Navigate to the login screen
-      >
-        <Text style={styles.navigationButtonText}>Go to Login</Text>
+      <TouchableOpacity style={styles.categoryButton}>
+        <Text style={styles.buttonText}>Pioneer</Text>
       </TouchableOpacity>
+
+      {/* Request Table */}
+      <View style={styles.tableContainer}>
+        {/* Table Header */}
+        <View style={styles.tableRow}>
+          <Text style={[styles.tableCell, styles.headerCell]}>Room</Text>
+          <Text style={[styles.tableCell, styles.headerCell]}>Status</Text>
+        </View>
+
+        {/* Table Rows */}
+        {requests.map((request) => (
+          <View key={request.id} style={styles.tableRow}>
+            <Text style={styles.tableCell}>{request.room}</Text>
+            <Text style={styles.tableCell}>{request.status}</Text>
+          </View>
+        ))}
+      </View>
     </View>
   );
 };
@@ -32,54 +54,65 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
-    padding: 20,
-    paddingTop: 40, // Padding for top space
+    justifyContent: 'flex-start',
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 20,
+    paddingTop: 40,
+    width: '100%',
   },
   title: {
-    fontSize: 24,
+    fontSize: 36,
     fontWeight: 'bold',
     color: '#333',
-    marginBottom: 20, // Space between title and buttons
+    marginBottom: 20, // Adjusted margin to move it closer to the buttons
+    textAlign: 'left',
+    alignSelf: 'flex-start',
+    fontFamily: 'Roboto',
   },
   categoryButton: {
-    backgroundColor: '#007BFF',
-    paddingVertical: 30, // Larger padding for bigger buttons
-    paddingHorizontal: 30,
-    borderRadius: 10,
-    marginVertical: 10, // Spacing between the buttons
-    width: '90%', // Increased width to fill more space
+    backgroundColor: '#F0F0F0',
+    paddingVertical: 20,
+    borderRadius: 8,
+    marginVertical: 5,
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 3,
   },
   buttonText: {
-    color: '#fff',
-    fontSize: 20, // Larger font size for emphasis
+    color: '#333',
+    fontSize: 22,
     fontWeight: '600',
+    fontFamily: 'Roboto',
   },
-  navigationButton: {
-    marginTop: 30, // Space between category buttons and navigation button
-    backgroundColor: '#28a745',
-    paddingVertical: 15,
-    paddingHorizontal: 30,
-    borderRadius: 10,
-    alignItems: 'center',
-    width: '90%',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
+  tableContainer: {
+    marginTop: 20, // Adjusted margin to bring the table closer to the buttons
+    width: '100%',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    backgroundColor: '#F8F8F8',
+    borderTopWidth: 1,
+    borderColor: '#DDD',
   },
-  navigationButtonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
+  tableRow: {
+    flexDirection: 'row',
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EEE',
+  },
+  tableCell: {
+    flex: 1,
+    fontSize: 16,
+    color: '#333',
+    textAlign: 'center',
+  },
+  headerCell: {
+    fontWeight: 'bold',
+    backgroundColor: '#EAEAEA',
   },
 });
 

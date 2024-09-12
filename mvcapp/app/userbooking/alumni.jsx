@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Button, StyleSheet, Pressable, Modal } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import { useNavigation } from '@react-navigation/native';
+import { useRouter } from 'expo-router'; // Ensure this import is correct
+
 
 const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   <Modal transparent={true} visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -43,6 +45,8 @@ const Alumni = () => {
   const [numberOfPersons, setNumberOfPersons] = useState('');
   const [showCheckInPicker, setShowCheckInPicker] = useState(false);
   const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
+  const router = useRouter();
+
 
   const handleDateSelect = (date, type) => {
     if (type === 'checkIn') {
@@ -138,9 +142,10 @@ const Alumni = () => {
 
       <Button title="Book Room" onPress={handleBookRoom} />
 
-      <Pressable style={styles.backButton} onPress={() => navigation.goBack()}>
-        <Text style={styles.backButtonText}>Back to Booking</Text>
-      </Pressable>
+      <Pressable style={styles.backButton} onPress={() => router.push('/book')}>
+  <Text style={styles.backButtonText}>Return to Booking</Text>
+</Pressable>
+
     </View>
   );
 };

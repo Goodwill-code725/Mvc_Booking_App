@@ -1,11 +1,19 @@
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import React from 'react';
+import { useRouter } from 'expo-router'; // Import useRouter
 
 const Profile = () => {
+  const router = useRouter(); // Initialize useRouter
+
   const user = {
     name: 'John Doe',
     email: 'johndoe@example.com',
     profilePicture: 'https://via.placeholder.com/150', // Placeholder profile image URL
+  };
+
+  // Function to handle logout
+  const handleLogout = () => {
+    router.push('/login'); // Navigate back to the login form
   };
 
   return (
@@ -19,7 +27,7 @@ const Profile = () => {
         <Text style={styles.buttonText}>Edit Profile</Text>
       </TouchableOpacity>
       
-      <TouchableOpacity style={[styles.button, styles.logoutButton]}>
+      <TouchableOpacity style={[styles.button, styles.logoutButton]} onPress={handleLogout}>
         <Text style={styles.buttonText}>Log Out</Text>
       </TouchableOpacity>
     </View>

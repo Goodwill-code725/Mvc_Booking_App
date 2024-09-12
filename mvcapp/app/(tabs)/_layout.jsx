@@ -6,6 +6,7 @@ const _layout = () => {
   return (
     <Tabs
       screenOptions={{
+        headerShown: false, // Hides the header
         tabBarStyle: {
           height: 60,
           paddingBottom: 5,

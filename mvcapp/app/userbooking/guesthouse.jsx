@@ -11,6 +11,19 @@ const DatePickerModal = ({ visible, onClose, onDaySelect, selectedDate }) => (
         <Calendar
           onDayPress={onDaySelect}
           markedDates={{ [selectedDate]: { selected: true, selectedColor: 'blue' } }}
+          theme={{
+            backgroundColor: 'white',
+            calendarBackground: 'white',
+            textSectionTitleColor: 'black',
+            selectedDayBackgroundColor: 'blue',
+            selectedDayTextColor: 'white',
+            todayTextColor: 'red',
+            dayTextColor: 'black',
+            textDisabledColor: '#d9e1e8',
+            arrowColor: 'black',
+            monthTextColor: 'black',
+            indicatorColor: 'blue',
+          }}
         />
         <TouchableOpacity style={styles.closeButton} onPress={onClose}>
           <Text style={styles.closeButtonText}>Close</Text>
@@ -24,8 +37,8 @@ const Guesthouse = () => {
   const router = useRouter();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [checkInDate, setCheckInDate] = useState('');
-  const [checkOutDate, setCheckOutDate] = useState('');
+  const [checkInDate, setCheckInDate] = useState(null);
+  const [checkOutDate, setCheckOutDate] = useState(null);
   const [showCheckInCalendar, setShowCheckInCalendar] = useState(false);
   const [showCheckOutCalendar, setShowCheckOutCalendar] = useState(false);
   const [numberOfPersons, setNumberOfPersons] = useState('');
@@ -44,8 +57,8 @@ const Guesthouse = () => {
     console.log(`Guesthouse Booking Details:
       First Name: ${firstName}
       Last Name: ${lastName}
-      Check-in Date: ${checkInDate}
-      Check-out Date: ${checkOutDate}
+      Check-in Date: ${checkInDate ? new Date(checkInDate).toLocaleDateString() : ''}
+      Check-out Date: ${checkOutDate ? new Date(checkOutDate).toLocaleDateString() : ''}
       Number of Persons: ${numberOfPersons}
     `);
   };
