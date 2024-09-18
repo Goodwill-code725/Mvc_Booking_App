@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { useRouter } from 'expo-router'; // Import useRouter hook
 
 const AdminProfile = () => {
   const [firstName, setFirstName] = useState('John');
@@ -7,10 +8,16 @@ const AdminProfile = () => {
   const [contactNumber, setContactNumber] = useState('123-456-7890');
   const [email, setEmail] = useState('admin@example.com');
   const [isEditing, setIsEditing] = useState(false);
+  const router = useRouter(); // Initialize router
 
   // Handle the 'Edit' button functionality
   const handleEdit = () => {
     setIsEditing(!isEditing);
+  };
+
+  // Handle the 'Logout' button functionality
+  const handleLogout = () => {
+    router.push('/adminlogin'); // Navigate to the admin login screen
   };
 
   return (
@@ -49,6 +56,11 @@ const AdminProfile = () => {
       {/* Edit Button */}
       <TouchableOpacity style={styles.editButton} onPress={handleEdit}>
         <Text style={styles.editButtonText}>{isEditing ? 'Save' : 'Edit'}</Text>
+      </TouchableOpacity>
+
+      {/* Logout Button */}
+      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+        <Text style={styles.logoutButtonText}>Logout</Text>
       </TouchableOpacity>
     </View>
   );
@@ -114,6 +126,17 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   editButtonText: {
+    color: '#fff',
+    fontSize: 16,
+  },
+  logoutButton: {
+    backgroundColor: '#d9534f', // Red color for logout
+    padding: 10,
+    borderRadius: 5,
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  logoutButtonText: {
     color: '#fff',
     fontSize: 16,
   },

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router'; // Import useRouter from expo-router
+import { useRouter } from 'expo-router';
+import FontAwesome from 'react-native-vector-icons/FontAwesome'; 
 
 export default function AdminLogin() {
   const [username, setUsername] = useState('');
@@ -19,30 +20,38 @@ export default function AdminLogin() {
   const handleBackToLogin = () => {
     // Navigate back to the main login screen
     router.push('/login'); // Adjust the path to match your main login screen route
-  };
+  };   
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Admin Login</Text>
 
-      {/* Username Field with Label */}
+      {/* Username Field with Label and Icon */}
       <Text style={styles.label}>Username</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Enter your username"
-        value={username}
-        onChangeText={setUsername}
-      />
+      <View style={styles.inputContainer}>
+        <FontAwesome name="user" size={20} color="#999" style={styles.icon} />
+        <TextInput
+          style={styles.input}
+          placeholder="Enter your username"
+          placeholderTextColor="#999"
+          value={username}
+          onChangeText={setUsername}
+        />
+      </View>
 
-      {/* Password Field with Label */}
+      {/* Password Field with Label and Icon */}
       <Text style={styles.label}>Password</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Enter your password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-      />
+      <View style={styles.inputContainer}>
+        <FontAwesome name="lock" size={20} color="#999" style={styles.icon} />
+        <TextInput
+          style={styles.input}
+          placeholder="Enter your password"
+          placeholderTextColor="#999"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+        />
+      </View>
 
       {/* Login Button */}
       <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
@@ -76,14 +85,22 @@ const styles = StyleSheet.create({
     color: '#fff',
     marginBottom: 5,
   },
-  input: {
-    height: 40,
-    borderColor: '#ccc',
-    borderWidth: 1,
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
     borderRadius: 5,
+    borderWidth: 1,
+    borderColor: '#ccc',
     marginBottom: 20,
     paddingHorizontal: 10,
-    backgroundColor: '#fff',
+  },
+  icon: {
+    marginRight: 10,
+  },
+  input: {
+    flex: 1,
+    height: 40,
   },
   loginButton: {
     backgroundColor: '#007BFF',

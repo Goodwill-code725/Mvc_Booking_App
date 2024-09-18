@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
 
 export default function LoginScreen() {
   const [username, setUsername] = useState('');
@@ -17,30 +18,37 @@ export default function LoginScreen() {
     // Navigate to the "adminlogin" screen
     router.push('/adminlogin');  
   };
-  
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Login</Text>
       
-      {/* Username Field with Label */}
+      {/* Username Field with Label and Icon */}
       <Text style={styles.label}>Email</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Enter your email"
-        value={username}
-        onChangeText={setUsername}
-      />
-      
-      {/* Password Field with Label */}
+      <View style={styles.inputContainer}>
+        <FontAwesome name="user" size={20} color="#999" style={styles.icon} />
+        <TextInput
+          style={styles.input}
+          placeholder="Enter your email"
+          placeholderTextColor="#999"
+          value={username}
+          onChangeText={setUsername}
+        />
+      </View>
+
+      {/* Password Field with Label and Icon */}
       <Text style={styles.label}>Password</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Enter your password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry 
-      />
+      <View style={styles.inputContainer}>
+        <FontAwesome name="lock" size={20} color="#999" style={styles.icon} />
+        <TextInput
+          style={styles.input}
+          placeholder="Enter your password"
+          placeholderTextColor="#999"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry 
+        />
+      </View>
 
       {/* Remember Me Checkbox and Admin Login on the Same Row */}
       <View style={styles.rowContainer}>
@@ -90,14 +98,22 @@ const styles = StyleSheet.create({
     color: '#fff',
     marginBottom: 5,
   },
-  input: {
-    height: 40,
-    borderColor: '#ccc',
-    borderWidth: 1,
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
     borderRadius: 5,
+    borderWidth: 1,
+    borderColor: '#ccc',
     marginBottom: 20,
     paddingHorizontal: 10,
-    backgroundColor: '#fff',
+  },
+  icon: {
+    marginRight: 10,
+  },
+  input: {
+    flex: 1,
+    height: 40,
   },
   rowContainer: {
     flexDirection: 'row',

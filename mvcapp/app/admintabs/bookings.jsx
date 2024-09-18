@@ -1,27 +1,20 @@
 import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
 import React from 'react';
+import { useRouter } from 'expo-router'; // Import useRouter hook
 
 // Mock data for booking requests
 const bookingRequests = [
-  { id: '1', name: 'John Doe', roomType: 'Alumni' },
-  { id: '2', name: 'Jane Smith', roomType: 'Guesthouse' },
-  { id: '3', name: 'Alice Johnson', roomType: 'Pioneer' },
+  { name: 'John Doe', roomType: 'Alumni' },
+  { name: 'Jane Smith', roomType: 'Guesthouse' },
+  { name: 'Alice Johnson', roomType: 'Pioneer' },
 ];
 
 const Bookings = () => {
-  const handleAccept = (id) => {
-    console.log(`Accepted booking ID: ${id}`);
-    // Implement the logic to accept the booking request
-  };
+  const router = useRouter(); // Initialize router
 
-  const handleDecline = (id) => {
-    console.log(`Declined booking ID: ${id}`);
-    // Implement the logic to decline the booking request
-  };
-
-  const handleView = (id) => {
-    console.log(`View details for booking ID: ${id}`);
-    // Implement the logic to view booking details
+  const handleView = () => {
+    // Navigate to the viewrequest screen
+    router.push('/uievents/viewrequest');
   };
 
   const renderTableHeader = () => (
@@ -32,18 +25,16 @@ const Bookings = () => {
     </View>
   );
 
-  const renderTableRow = ({ item }) => (
+  const TableRow = ({ item }) => (
     <View style={styles.tableRow}>
-      <Text style={styles.tableCell}>{item.name}</Text>
-      <Text style={styles.tableCell}>{item.roomType}</Text>
+      <View style={styles.cellContainer}>
+        <Text style={styles.tableCell}>{item.name}</Text>
+      </View>
+      <View style={styles.cellContainer}>
+        <Text style={styles.tableCell}>{item.roomType}</Text>
+      </View>
       <View style={styles.actionsCell}>
-        <TouchableOpacity style={styles.button} onPress={() => handleAccept(item.id)}>
-          <Text style={styles.buttonText}>Accept</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.button} onPress={() => handleDecline(item.id)}>
-          <Text style={styles.buttonText}>Decline</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.button} onPress={() => handleView(item.id)}>
+        <TouchableOpacity style={styles.button} onPress={handleView}>
           <Text style={styles.buttonText}>View</Text>
         </TouchableOpacity>
       </View>
@@ -52,12 +43,11 @@ const Bookings = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Booking Requests</Text>
       {renderTableHeader()}
       <FlatList
         data={bookingRequests}
-        renderItem={renderTableRow}
-        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <TableRow item={item} />}
+        keyExtractor={(item, index) => index.toString()} // Use index as a key
         style={styles.tableBody}
       />
     </View>
@@ -69,12 +59,6 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
     backgroundColor: '#fff',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    textAlign: 'center',
   },
   tableHeader: {
     flexDirection: 'row',
@@ -95,27 +79,29 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: 'center',
   },
-  tableCell: {
+  cellContainer: {
     flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: 1, // Adjust horizontal padding here
+  },
+  tableCell: {
     textAlign: 'center',
-    justifyContent: 'center',
   },
   actionsCell: {
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    flex: 1.5,
+    width: 100, // Fixed width for the actions column
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   button: {
     backgroundColor: '#007bff',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     borderRadius: 4,
-    marginHorizontal: 2,
     alignItems: 'center',
   },
   buttonText: {
     color: '#fff',
-    fontSize: 12,
+    fontSize: 16,
   },
 });
 
