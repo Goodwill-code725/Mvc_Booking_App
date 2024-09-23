@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Button, FlatList } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList } from 'react-native';
 import { Calendar } from 'react-native-calendars';
+import { useRouter } from 'expo-router'; // Import useRouter for navigation
 
 // Mock data for demonstration
 const mockPendingRequests = [
@@ -11,6 +12,7 @@ const mockPendingRequests = [
 
 const AdminDashboard = () => {
   const [pendingRequests, setPendingRequests] = useState([]);
+  const router = useRouter(); // Initialize router
 
   useEffect(() => {
     // Fetch pending requests from the bookings data source
@@ -19,8 +21,8 @@ const AdminDashboard = () => {
   }, []);
 
   const handleViewReport = () => {
-    // Implement report view logic here
-    console.log('View Report');
+    // Navigate to the 'uievents/monthlyreport' screen
+    router.push('/uievents/monthlyreport');
   };
 
   const renderTableHeader = () => (
@@ -40,18 +42,22 @@ const AdminDashboard = () => {
   return (
     <View style={styles.container}>
       <Calendar
-        markedDates={{ '2024-09-01': { selected: true, marked: true } }}
         style={styles.calendar}
       />
-      <Button title="View Report" onPress={handleViewReport} color="#007bff" />
-      <View style={styles.tableContainer}>
-        {renderTableHeader()}
-        <FlatList
-          data={pendingRequests}
-          renderItem={renderTableRow}
-          keyExtractor={(item) => item.id}
-          style={styles.tableBody}
-        />
+      <TouchableOpacity onPress={handleViewReport} style={styles.button}>
+        <Text style={styles.buttonText}>View Report</Text>
+      </TouchableOpacity>
+      <Text style={styles.title}>Pending Requests</Text>
+      <View style={styles.tableFlexContainer}>
+        <View style={styles.tableContainer}>
+          {renderTableHeader()}
+          <FlatList
+            data={pendingRequests}
+            renderItem={renderTableRow}
+            keyExtractor={(item) => item.id}
+            style={styles.tableBody}
+          />
+        </View>
       </View>
     </View>
   );
@@ -66,8 +72,28 @@ const styles = StyleSheet.create({
   calendar: {
     marginBottom: 20,
   },
-  tableContainer: {
+  button: {
+    backgroundColor: '#007bff', // Button color
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 10, // Rounded corners for the button
+    alignSelf: 'center', // Aligning the button to the center
+    marginBottom: 20, // Space below the button
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  tableFlexContainer: {
+    flex: 1,
     marginTop: 20,
+    backgroundColor: '#cbcbcb', // Setting flexbox background color
+    borderRadius: 20, // Rounded corners for the flexbox
+    padding: 10, // Optional padding for spacing
+  },
+  tableContainer: {
+    flex: 1,
     borderTopWidth: 1,
     borderTopColor: '#ddd',
   },

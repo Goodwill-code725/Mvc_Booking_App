@@ -6,7 +6,6 @@ const _layout = () => {
   return (
     <Tabs
       screenOptions={{
-        headerShown: false, // Hides the header
         tabBarStyle: {
           height: 60,
           paddingBottom: 5,
@@ -18,6 +17,10 @@ const _layout = () => {
         tabBarItemStyle: {
           marginHorizontal: -5,
         },
+        headerStyle: {
+          backgroundColor: '#213A57', // Set header background color here
+        },
+        headerTintColor: '#fff', // Optional: Set the text/icon color for the header
       }}
     >
       <Tabs.Screen

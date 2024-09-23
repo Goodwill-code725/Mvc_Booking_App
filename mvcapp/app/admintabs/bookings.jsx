@@ -43,13 +43,19 @@ const Bookings = () => {
 
   return (
     <View style={styles.container}>
-      {renderTableHeader()}
-      <FlatList
-        data={bookingRequests}
-        renderItem={({ item }) => <TableRow item={item} />}
-        keyExtractor={(item, index) => index.toString()} // Use index as a key
-        style={styles.tableBody}
-      />
+      <View style={styles.tableContainer}>
+        {renderTableHeader()}
+        <FlatList
+          data={bookingRequests}
+          renderItem={({ item }) => <TableRow item={item} />}
+          keyExtractor={(item, index) => index.toString()} // Use index as a key
+          style={styles.tableBody}
+        />
+      </View>
+
+      {/* Placeholder for other contents */}
+      <View style={styles.otherContent}>
+      </View>
     </View>
   );
 };
@@ -60,12 +66,24 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: '#fff',
   },
+  tableContainer: {
+    marginTop: 20, // Add some margin to separate from the top
+    flexDirection: 'column', // Flexbox column direction
+    width: '100%', // Full width of the container
+    maxWidth: 600, // Set a max width for better layout
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    overflow: 'hidden', // Keep content inside the border
+    alignSelf: 'center', // Center the table horizontally
+  },
   tableHeader: {
     flexDirection: 'row',
     borderBottomWidth: 1,
     borderBottomColor: '#ddd',
     paddingVertical: 10,
     alignItems: 'center',
+    backgroundColor: '#f8f8f8', // Light background color for header
   },
   tableHeaderText: {
     flex: 1,
@@ -102,6 +120,12 @@ const styles = StyleSheet.create({
   buttonText: {
     color: '#fff',
     fontSize: 16,
+  },
+  otherContent: {
+    flex: 1, // Take up the remaining space below the table
+    marginTop: 20, // Add some space between the table and other content
+    justifyContent: 'flex-start', // Align content to the top of this section
+    alignItems: 'center',
   },
 });
 
