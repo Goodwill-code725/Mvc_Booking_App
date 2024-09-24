@@ -18,13 +18,13 @@ const _layout = () => {
           marginHorizontal: -5,
         },
         headerStyle: {
-          backgroundColor: '#213A57', // Set header background color here
+          backgroundColor: '#213A57',
         },
-        headerTintColor: '#fff', // Optional: Set the text/icon color for the header
+        headerTintColor: '#fff',
       }}
     >
       <Tabs.Screen
-        name="index"
+        name="home"
         options={{
           title: "Home",
           tabBarIcon: ({ color, size }) => (
