@@ -54,6 +54,18 @@ const AdminLayout = () => {
           ),
         }}
       />
+
+      <Tabs.Screen
+        name="history"
+        options={{
+          title: "History",
+          headerTitleAlign: 'center', 
+          tabBarIcon: ({ color, size }) => (
+            <FontAwesome5 name="file" size={size} color={color} />
+          ),
+        }}
+      />
+
       <Tabs.Screen
         name="adminprofile"
         options={{

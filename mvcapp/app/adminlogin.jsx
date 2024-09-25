@@ -19,7 +19,7 @@ export default function AdminLogin() {
 
   const handleBackToLogin = () => {
     // Navigate back to the main login screen
-    router.push('/login'); // Adjust the path to match your main login screen route
+    router.push('/'); // Adjust the path to match your main login screen route
   };   
 
   return (

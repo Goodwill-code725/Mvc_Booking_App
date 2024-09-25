@@ -7,8 +7,8 @@ const mockData = {
   name: 'John Doe', // Changed from userId to name
   cellNumber: '+1234567890',
   receiptUrl: 'https://example.com/receipt.png', // Replace with a valid URL or image source
-  roomType: 'Guest House', // Added room type
-  location: 'Block A, 3rd Floor', // Added location
+  roomType: 'Family Plan', 
+  location: 'Guest House', // Added location
   roomNumber: '305', // Added room number
   checkInDate: '2024-09-20', // Added check-in date
   checkOutDate: '2024-09-25', // Added check-out date
@@ -66,14 +66,14 @@ const ViewRequest = () => {
 
       {/* Room Type */}
       <View style={styles.row}>
-        <Text style={styles.label}>Room Type:</Text>
-        <Text style={styles.infoText}>{mockData.roomType}</Text>
+        <Text style={styles.label}>Location:</Text>
+        <Text style={styles.infoText}>{mockData.location}</Text>
       </View>
 
       {/* Location */}
       <View style={styles.row}>
-        <Text style={styles.label}>Location:</Text>
-        <Text style={styles.infoText}>{mockData.location}</Text>
+        <Text style={styles.label}>Room Type:</Text>
+        <Text style={styles.infoText}>{mockData.roomType}</Text>
       </View>
 
       {/* Room Number */}

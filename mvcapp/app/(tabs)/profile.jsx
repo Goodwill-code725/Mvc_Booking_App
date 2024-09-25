@@ -13,7 +13,8 @@ const Profile = () => {
 
   // Function to handle logout
   const handleLogout = () => {
-    router.push('/login'); // Navigate back to the login form
+    router.push('/'); // Navigate back to the root (index.jsx)
+
   };
 
   return (

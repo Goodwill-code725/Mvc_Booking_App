@@ -11,7 +11,7 @@ export default function LoginScreen() {
 
   const handleLogin = () => {
     // Navigate to the "index" tab which corresponds to the home screen
-    router.push('/(tabs)');  
+    router.push('/(tabs)/home');  
   };
 
   const handleAdminLogin = () => {
