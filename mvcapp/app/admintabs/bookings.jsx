@@ -48,11 +48,6 @@ const Bookings = () => {
 
   return (
     <View style={styles.container}>
-      {/* Create Booking Button */}
-      <TouchableOpacity onPress={handleCreateBooking} style={styles.createButton}>
-        <Text style={styles.createButtonText}>Create Booking</Text>
-      </TouchableOpacity>
-
       <View style={styles.tableContainer}>
         {renderTableHeader()}
         <FlatList
@@ -62,6 +57,11 @@ const Bookings = () => {
           style={styles.tableBody}
         />
       </View>
+
+      {/* Create Booking Button - Now placed below the table */}
+      <TouchableOpacity onPress={handleCreateBooking} style={styles.createButton}>
+        <Text style={styles.createButtonText}>Create Booking</Text>
+      </TouchableOpacity>
 
       {/* Placeholder for other contents */}
       <View style={styles.otherContent}>
@@ -75,19 +75,6 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
     backgroundColor: '#fff',
-  },
-  createButton: {
-    backgroundColor: '#28a745', // Green button for "Create Booking"
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-    alignSelf: 'center', // Aligning the button to the center
-    marginBottom: 16, // Margin between the button and table
-  },
-  createButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
   },
   tableContainer: {
     marginTop: 10, // Add some margin to separate from the top
@@ -143,6 +130,19 @@ const styles = StyleSheet.create({
   buttonText: {
     color: '#fff',
     fontSize: 16,
+  },
+  createButton: {
+    backgroundColor: '#28a745', // Green button for "Create Booking"
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    alignSelf: 'center', // Aligning the button to the center
+    marginTop: 16, // Margin between the table and button
+  },
+  createButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
   otherContent: {
     flex: 1, // Take up the remaining space below the table

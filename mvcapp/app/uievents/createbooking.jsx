@@ -1,12 +1,12 @@
 import { View, Text } from 'react-native'
 import React from 'react'
 
-const viewuserRQ = () => {
+const createbooking = () => {
   return (
     <View>
-      <Text>viewuserRQ</Text>
+      <Text>createbooking</Text>
     </View>
   )
 }
 
-export default viewuserRQ
+export default createbooking

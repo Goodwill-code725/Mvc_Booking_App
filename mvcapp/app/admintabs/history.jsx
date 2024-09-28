@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, Button, StyleSheet, FlatList } from 'react-native';
+import { useRouter } from 'expo-router'; // Import useRouter
 
 const History = () => {
+  const router = useRouter(); // Initialize router
+
   // Mock data for accepted/declined requests
   const [requests, setRequests] = useState([
     { id: '1', name: 'John Doe', status: 'Accepted' },
@@ -29,8 +32,8 @@ const History = () => {
       <Button
         title="View"
         onPress={() => {
-          // Handle view button press (e.g., navigate to a detailed view page)
-          console.log(`Viewing request for ${item.name}`);
+          // Navigate to /uievents/historyview with the item ID
+          router.push(`/uievents/historyview?id=${item.id}`);
         }}
       />
     </View>
