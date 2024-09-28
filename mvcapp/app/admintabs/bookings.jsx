@@ -17,6 +17,11 @@ const Bookings = () => {
     router.push('/uievents/viewrequest');
   };
 
+  const handleCreateBooking = () => {
+    // Navigate to the create booking screen
+    router.push('/uievents/createbooking');
+  };
+
   const renderTableHeader = () => (
     <View style={styles.tableHeader}>
       <Text style={styles.tableHeaderText}>Name</Text>
@@ -43,6 +48,11 @@ const Bookings = () => {
 
   return (
     <View style={styles.container}>
+      {/* Create Booking Button */}
+      <TouchableOpacity onPress={handleCreateBooking} style={styles.createButton}>
+        <Text style={styles.createButtonText}>Create Booking</Text>
+      </TouchableOpacity>
+
       <View style={styles.tableContainer}>
         {renderTableHeader()}
         <FlatList
@@ -66,8 +76,21 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: '#fff',
   },
+  createButton: {
+    backgroundColor: '#28a745', // Green button for "Create Booking"
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    alignSelf: 'center', // Aligning the button to the center
+    marginBottom: 16, // Margin between the button and table
+  },
+  createButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
   tableContainer: {
-    marginTop: 20, // Add some margin to separate from the top
+    marginTop: 10, // Add some margin to separate from the top
     flexDirection: 'column', // Flexbox column direction
     width: '100%', // Full width of the container
     maxWidth: 600, // Set a max width for better layout

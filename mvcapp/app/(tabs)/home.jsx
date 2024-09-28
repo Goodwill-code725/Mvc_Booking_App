@@ -1,9 +1,9 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import React from 'react';
-import { useNavigation } from '@react-navigation/native'; // Import the useNavigation hook
+import { useRouter } from 'expo-router'; // Import the useRouter hook
 
 const Home = () => {
-  const navigation = useNavigation(); // Initialize the navigation hook
+  const router = useRouter(); // Initialize the useRouter hook
 
   // Sample data to represent user requests and their statuses
   const requests = [
@@ -18,15 +18,24 @@ const Home = () => {
       <Text style={styles.title}>View Rooms</Text>
 
       {/* Room Categories */}
-      <TouchableOpacity style={styles.categoryButton}>
+      <TouchableOpacity
+        style={styles.categoryButton}
+        onPress={() => router.push('/Viewrooms/alumni')} // Use router.push to navigate to Alumni screen
+      >
         <Text style={styles.buttonText}>Alumni</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.categoryButton}>
+      <TouchableOpacity
+        style={styles.categoryButton}
+        onPress={() => router.push('/Viewrooms/guesthouse')} // Use router.push to navigate to Guest House screen
+      >
         <Text style={styles.buttonText}>Guest House</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.categoryButton}>
+      <TouchableOpacity
+        style={styles.categoryButton}
+        onPress={() => router.push('/Viewrooms/pioneer')} // Use router.push to navigate to Pioneer screen
+      >
         <Text style={styles.buttonText}>Pioneer</Text>
       </TouchableOpacity>
 
