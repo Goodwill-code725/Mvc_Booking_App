@@ -129,7 +129,7 @@ const Alumni = () => {
 
       <TextInput
         style={styles.input}
-        placeholder="Number of Persons"
+        placeholder="Phone Number"
         placeholderTextColor="#b0b0b0"
         keyboardType="numeric"
         value={numberOfPersons}

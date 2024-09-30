@@ -116,7 +116,7 @@ const Pioneer = () => {
 
       <TextInput
         style={[styles.input, { borderColor: colorScheme === 'dark' ? '#555' : '#ccc' }]}
-        placeholder="Number of Persons"
+        placeholder="Phone Number"
         placeholderTextColor={colorScheme === 'dark' ? '#aaa' : '#b0b0b0'}
         keyboardType="numeric"
         value={numberOfPersons}

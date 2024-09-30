@@ -36,6 +36,22 @@ const AdminProfile = () => {
 
       {/* Profile Details */}
       <View style={styles.detailsContainer}>
+        <Text style={styles.label}>First Name:</Text>
+        <TextInput
+          style={[styles.input, !isEditing && styles.inputReadonly]}
+          value={firstName}
+          onChangeText={setFirstName}
+          editable={isEditing}
+        />
+
+        <Text style={styles.label}>Last Name:</Text>
+        <TextInput
+          style={[styles.input, !isEditing && styles.inputReadonly]}
+          value={lastName}
+          onChangeText={setLastName}
+          editable={isEditing}
+        />
+
         <Text style={styles.label}>Contact Number:</Text>
         <TextInput
           style={[styles.input, !isEditing && styles.inputReadonly]}

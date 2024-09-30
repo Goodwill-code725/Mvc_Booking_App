@@ -4,14 +4,14 @@ import { useRouter } from 'expo-router';
 
 // Mock data for demonstration
 const mockData = {
-  name: 'John Doe', // Changed from userId to name
+  name: 'John Doe',
   cellNumber: '+1234567890',
-  receiptUrl: 'https://example.com/receipt.png', // Replace with a valid URL or image source
-  roomType: 'Family Plan', 
-  location: 'Guest House', // Added location
-  roomNumber: '305', // Added room number
-  checkInDate: '2024-09-20', // Added check-in date
-  checkOutDate: '2024-09-25', // Added check-out date
+  receiptUrl: 'https://example.com/receipt.png',
+  roomType: 'Family Plan',
+  location: 'Guest House',
+  checkInDate: '2024-09-20',
+  checkOutDate: '2024-09-25',
+  roomNumber: '101', // Added room number
 };
 
 const ViewRequest = () => {
@@ -27,7 +27,6 @@ const ViewRequest = () => {
   };
 
   const handleDecline = () => {
-    // Display confirmation dialog
     Alert.alert(
       'Decline Booking',
       'Are you sure you want to decline this request?',
@@ -43,6 +42,10 @@ const ViewRequest = () => {
       ],
       { cancelable: true }
     );
+  };
+
+  const handleAssignRoom = () => {
+    router.push('/uievents/assignroom'); // Navigate to the Assign Room screen
   };
 
   return (
@@ -64,13 +67,13 @@ const ViewRequest = () => {
         <Text style={styles.infoText}>{mockData.cellNumber}</Text>
       </View>
 
-      {/* Room Type */}
+      {/* Location */}
       <View style={styles.row}>
         <Text style={styles.label}>Location:</Text>
         <Text style={styles.infoText}>{mockData.location}</Text>
       </View>
 
-      {/* Location */}
+      {/* Room Type */}
       <View style={styles.row}>
         <Text style={styles.label}>Room Type:</Text>
         <Text style={styles.infoText}>{mockData.roomType}</Text>
@@ -81,7 +84,7 @@ const ViewRequest = () => {
         <Text style={styles.label}>Room Number:</Text>
         <Text style={styles.infoText}>{mockData.roomNumber}</Text>
       </View>
-
+      
       {/* Check-In Date */}
       <View style={styles.row}>
         <Text style={styles.label}>Check-In Date:</Text>
@@ -110,6 +113,13 @@ const ViewRequest = () => {
         </TouchableOpacity>
         <TouchableOpacity style={styles.declineButton} onPress={handleDecline}>
           <Text style={styles.buttonText}>Decline</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Assign Room Button */}
+      <View style={styles.assignButtonContainer}>
+        <TouchableOpacity style={styles.assignButton} onPress={handleAssignRoom}>
+          <Text style={styles.buttonText}>Assign Room</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -167,6 +177,7 @@ const styles = StyleSheet.create({
   buttonsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginBottom: 1, // Add margin to separate from the Assign Room button
   },
   acceptButton: {
     backgroundColor: '#28a745',
@@ -182,6 +193,15 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     alignItems: 'center',
     flex: 1,
+  },
+  assignButtonContainer: {
+    marginTop: 10, // Add some margin for spacing
+  },
+  assignButton: {
+    backgroundColor: '#007bff', // Change the color as needed
+    padding: 10,
+    borderRadius: 4,
+    alignItems: 'center',
   },
   buttonText: {
     color: '#fff',

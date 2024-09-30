@@ -8,7 +8,18 @@ const mockPendingRequests = [
   { id: '1', name: 'John Doe', roomType: 'Alumni' },
   { id: '2', name: 'Jane Smith', roomType: 'Guesthouse' },
   { id: '3', name: 'Alice Johnson', roomType: 'Pioneer' },
+  { id: '4', name: 'Michael Brown', roomType: 'Alumni' },
+  { id: '5', name: 'Emily Davis', roomType: 'Guesthouse' },
+  { id: '6', name: 'David Wilson', roomType: 'Pioneer' },
+  { id: '7', name: 'Sophia Martinez', roomType: 'Alumni' },
+  { id: '8', name: 'James Anderson', roomType: 'Guesthouse' },
+  { id: '9', name: 'Olivia Taylor', roomType: 'Pioneer' },
+  { id: '10', name: 'Liam Thomas', roomType: 'Alumni' },
+  { id: '11', name: 'Charlotte Moore', roomType: 'Guesthouse' },
+  { id: '12', name: 'Benjamin Lee', roomType: 'Pioneer' },
+  { id: '13', name: 'Ava White', roomType: 'Alumni' },
 ];
+
 
 const AdminDashboard = () => {
   const [pendingRequests, setPendingRequests] = useState([]);
