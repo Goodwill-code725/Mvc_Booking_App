@@ -1,49 +1,25 @@
-import { View, Text, Image, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import React from 'react';
 import { useRouter } from 'expo-router';
 
 // Mock data for demonstration
 const mockData = {
-  name: 'John Doe', // Changed from userId to name
+  name: 'John Doe', 
   cellNumber: '+1234567890',
-  receiptUrl: 'https://example.com/receipt.png', // Replace with a valid URL or image source
+  receiptUrl: 'https://example.com/receipt.png', 
   roomType: 'Family Plan', 
-  location: 'Guest House', // Added location
-  roomNumber: '305', // Added room number
-  checkInDate: '2024-09-20', // Added check-in date
-  checkOutDate: '2024-09-25', // Added check-out date
-  status: 'Accepted', // Added status
+  location: 'Guest House', 
+  roomNumber: '305', 
+  checkInDate: '2024-09-20', 
+  checkOutDate: '2024-09-25', 
+  status: 'Accepted', 
 };
 
 const HistoryView = () => {
   const router = useRouter();
 
   const handleBack = () => {
-    router.push('/admintabs/history'); // Navigate back to the history screen
-  };
-
-  const handleAccept = () => {
-    console.log('Accepted');
-    // Implement the logic for accepting the request
-  };
-
-  const handleDecline = () => {
-    // Display confirmation dialog
-    Alert.alert(
-      'Decline Booking',
-      'Are you sure you want to decline this request?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Yes',
-          onPress: () => {
-            console.log('Declined');
-            // Implement the logic for declining the request
-          },
-        },
-      ],
-      { cancelable: true }
-    );
+    router.push('/admintabs/history'); 
   };
 
   return (
@@ -65,7 +41,7 @@ const HistoryView = () => {
         <Text style={styles.infoText}>{mockData.cellNumber}</Text>
       </View>
 
-      {/* Room Type */}
+      {/* Location */}
       <View style={styles.row}>
         <Text style={styles.label}>Location:</Text>
         <Text style={styles.infoText}>{mockData.location}</Text>
@@ -107,19 +83,9 @@ const HistoryView = () => {
       <View style={styles.receiptContainer}>
         <Text style={styles.label}>Uploaded Receipt:</Text>
         <Image
-          source={{ uri: mockData.receiptUrl }} // Use the image source from the mock data
+          source={{ uri: mockData.receiptUrl }} 
           style={styles.receiptImage}
         />
-      </View>
-
-      {/* Accept/Decline Buttons */}
-      <View style={styles.buttonsContainer}>
-        <TouchableOpacity style={styles.acceptButton} onPress={handleAccept}>
-          <Text style={styles.buttonText}>Accept</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.declineButton} onPress={handleDecline}>
-          <Text style={styles.buttonText}>Decline</Text>
-        </TouchableOpacity>
       </View>
     </View>
   );
@@ -129,7 +95,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: '#f5f5f5', // Minimalist background color
+    backgroundColor: '#f5f5f5', 
   },
   backButton: {
     padding: 10,
@@ -162,10 +128,10 @@ const styles = StyleSheet.create({
     width: '60%',
   },
   accepted: {
-    color: 'green', // Green color for accepted status
+    color: 'green', 
   },
   declined: {
-    color: 'red', // Red color for declined status
+    color: 'red', 
   },
   receiptContainer: {
     marginTop: 20,
@@ -178,29 +144,6 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     borderColor: '#ddd',
     borderWidth: 1,
-  },
-  buttonsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  acceptButton: {
-    backgroundColor: '#28a745',
-    padding: 10,
-    borderRadius: 4,
-    alignItems: 'center',
-    flex: 1,
-    marginRight: 10,
-  },
-  declineButton: {
-    backgroundColor: '#dc3545',
-    padding: 10,
-    borderRadius: 4,
-    alignItems: 'center',
-    flex: 1,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
   },
 });
 

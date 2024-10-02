@@ -1,7 +1,10 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import React from 'react';
+import { useRouter } from 'expo-router';
 
 const Alumni = () => {
+  const router = useRouter();
+
   const roomInfo = {
     ratePerNight: '₱2,500',
     view: 'Mountain View',
@@ -14,8 +17,18 @@ const Alumni = () => {
     ],
   };
 
+  const handleBack = () => {
+    router.back(); // Navigates back to the previous screen
+  };
+
   return (
     <View style={styles.container}>
+      {/* Back Button */}
+      <TouchableOpacity onPress={handleBack} style={styles.backButton}>
+        <Text style={styles.backButtonText}>Back</Text>
+      </TouchableOpacity>
+
+      {/* Room Information */}
       <Text style={styles.title}>Alumni Room</Text>
       
       {/* Room Rate */}
@@ -43,6 +56,15 @@ const styles = StyleSheet.create({
     padding: 20,
     backgroundColor: '#FFFFFF',
   },
+  backButton: {
+    padding: 10,
+    marginBottom: 20,
+    alignSelf: 'flex-start',
+  },
+  backButtonText: {
+    fontSize: 16,
+    color: '#007bff',
+  },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
@@ -65,4 +87,3 @@ const styles = StyleSheet.create({
 });
 
 export default Alumni;
-
