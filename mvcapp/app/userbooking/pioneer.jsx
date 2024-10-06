@@ -4,7 +4,6 @@ import { Calendar } from 'react-native-calendars';
 import { useRouter } from 'expo-router'; // Ensure this import is correct
 import { LinearGradient } from 'expo-linear-gradient'; // Import LinearGradient
 
-
 const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   <Modal transparent={true} visible={visible} animationType="slide" onRequestClose={onClose}>
     <View style={styles.modalContainer}>
@@ -37,12 +36,12 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   </Modal>
 );
 
-const pioneer = () => {
+const Pioneer = () => {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [checkInDate, setCheckInDate] = useState(null);
   const [checkOutDate, setCheckOutDate] = useState(null);
-  const [numberOfPersons, setNumberOfPersons] = useState('');
+  const [amount, setAmount] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [showCheckInPicker, setShowCheckInPicker] = useState(false);
   const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
@@ -62,7 +61,7 @@ const pioneer = () => {
       Last Name: ${lastName}
       Check-in Date: ${checkInDate ? checkInDate.toLocaleDateString() : ''}
       Check-out Date: ${checkOutDate ? checkOutDate.toLocaleDateString() : ''}
-      Number of Persons: ${numberOfPersons}
+      Amount: ${amount}
       Phone Number: ${phoneNumber} 
     `);
   };
@@ -72,7 +71,7 @@ const pioneer = () => {
       colors={['#E2E4E6', '#F5F7FA']} 
       style={styles.container}
     >
-      <Text style={styles.header}>Book Guesthouse Room</Text>
+      <Text style={styles.header}>Book Pioneer Room</Text>
 
       <View style={styles.formContainer}>
         <TextInput
@@ -95,22 +94,21 @@ const pioneer = () => {
           onChangeText={setLastName}
           returnKeyType="next"
           onSubmitEditing={() => { 
-            numberOfPersonsInput.focus();
+            amountInput.focus();
             Keyboard.dismiss();
           }}
         />
         <TextInput
-          ref={(input) => { numberOfPersonsInput = input; }}
+          ref={(input) => { amountInput = input; }}
           style={styles.input}
-          placeholder="Number of Persons"
+          placeholder="Amount"
           placeholderTextColor="#b0b0b0"
           keyboardType="numeric"
-          value={numberOfPersons}
-          onChangeText={setNumberOfPersons}
-          returnKeyType="next"
+          value={amount}
+          onChangeText={setAmount}
+          returnKeyType="done" // Set "done" for the keyboard
           onSubmitEditing={() => { 
-            phoneNumberInput.focus();
-            Keyboard.dismiss();
+            Keyboard.dismiss(); // Hide keyboard on submit
           }}
         />
 
@@ -162,9 +160,9 @@ const pioneer = () => {
           keyboardType="numeric"
           value={phoneNumber}
           onChangeText={setPhoneNumber}
-          returnKeyType="done"
+          returnKeyType="done" // Set "done" for the keyboard
           onSubmitEditing={() => { 
-            Keyboard.dismiss();
+            Keyboard.dismiss(); // Hide keyboard on submit
           }}
         />
 
@@ -179,7 +177,7 @@ const pioneer = () => {
             <Text style={styles.bookRoomButtonText}>Book Room</Text>
           </Pressable>
         </View>
-        <Pressable style={styles.backButton} onPress={() => router.push('/book')}>
+        <Pressable style={styles.backButton} onPress={() => router.push('/home')}>
           <Text style={styles.backButtonText}>Return</Text>
         </Pressable>
       </View>
@@ -310,4 +308,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default pioneer;
+export default Pioneer;
