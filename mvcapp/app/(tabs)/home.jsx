@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ImageBackground } from 'react-native';
 import React from 'react';
 import { useRouter } from 'expo-router'; // Import the useRouter hook
 
@@ -10,56 +10,93 @@ const Home = () => {
     { id: 1, room: 'Alumni', status: 'Accepted' },
     { id: 2, room: 'Guest House', status: 'Pending' },
     { id: 3, room: 'Pioneer', status: 'Declined' },
+    { id: 4, room: 'Alumni', status: 'Accepted' },
+    { id: 5, room: 'Guest House', status: 'Pending' },
+    { id: 6, room: 'Pioneer', status: 'Declined' },
+    { id: 7, room: 'Alumni', status: 'Accepted' },
+    { id: 8, room: 'Guest House', status: 'Pending' },
+    { id: 9, room: 'Pioneer', status: 'Declined' },
+    { id: 10, room: 'Alumni', status: 'Accepted' },
+    { id: 11, room: 'Guest House', status: 'Pending' },
+    { id: 12, room: 'Pioneer', status: 'Declined' },
+    // Add more requests if needed for testing scrolling
   ];
 
   return (
-    <View style={styles.container}>
-      {/* Page Title */}
-      <Text style={styles.title}>View Rooms</Text>
+    <ScrollView contentContainerStyle={styles.scrollViewContainer}>
+      <View style={styles.container}>
+        {/* Page Title */}
+        <Text style={styles.title}>Check out our rooms</Text>
 
-      {/* Room Categories */}
-      <TouchableOpacity
-        style={styles.categoryButton}
-        onPress={() => router.push('/Viewrooms/alumni')} // Use router.push to navigate to Alumni screen
-      >
-        <Text style={styles.buttonText}>Alumni</Text>
-      </TouchableOpacity>
+        {/* Alumni Button with Background Image */}
+        <TouchableOpacity
+          style={styles.categoryButton}
+          onPress={() => router.push('/Viewrooms/alumni')} // Use router.push to navigate to Alumni screen
+        >
+          <ImageBackground
+            source={require('../pictures/room.webp')} // Add the image as background
+            style={styles.imageBackground}
+            imageStyle={styles.imageStyle} // Optional: to style the image itself (e.g., rounded corners)
+          >
+            <Text style={styles.buttonText}>Alumni</Text>
+          </ImageBackground>
+        </TouchableOpacity>
 
-      <TouchableOpacity
-        style={styles.categoryButton}
-        onPress={() => router.push('/Viewrooms/guesthouse')} // Use router.push to navigate to Guest House screen
-      >
-        <Text style={styles.buttonText}>Guest House</Text>
-      </TouchableOpacity>
+        {/* Guest House Button with Background Image */}
+        <TouchableOpacity
+          style={styles.categoryButton}
+          onPress={() => router.push('/Viewrooms/guesthouse')} // Use router.push to navigate to Guest House screen
+        >
+          <ImageBackground
+            source={require('../pictures/guesthouse.jpg')} // Add the image as background
+            style={styles.imageBackground}
+            imageStyle={styles.imageStyle} // Optional: to style the image itself
+          >
+            <Text style={styles.buttonText}>Guest House</Text>
+          </ImageBackground>
+        </TouchableOpacity>
 
-      <TouchableOpacity
-        style={styles.categoryButton}
-        onPress={() => router.push('/Viewrooms/pioneer')} // Use router.push to navigate to Pioneer screen
-      >
-        <Text style={styles.buttonText}>Pioneer</Text>
-      </TouchableOpacity>
+        {/* Pioneer Button with Background Image */}
+        <TouchableOpacity
+          style={styles.categoryButton}
+          onPress={() => router.push('/Viewrooms/pioneer')} // Use router.push to navigate to Pioneer screen
+        >
+          <ImageBackground
+            source={require('../pictures/pioneer.jpg')} // Add the image as background
+            style={styles.imageBackground}
+            imageStyle={styles.imageStyle} // Optional: to style the image itself
+          >
+            <Text style={styles.buttonText}>Pioneer</Text>
+          </ImageBackground>
+        </TouchableOpacity>
 
-      {/* Request Table */}
-      <View style={styles.tableContainer}>
-        {/* Table Header */}
-        <View style={styles.tableRow}>
-          <Text style={[styles.tableCell, styles.headerCell]}>Room</Text>
-          <Text style={[styles.tableCell, styles.headerCell]}>Status</Text>
-        </View>
-
-        {/* Table Rows */}
-        {requests.map((request) => (
-          <View key={request.id} style={styles.tableRow}>
-            <Text style={styles.tableCell}>{request.room}</Text>
-            <Text style={styles.tableCell}>{request.status}</Text>
+        {/* Request Table */}
+        <View style={styles.tableContainer}>
+          {/* Table Header */}
+          <View style={styles.tableRow}>
+            <Text style={[styles.tableCell, styles.headerCell]}>Room</Text>
+            <Text style={[styles.tableCell, styles.headerCell]}>Status</Text>
           </View>
-        ))}
+
+          {/* Scrollable Table Rows */}
+          <ScrollView style={styles.scrollView}>
+            {requests.map((request) => (
+              <View key={request.id} style={styles.tableRow}>
+                <Text style={styles.tableCell}>{request.room}</Text>
+                <Text style={styles.tableCell}>{request.status}</Text>
+              </View>
+            ))}
+          </ScrollView>
+        </View>
       </View>
-    </View>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
+  scrollViewContainer: {
+    flexGrow: 1, // Makes the ScrollView take up the whole screen and be scrollable
+  },
   container: {
     flex: 1,
     alignItems: 'center',
@@ -73,39 +110,46 @@ const styles = StyleSheet.create({
     fontSize: 36,
     fontWeight: 'bold',
     color: '#333',
-    marginBottom: 20, // Adjusted margin to move it closer to the buttons
+    marginBottom: 20,
     textAlign: 'left',
     alignSelf: 'flex-start',
     fontFamily: 'Roboto',
   },
   categoryButton: {
-    backgroundColor: '#F0F0F0',
-    paddingVertical: 20,
-    borderRadius: 8,
-    marginVertical: 5,
     width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 3,
+    height: 150, // Set a fixed height for the button
+    marginBottom: 10,
+    borderRadius: 10,
+    overflow: 'hidden', // Ensure the image doesn't go outside the button's border
+  },
+  imageBackground: {
+    flex: 1,
+    justifyContent: 'center', // Center the text vertically
+    alignItems: 'center', // Center the text horizontally
+  },
+  imageStyle: {
+    opacity: 0.8, // Adjust image opacity to make text more visible
   },
   buttonText: {
-    color: '#333',
+    color: '#FFFFFF',
     fontSize: 22,
     fontWeight: '600',
-    fontFamily: 'Roboto',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Add semi-transparent background to text for better visibility
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 5,
   },
   tableContainer: {
-    marginTop: 20, // Adjusted margin to bring the table closer to the buttons
+    marginTop: 20,
     width: '100%',
     paddingHorizontal: 10,
     paddingVertical: 5,
     backgroundColor: '#F8F8F8',
     borderTopWidth: 1,
     borderColor: '#DDD',
+  },
+  scrollView: {
+    maxHeight: 200, // Set a maximum height for the scrollable area inside the table
   },
   tableRow: {
     flexDirection: 'row',
