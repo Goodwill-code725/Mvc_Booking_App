@@ -41,8 +41,8 @@ const Alumni = () => {
   const [lastName, setLastName] = useState('');
   const [checkInDate, setCheckInDate] = useState(null);
   const [checkOutDate, setCheckOutDate] = useState(null);
-  const [numberOfPersons, setNumberOfPersons] = useState('');
   const [phoneNumber, setPhoneNumber] = useState(''); // Added phone number state
+  const [amount, setAmount] = useState(''); // Added amount state
   const [showCheckInPicker, setShowCheckInPicker] = useState(false);
   const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
   const router = useRouter();
@@ -61,8 +61,8 @@ const Alumni = () => {
       Last Name: ${lastName}
       Check-in Date: ${checkInDate ? checkInDate.toLocaleDateString() : ''}
       Check-out Date: ${checkOutDate ? checkOutDate.toLocaleDateString() : ''}
-      Number of Persons: ${numberOfPersons}
-      Phone Number: ${phoneNumber} 
+      Phone Number: ${phoneNumber}
+      Amount: ${amount}
     `);
   };
 
@@ -87,21 +87,21 @@ const Alumni = () => {
             Keyboard.dismiss(); // Close keyboard
           }}
         />
-       <TextInput
-        ref={(input) => { amountInput = input; }} // Reference for the amount input
-        style={styles.input}
-        placeholder="Number of Persons" // Added placeholder
-        placeholderTextColor="#b0b0b0"
-        keyboardType="numeric" // This triggers the numeric keypad
-        value={numberOfPersons}
-        onChangeText={setNumberOfPersons}
-        returnKeyType="next" // Adds a "next" button to the keyboard
-        onSubmitEditing={() => { 
-          phoneNumberInput.focus();
-          Keyboard.dismiss(); // Close keyboard
-        }}
-      />
 
+        {/* Last Name Input */}
+        <TextInput
+          ref={(input) => { lastNameInput = input; }} // Reference for the last name input
+          style={styles.input}
+          placeholder="Last Name"
+          placeholderTextColor="#b0b0b0"
+          value={lastName}
+          onChangeText={setLastName}
+          returnKeyType="next" // Adds a "next" button to the keyboard
+          onSubmitEditing={() => { 
+            phoneNumberInput.focus();
+            Keyboard.dismiss(); // Close keyboard
+          }}
+        />
 
         {/* Check-in Date Picker */}
         <View style={styles.dateContainer}>
@@ -145,22 +145,7 @@ const Alumni = () => {
           />
         )}
 
-        {/* Number of Persons and Phone Number */}
-        <TextInput
-        ref={(input) => { amountInput = input; }} // Reference for the amount input
-        style={styles.input}
-        placeholder="Amount"
-        placeholderTextColor="#b0b0b0"
-        keyboardType="numeric" // This triggers the numeric keypad
-        value={numberOfPersons}
-        onChangeText={setNumberOfPersons}
-        returnKeyType="done" // Change to "done" to show the done button
-        onSubmitEditing={() => { 
-          Keyboard.dismiss(); // Close keyboard
-        }}
-      />
-
-
+        {/* Phone Number */}
         <TextInput
           ref={(input) => { phoneNumberInput = input; }} // Reference for the phone number input
           style={styles.input}
@@ -172,7 +157,21 @@ const Alumni = () => {
           returnKeyType="done" // Adds a "done" button to the keyboard
           onSubmitEditing={() => { 
             Keyboard.dismiss(); // Close keyboard
-          }} // No logging here
+          }}
+        />
+
+        {/* Amount Input */}
+        <TextInput
+          style={styles.input}
+          placeholder="Amount"
+          placeholderTextColor="#b0b0b0"
+          keyboardType="numeric" // This triggers the numeric keypad
+          value={amount}
+          onChangeText={setAmount}
+          returnKeyType="done" // Adds a "done" button to the keyboard
+          onSubmitEditing={() => { 
+            Keyboard.dismiss(); // Close keyboard
+          }}
         />
 
         <Pressable style={styles.uploadButton} onPress={() => { /* Future functionality */ }}>
@@ -187,7 +186,7 @@ const Alumni = () => {
             <Text style={styles.bookRoomButtonText}>Book Room</Text>
           </Pressable>
         </View>
-        <Pressable style={styles.backButton} onPress={() => router.push('/book')}>
+        <Pressable style={styles.backButton} onPress={() => router.push('/home')}>
           <Text style={styles.backButtonText}>Return</Text>
         </Pressable>
       </View>
@@ -233,14 +232,14 @@ const styles = StyleSheet.create({
     height: 40,
     borderColor: '#ccc',
     borderWidth: 1,
-    marginBottom: 1, // Adjust spacing 
+    marginBottom: 15, // Adjust spacing 
     paddingHorizontal: 10,
     borderRadius: 5,
   },
   dateContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 1, // Reduced from 15 to 10
+    marginBottom: 15,
   },
   dateInput: {
     flex: 1,

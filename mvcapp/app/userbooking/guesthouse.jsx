@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, Pressable, Modal, Keyboard } from 'react-native';
 import { Calendar } from 'react-native-calendars';
-import { useRouter } from 'expo-router'; // Ensure this import is correct
-import { LinearGradient } from 'expo-linear-gradient'; // Import LinearGradient
+import { useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   <Modal transparent={true} visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -41,7 +41,7 @@ const Guesthouse = () => {
   const [lastName, setLastName] = useState('');
   const [checkInDate, setCheckInDate] = useState(null);
   const [checkOutDate, setCheckOutDate] = useState(null);
-  const [numberOfPersons, setNumberOfPersons] = useState('');
+  const [amount, setAmount] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [showCheckInPicker, setShowCheckInPicker] = useState(false);
   const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
@@ -61,7 +61,7 @@ const Guesthouse = () => {
       Last Name: ${lastName}
       Check-in Date: ${checkInDate ? checkInDate.toLocaleDateString() : ''}
       Check-out Date: ${checkOutDate ? checkOutDate.toLocaleDateString() : ''}
-      Number of Persons: ${numberOfPersons}
+      Amount: ${amount}
       Phone Number: ${phoneNumber} 
     `);
   };
@@ -87,6 +87,7 @@ const Guesthouse = () => {
           }}
         />
         <TextInput
+          ref={(input) => { lastNameInput = input; }}
           style={styles.input}
           placeholder="Last Name"
           placeholderTextColor="#b0b0b0"
@@ -94,22 +95,21 @@ const Guesthouse = () => {
           onChangeText={setLastName}
           returnKeyType="next"
           onSubmitEditing={() => { 
-            numberOfPersonsInput.focus();
+            amountInput.focus();
             Keyboard.dismiss();
           }}
         />
         <TextInput
-          ref={(input) => { numberOfPersonsInput = input; }}
+          ref={(input) => { amountInput = input; }}
           style={styles.input}
-          placeholder="Number of Persons"
+          placeholder="Amount"
           placeholderTextColor="#b0b0b0"
           keyboardType="numeric"
-          value={numberOfPersons}
-          onChangeText={setNumberOfPersons}
-          returnKeyType="next"
+          value={amount}
+          onChangeText={setAmount}
+          returnKeyType="done" // Set "done" for the keyboard
           onSubmitEditing={() => { 
-            phoneNumberInput.focus();
-            Keyboard.dismiss();
+            Keyboard.dismiss(); // Hide keyboard on submit
           }}
         />
 
@@ -161,9 +161,9 @@ const Guesthouse = () => {
           keyboardType="numeric"
           value={phoneNumber}
           onChangeText={setPhoneNumber}
-          returnKeyType="done"
+          returnKeyType="done" // Set "done" for the keyboard
           onSubmitEditing={() => { 
-            Keyboard.dismiss();
+            Keyboard.dismiss(); // Hide keyboard on submit
           }}
         />
 
@@ -178,7 +178,7 @@ const Guesthouse = () => {
             <Text style={styles.bookRoomButtonText}>Book Room</Text>
           </Pressable>
         </View>
-        <Pressable style={styles.backButton} onPress={() => router.push('/book')}>
+        <Pressable style={styles.backButton} onPress={() => router.push('/home')}>
           <Text style={styles.backButtonText}>Return</Text>
         </Pressable>
       </View>
