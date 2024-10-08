@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Pressable, Modal, Keyboard } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Pressable, Modal, Keyboard, Image, ScrollView } from 'react-native';
 import { Calendar } from 'react-native-calendars';
-import { useRouter } from 'expo-router'; // Ensure this import is correct
-import { LinearGradient } from 'expo-linear-gradient'; // Import LinearGradient
+import { useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import * as ImagePicker from 'expo-image-picker';
 
 const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   <Modal transparent={true} visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -14,19 +15,19 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
             onClose();
           }}
           theme={{
-            backgroundColor: 'white', // Background color of the calendar
-            calendarBackground: 'white', // Background color of the calendar
-            textSectionTitleColor: 'black', // Color of the month title
-            selectedDayBackgroundColor: 'blue', // Color of the selected day
-            selectedDayTextColor: 'white', // Color of the text on the selected day
-            todayTextColor: 'red', // Color of the text for today
-            dayTextColor: 'black', // Color of the text for days
-            textDisabledColor: '#d9e1e8', // Color of the disabled text
-            arrowColor: 'black', // Color of the arrows
-            monthTextColor: 'black', // Color of the month text
-            indicatorColor: 'blue', // Color of the indicator
+            backgroundColor: 'white',
+            calendarBackground: 'white',
+            textSectionTitleColor: 'black',
+            selectedDayBackgroundColor: 'blue',
+            selectedDayTextColor: 'white',
+            todayTextColor: 'red',
+            dayTextColor: 'black',
+            textDisabledColor: '#d9e1e8',
+            arrowColor: 'black',
+            monthTextColor: 'black',
+            indicatorColor: 'blue',
           }}
-          style={{ height: 400 }} // Adjust height as necessary
+          style={{ height: 400 }}
         />
       </View>
       <Pressable style={styles.closeButton} onPress={onClose}>
@@ -41,10 +42,11 @@ const Alumni = () => {
   const [lastName, setLastName] = useState('');
   const [checkInDate, setCheckInDate] = useState(null);
   const [checkOutDate, setCheckOutDate] = useState(null);
-  const [phoneNumber, setPhoneNumber] = useState(''); // Added phone number state
-  const [amount, setAmount] = useState(''); // Added amount state
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [amount, setAmount] = useState('');
   const [showCheckInPicker, setShowCheckInPicker] = useState(false);
   const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
+  const [receiptImages, setReceiptImages] = useState([]); // State to store multiple uploaded receipt images
   const router = useRouter();
 
   const handleDateSelect = (date, type) => {
@@ -63,155 +65,166 @@ const Alumni = () => {
       Check-out Date: ${checkOutDate ? checkOutDate.toLocaleDateString() : ''}
       Phone Number: ${phoneNumber}
       Amount: ${amount}
+      Receipt Images: ${receiptImages.length > 0 ? receiptImages.join(', ') : 'No Images Uploaded'}
     `);
+  };
+
+  const handleImagePick = async () => {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (permissionResult.granted === false) {
+      alert("Permission to access camera roll is required!");
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+      selectionLimit: 0, // Set to 0 to allow multiple selections
+    });
+
+    if (!result.canceled) {
+      setReceiptImages((prevImages) => [...prevImages, ...result.assets.map(asset => asset.uri)]);
+    }
+  };
+
+  const removeImage = (uri) => {
+    setReceiptImages(receiptImages.filter(image => image !== uri));
   };
 
   return (
     <LinearGradient 
-      colors={['#E2E4E6', '#F5F7FA']} // Lighter gradient colors for an exclusive feel
+      colors={['#E2E4E6', '#F5F7FA']}
       style={styles.container}
     >
       <Text style={styles.header}>Book Alumni Room</Text>
 
-      {/* Flexbox container for all the inputs */}
-      <View style={styles.formContainer}>
-        <TextInput
-          style={styles.input}
-          placeholder="First Name"
-          placeholderTextColor="#b0b0b0"
-          value={firstName}
-          onChangeText={setFirstName}
-          returnKeyType="next" // Adds a "next" button to the keyboard
-          onSubmitEditing={() => { 
-            lastNameInput.focus();
-            Keyboard.dismiss(); // Close keyboard
-          }}
-        />
-
-        {/* Last Name Input */}
-        <TextInput
-          ref={(input) => { lastNameInput = input; }} // Reference for the last name input
-          style={styles.input}
-          placeholder="Last Name"
-          placeholderTextColor="#b0b0b0"
-          value={lastName}
-          onChangeText={setLastName}
-          returnKeyType="next" // Adds a "next" button to the keyboard
-          onSubmitEditing={() => { 
-            phoneNumberInput.focus();
-            Keyboard.dismiss(); // Close keyboard
-          }}
-        />
-
-        {/* Check-in Date Picker */}
-        <View style={styles.dateContainer}>
+      <ScrollView contentContainerStyle={styles.scrollContainer}>
+        <View style={styles.formContainer}>
           <TextInput
-            style={styles.dateInput}
-            placeholder="Check-in"
+            style={styles.input}
+            placeholder="First Name"
             placeholderTextColor="#b0b0b0"
-            value={checkInDate ? checkInDate.toLocaleDateString() : ''}
-            editable={false}
+            value={firstName}
+            onChangeText={setFirstName}
+            returnKeyType="next"
+            onSubmitEditing={() => Keyboard.dismiss()}
           />
-          <Pressable onPress={() => setShowCheckInPicker(true)} style={styles.dateButton}>
-            <Text style={styles.buttonText}>Add Date</Text>
-          </Pressable>
-        </View>
-        {showCheckInPicker && (
-          <CustomDatePicker
-            visible={showCheckInPicker}
-            onClose={() => setShowCheckInPicker(false)}
-            onDateSelect={(date) => handleDateSelect(new Date(date), 'checkIn')}
-          />
-        )}
 
-        {/* Check-out Date Picker */}
-        <View style={styles.dateContainer}>
           <TextInput
-            style={styles.dateInput}
-            placeholder="Check-out"
+            style={styles.input}
+            placeholder="Last Name"
             placeholderTextColor="#b0b0b0"
-            value={checkOutDate ? checkOutDate.toLocaleDateString() : ''}
-            editable={false}
+            value={lastName}
+            onChangeText={setLastName}
+            returnKeyType="next"
+            onSubmitEditing={() => Keyboard.dismiss()}
           />
-          <Pressable onPress={() => setShowCheckOutPicker(true)} style={styles.dateButton}>
-            <Text style={styles.buttonText}>Add Date</Text>
+
+          {/* Check-in Date Picker */}
+          <View style={styles.dateContainer}>
+            <TextInput
+              style={styles.dateInput}
+              placeholder="Check-in"
+              placeholderTextColor="#b0b0b0"
+              value={checkInDate ? checkInDate.toLocaleDateString() : ''}
+              editable={false}
+            />
+            <Pressable onPress={() => setShowCheckInPicker(true)} style={styles.dateButton}>
+              <Text style={styles.buttonText}>Add Date</Text>
+            </Pressable>
+          </View>
+          {showCheckInPicker && (
+            <CustomDatePicker
+              visible={showCheckInPicker}
+              onClose={() => setShowCheckInPicker(false)}
+              onDateSelect={(date) => handleDateSelect(new Date(date), 'checkIn')}
+            />
+          )}
+
+          {/* Check-out Date Picker */}
+          <View style={styles.dateContainer}>
+            <TextInput
+              style={styles.dateInput}
+              placeholder="Check-out"
+              placeholderTextColor="#b0b0b0"
+              value={checkOutDate ? checkOutDate.toLocaleDateString() : ''}
+              editable={false}
+            />
+            <Pressable onPress={() => setShowCheckOutPicker(true)} style={styles.dateButton}>
+              <Text style={styles.buttonText}>Add Date</Text>
+            </Pressable>
+          </View>
+          {showCheckOutPicker && (
+            <CustomDatePicker
+              visible={showCheckOutPicker}
+              onClose={() => setShowCheckOutPicker(false)}
+              onDateSelect={(date) => handleDateSelect(new Date(date), 'checkOut')}
+            />
+          )}
+
+          <TextInput
+            style={styles.input}
+            placeholder="Phone Number"
+            placeholderTextColor="#b0b0b0"
+            keyboardType="numeric"
+            value={phoneNumber}
+            onChangeText={setPhoneNumber}
+            returnKeyType="done"
+            onSubmitEditing={() => Keyboard.dismiss()}
+          />
+
+          <TextInput
+            style={styles.input}
+            placeholder="Amount"
+            placeholderTextColor="#b0b0b0"
+            keyboardType="numeric"
+            value={amount}
+            onChangeText={setAmount}
+            returnKeyType="done"
+            onSubmitEditing={() => Keyboard.dismiss()}
+          />
+
+          {/* Upload Receipt Button */}
+          <Pressable style={styles.uploadButton} onPress={handleImagePick}>
+            <Text style={styles.uploadButtonText}>Upload Receipt</Text>
           </Pressable>
+
+          {/* Display Uploaded Images */}
+          <View style={styles.imageContainer}>
+            {receiptImages.map((uri, index) => (
+              <View key={index} style={styles.imageWrapper}>
+                <Image source={{ uri }} style={styles.image} />
+                <Pressable style={styles.removeButton} onPress={() => removeImage(uri)}>
+                  <Text style={styles.removeButtonText}>Remove</Text>
+                </Pressable>
+              </View>
+            ))}
+          </View>
         </View>
-        {showCheckOutPicker && (
-          <CustomDatePicker
-            visible={showCheckOutPicker}
-            onClose={() => setShowCheckOutPicker(false)}
-            onDateSelect={(date) => handleDateSelect(new Date(date), 'checkOut')}
-          />
-        )}
 
-        {/* Phone Number */}
-        <TextInput
-          ref={(input) => { phoneNumberInput = input; }} // Reference for the phone number input
-          style={styles.input}
-          placeholder="Phone Number"
-          placeholderTextColor="#b0b0b0"
-          keyboardType="numeric" // This triggers the numeric keypad
-          value={phoneNumber}
-          onChangeText={setPhoneNumber}
-          returnKeyType="done" // Adds a "done" button to the keyboard
-          onSubmitEditing={() => { 
-            Keyboard.dismiss(); // Close keyboard
-          }}
-        />
-
-        {/* Amount Input */}
-        <TextInput
-          style={styles.input}
-          placeholder="Amount"
-          placeholderTextColor="#b0b0b0"
-          keyboardType="numeric" // This triggers the numeric keypad
-          value={amount}
-          onChangeText={setAmount}
-          returnKeyType="done" // Adds a "done" button to the keyboard
-          onSubmitEditing={() => { 
-            Keyboard.dismiss(); // Close keyboard
-          }}
-        />
-
-        <Pressable style={styles.uploadButton} onPress={() => { /* Future functionality */ }}>
-          <Text style={styles.uploadButtonText}>Upload Receipt</Text>
-        </Pressable>
-      </View>
-
-      {/* Buttons outside the form container */}
-      <View style={styles.buttonContainer}>
-        <View style={styles.buttonWrapper}>
+        <View style={styles.buttonContainer}>
           <Pressable style={styles.bookRoomButton} onPress={handleBookRoom}>
             <Text style={styles.bookRoomButtonText}>Book Room</Text>
           </Pressable>
+          <Pressable style={styles.backButton} onPress={() => router.push('/home')}>
+            <Text style={styles.backButtonText}>Return</Text>
+          </Pressable>
         </View>
-        <Pressable style={styles.backButton} onPress={() => router.push('/home')}>
-          <Text style={styles.backButtonText}>Return</Text>
-        </Pressable>
-      </View>
+      </ScrollView>
     </LinearGradient>
   );
 };
 
 const styles = StyleSheet.create({
-  modalContainer: {
-    flex: 1,
-    justifyContent: 'center', // Center the calendar vertically
-    alignItems: 'center', // Center the calendar horizontally
-    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Optional: dim background
-  },
-  calendarContainer: {
-    backgroundColor: 'white',
-    borderRadius: 10,
-    padding: 20,
-    elevation: 5, // Adds shadow effect for Android
-    width: '90%', // Adjust width as necessary
-    maxHeight: '80%', // Prevents the calendar from taking up too much space
-  },
   container: {
     flex: 1,
     padding: 20,
+  },
+  scrollContainer: {
+    flexGrow: 1,
+    justifyContent: 'space-between',
   },
   header: {
     fontSize: 24,
@@ -220,11 +233,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   formContainer: {
-    flex: 1, // Ensures it takes up the remaining space
-    justifyContent: 'space-between', // Space between elements
+    flex: 1,
+    justifyContent: 'space-between',
     borderWidth: 2,
     borderColor: '#CEB657',
-    padding: 15, // Adjust padding for the form
+    padding: 15,
     borderRadius: 10,
     backgroundColor: '#fff',
   },
@@ -232,7 +245,7 @@ const styles = StyleSheet.create({
     height: 40,
     borderColor: '#ccc',
     borderWidth: 1,
-    marginBottom: 15, // Adjust spacing 
+    marginBottom: 15,
     paddingHorizontal: 10,
     borderRadius: 5,
   },
@@ -250,70 +263,95 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   dateButton: {
-    backgroundColor: 'black', // Changed to black
+    backgroundColor: '#4E3B31', // Dark brown
     padding: 10,
     borderRadius: 5,
     marginLeft: 10,
   },
   buttonText: {
     color: '#fff',
-    fontSize: 14,
   },
   uploadButton: {
-    backgroundColor: 'black', // Changed to black
-    padding: 15,
+    backgroundColor: '#4E3B31', // Dark brown
+    padding: 10,
     borderRadius: 5,
     marginBottom: 15,
   },
   uploadButtonText: {
     color: '#fff',
     textAlign: 'center',
-    fontSize: 16,
+  },
+  imageContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginVertical: 10,
+  },
+  imageWrapper: {
+    position: 'relative',
+    margin: 5,
+  },
+  image: {
+    width: 100,
+    height: 100,
+    borderRadius: 10,
+  },
+  removeButton: {
+    position: 'absolute',
+    top: 5,
+    right: 5,
+    backgroundColor: 'red',
+    borderRadius: 5,
+    padding: 2,
+  },
+  removeButtonText: {
+    color: '#fff',
+    fontSize: 10,
   },
   buttonContainer: {
-    marginTop: 20, // Space above buttons
-    marginBottom: 40, // Increased margin below buttons for more space
-    alignItems: 'center', // Center the buttons
-  },
-  buttonWrapper: {
-    width: '100%', // Full width for the button
-    alignItems: 'center', // Center the button
-    marginBottom: 10, // Space between buttons
+    alignItems: 'center',
+    marginTop: 20,
   },
   bookRoomButton: {
-    backgroundColor: '#8B4513', // Darker brown for the "Book Room" button
-    paddingVertical: 12, // Adjusted padding for height
-    paddingHorizontal: 20, // Adjusted padding for width
-    borderRadius: 30, // Make it circular
-    width: '80%', // Button width
-    alignItems: 'center', // Center text
+    backgroundColor: '#4E3B31', // Dark brown
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 15,
+    width: '85%',
   },
   bookRoomButtonText: {
     color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
+    textAlign: 'center',
+    fontSize: 20, // Increased font size for "Book Room" button text
   },
   backButton: {
-    backgroundColor: '#6C757D', // Adjusted color
-    paddingVertical: 12, // Same as book room button
-    paddingHorizontal: 20, // Same as book room button
-    borderRadius: 30, // Same as book room button
-    width: '80%', // Button width
-    alignItems: 'center', // Center text
+    backgroundColor: '#4E3B31', // Dark brown
+    padding: 12,
+    borderRadius: 10,
+    width: '85%',
   },
   backButtonText: {
     color: '#fff',
-    fontSize: 16,
+    textAlign: 'center',
+    fontSize: 20,
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  calendarContainer: {
+    backgroundColor: 'white',
+    borderRadius: 10,
+    padding: 20,
   },
   closeButton: {
-    marginTop: 20,
-    backgroundColor: '#8B4513', // Changed to brown
+    backgroundColor: '#4E3B31',
     padding: 10,
     borderRadius: 5,
+    marginTop: 15,
   },
   closeButtonText: {
     color: '#fff',
-    fontSize: 16,
   },
 });
 
