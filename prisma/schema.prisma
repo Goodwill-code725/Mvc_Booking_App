@@ -1,0 +1,29 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Bookingrq {
+  firstname   String?   @db.Char
+  id          Int       @id @default(autoincrement())
+  lastname    String?   @db.Char
+  checkin     DateTime? @db.Date
+  checkout    DateTime? @db.Date
+  phonenumber Int?
+  amount      Int?
+  location    String?   @db.Char
+  receipts    Receipt[]  // Relation to Receipt model
+}
+
+model Receipt {
+  id           Int       @id @default(autoincrement())
+  bookingId    Int       // Foreign key referencing Bookingrq
+  fileUrl      String    // URL or path to the uploaded receipt
+  uploadedAt   DateTime  @default(now()) // Timestamp for when the receipt was uploaded
+
+  booking      Bookingrq @relation(fields: [bookingId], references: [id]) // Relation to Bookingrq
+}

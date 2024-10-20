@@ -10,5 +10,8 @@
     "expo-image-picker": "~15.0.7",
     "express": "^4.20.0",
     "react-native-vector-icons": "^10.1.0"
+  },
+  "devDependencies": {
+    "prisma": "^5.20.0"
   }
 }

@@ -19,7 +19,6 @@ const Home = () => {
     { id: 10, room: 'Alumni', status: 'Accepted' },
     { id: 11, room: 'Guest House', status: 'Pending' },
     { id: 12, room: 'Pioneer', status: 'Declined' },
-    // Add more requests if needed for testing scrolling
   ];
 
   return (
@@ -70,20 +69,24 @@ const Home = () => {
           </ImageBackground>
         </TouchableOpacity>
 
-        {/* Request Table */}
+        {/* Notifications Section */}
         <View style={styles.tableContainer}>
-          {/* Table Header */}
-          <View style={styles.tableRow}>
-            <Text style={[styles.tableCell, styles.headerCell]}>Room</Text>
-            <Text style={[styles.tableCell, styles.headerCell]}>Status</Text>
-          </View>
+          {/* Notifications Header */}
+          <Text style={styles.notificationsTitle}>Notifications</Text>
 
           {/* Scrollable Table Rows */}
           <ScrollView style={styles.scrollView}>
             {requests.map((request) => (
               <View key={request.id} style={styles.tableRow}>
                 <Text style={styles.tableCell}>{request.room}</Text>
-                <Text style={styles.tableCell}>{request.status}</Text>
+                <Text
+                  style={[
+                    styles.tableCell,
+                    request.status === 'Accepted' ? styles.acceptedStatus : request.status === 'Declined' ? styles.declinedStatus : styles.pendingStatus,
+                  ]}
+                >
+                  {request.status}
+                </Text>
               </View>
             ))}
           </ScrollView>
@@ -145,8 +148,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     backgroundColor: '#F8F8F8',
-    borderTopWidth: 1,
-    borderColor: '#DDD',
+  },
+  notificationsTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 10,
+    textAlign: 'left',
   },
   scrollView: {
     maxHeight: 200, // Set a maximum height for the scrollable area inside the table
@@ -154,18 +161,24 @@ const styles = StyleSheet.create({
   tableRow: {
     flexDirection: 'row',
     paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#EEE',
   },
   tableCell: {
     flex: 1,
     fontSize: 16,
     color: '#333',
-    textAlign: 'center',
+    textAlign: 'center', // Align text center for consistency
   },
-  headerCell: {
+  acceptedStatus: {
+    color: 'green',
     fontWeight: 'bold',
-    backgroundColor: '#EAEAEA',
+  },
+  declinedStatus: {
+    color: 'red',
+    fontWeight: 'bold',
+  },
+  pendingStatus: {
+    color: 'orange',
+    fontWeight: 'bold',
   },
 });
 
