@@ -1,4 +1,0 @@
--- AlterTable
-ALTER TABLE "Bookingrq" ALTER COLUMN "firstname" SET DATA TYPE CHAR,
-ALTER COLUMN "lastname" SET DATA TYPE CHAR,
-ALTER COLUMN "location" SET DATA TYPE CHAR;

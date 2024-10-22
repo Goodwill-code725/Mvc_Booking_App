@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@expo/vector-icons": "^14.0.2",
-    "@prisma/client": "^5.21.1",
     "@react-native-community/datetimepicker": "8.0.1",
     "@react-native-picker/picker": "^2.8.0",
     "@react-navigation/native": "^6.1.18",
