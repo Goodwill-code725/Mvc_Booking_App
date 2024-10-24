@@ -8,23 +8,23 @@ datasource db {
 }
 
 model Bookingrq {
-    id          Int      @id @default(autoincrement())
-    firstname   String   @db.VarChar(50) // Adjust length if needed
-    lastname    String   @db.VarChar(50) // Adjust length if needed
-    checkin     DateTime
-    checkout    DateTime
-    phonenumber String   @db.VarChar(15) // Adjust length if needed
-    amount      Int
-    receipts    Receipt[]
+  id             Int      @id @default(autoincrement())
+  firstname      String
+  lastname       String
+  checkin        DateTime
+  checkout       DateTime
+  amount         Int
+  phonenumber_int Int?    
+  receipts       Receipt[]
 }
 
 
 model Receipt {
   id           Int       @id @default(autoincrement())
-  bookingId    Int       // Foreign key referencing Bookingrq
-  fileUrl      String    // URL or path to the uploaded receipt
-  uploadedAt   DateTime  @default(now()) // Timestamp for when the receipt was uploaded
+  bookingId    Int       
+  fileUrl      String    
+  uploadedAt   DateTime  @default(now()) 
 
-  booking      Bookingrq @relation(fields: [bookingId], references: [id]) // Relation to Bookingrq
+  booking      Bookingrq @relation(fields: [bookingId], references: [id]) 
 }
 

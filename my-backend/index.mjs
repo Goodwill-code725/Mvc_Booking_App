@@ -3,7 +3,6 @@ import { PrismaClient } from '@prisma/client';
 import dotenv from 'dotenv';
 dotenv.config();
 
-
 const app = express();
 const prisma = new PrismaClient();
 
@@ -15,70 +14,35 @@ app.get('/', (req, res) => {
     res.send('Express server is running!');
 });
 
-// POST route to book a room
-app.post('/api/book-room', async (req, res) => {
-    const { firstname, lastname, checkin, checkout, phonenumber, amount, receiptImages } = req.body;
+// POST route to handle booking from /mvcapp/userbooking/alumni
+app.post('/mvcapp/userbooking/alumni', async (req, res) => {
+    const { firstName, lastName, checkInDate, checkOutDate, phoneNumber, amount, receiptImages } = req.body;
+    console.log('Incoming data:', req.body); // Add this to log the incoming data
 
     try {
         const booking = await prisma.bookingrq.create({
             data: {
-                firstname,
-                lastname,
-                checkin: new Date(checkin), 
-                checkout: new Date(checkout),
-                phonenumber: parseInt(phonenumber), 
-                amount: parseInt(amount), 
+                firstname: firstName,
+                lastname: lastName,
+                checkin: new Date(checkInDate),
+                checkout: new Date(checkOutDate),
+                phonenumber_int: parseInt(phoneNumber),
+                amount: parseInt(amount),
                 receipts: {
-                    create: receiptImages.map(uri => ({ fileUrl: uri })), 
+                    create: receiptImages.map(uri => ({ fileUrl: uri })),
                 },
             },
         });
-        res.status(201).json(booking); // Send back the created booking
+        res.status(201).json(booking);
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Error creating booking' }); 
+        console.error('Error creating booking:', error);
+        res.status(500).json({ error: 'Error creating booking' });
     }
 });
 
-// Function to insert mock data into the database for testing
-const insertMockData = async () => {
-    const mockData = {
-        firstname: "John",
-        lastname: "Doe",
-        checkin: new Date(), // Current date as check-in date
-        checkout: new Date(Date.now() + 86400000), // Check-out date is 1 day later
-        phonenumber: "1234567890", // Ensure this is a string
-        amount: 150,
-        receiptImages: [
-            { fileUrl: "https://example.com/receipt1.jpg" },
-            { fileUrl: "https://example.com/receipt2.jpg" }
-        ],
-    };
 
-    try {
-        const booking = await prisma.bookingrq.create({
-            data: {
-                firstname: mockData.firstname,
-                lastname: mockData.lastname,
-                checkin: mockData.checkin,
-                checkout: mockData.checkout,
-                phonenumber: mockData.phonenumber, // This must be a string
-                amount: mockData.amount,
-                receipts: {
-                    create: mockData.receiptImages.map(img => ({ fileUrl: img.fileUrl })),
-                },
-            },
-        });
-        console.log('Mock booking created:', booking);
-    } catch (error) {
-        console.error('Error inserting mock data:', error);
-    }
-};
-
-
-
-// Start the server and insert mock data
+// Start the server
 const PORT = process.env.PORT || 4000;
-app.listen(PORT, async () => {
-    await insertMockData(); 
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
 });

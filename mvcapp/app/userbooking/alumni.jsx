@@ -58,20 +58,9 @@ const Alumni = () => {
   };
 
   const handleBookRoom = async () => {
-    // Prepare booking details
-    const bookingDetails = {
-      firstName,
-      lastName,
-      checkInDate,
-      checkOutDate,
-      phoneNumber,
-      amount,
-      receiptImages,
-    };
-  
     try {
       // Send the data to the Express server
-      const response = await fetch('http://192.168.100.67:4000/api/book-room', {
+      const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking/alumni', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -86,13 +75,24 @@ const Alumni = () => {
           receiptImages,
         }),
       });
-      
   
-      const data = await response.json();
+      const rawResponse = await response.text();
+      console.log('Raw response:', rawResponse);
+  
+      const data = JSON.parse(rawResponse);
   
       if (response.ok) {
         console.log('Booking successful', data);
         alert('Room booked successfully!');
+  
+        // Reset the fields after successful booking
+        setFirstName('');
+        setLastName('');
+        setCheckInDate(null);
+        setCheckOutDate(null);
+        setPhoneNumber('');
+        setAmount('');
+        setReceiptImages([]);
       } else {
         console.error('Error booking room', data);
         alert('Failed to book room.');
@@ -102,6 +102,9 @@ const Alumni = () => {
       alert('Network error occurred.');
     }
   };
+  
+  
+  
   
 
   const handleImagePick = async () => {
