@@ -8,16 +8,16 @@ datasource db {
 }
 
 model Bookingrq {
-  firstname   String?   @db.Char
-  id          Int       @id @default(autoincrement())
-  lastname    String?   @db.Char
-  checkin     DateTime? @db.Date
-  checkout    DateTime? @db.Date
-  phonenumber Int?
-  amount      Int?
-  location    String?   @db.Char
-  receipts    Receipt[]  // Relation to Receipt model
+    id          Int      @id @default(autoincrement())
+    firstname   String   @db.VarChar(50) // Adjust length if needed
+    lastname    String   @db.VarChar(50) // Adjust length if needed
+    checkin     DateTime
+    checkout    DateTime
+    phonenumber String   @db.VarChar(15) // Adjust length if needed
+    amount      Int
+    receipts    Receipt[]
 }
+
 
 model Receipt {
   id           Int       @id @default(autoincrement())
@@ -27,3 +27,4 @@ model Receipt {
 
   booking      Bookingrq @relation(fields: [bookingId], references: [id]) // Relation to Bookingrq
 }
+
