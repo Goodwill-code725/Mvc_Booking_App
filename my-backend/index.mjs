@@ -16,8 +16,14 @@ app.get('/', (req, res) => {
 
 // POST route to handle booking from /mvcapp/userbooking/alumni
 app.post('/mvcapp/userbooking/alumni', async (req, res) => {
-    const { firstName, lastName, checkInDate, checkOutDate, phoneNumber, amount, receiptImages } = req.body;
-    console.log('Incoming data:', req.body); // Add this to log the incoming data
+    // Include houseName in the destructuring
+    const { firstName, lastName, checkInDate, checkOutDate, phoneNumber, amount, receiptImages, houseName } = req.body;
+    console.log('Incoming data:', req.body); 
+    
+    // Check if houseName is provided
+    if (!houseName) {
+        return res.status(400).json({ error: 'House name is required' });
+    }
 
     try {
         const booking = await prisma.bookingrq.create({
@@ -28,6 +34,7 @@ app.post('/mvcapp/userbooking/alumni', async (req, res) => {
                 checkout: new Date(checkOutDate),
                 phonenumber_int: parseInt(phoneNumber),
                 amount: parseInt(amount),
+                houseName,  // Use the houseName from the request
                 receipts: {
                     create: receiptImages.map(uri => ({ fileUrl: uri })),
                 },
@@ -39,8 +46,68 @@ app.post('/mvcapp/userbooking/alumni', async (req, res) => {
         res.status(500).json({ error: 'Error creating booking' });
     }
 });
+app.post('/mvcapp/userbooking/guesthouse', async (req, res) => {
+    // Include houseName in the destructuring
+    const { firstName, lastName, checkInDate, checkOutDate, phoneNumber, amount, receiptImages, houseName } = req.body;
+    console.log('Incoming data:', req.body); 
+    
+    // Check if houseName is provided
+    if (!houseName) {
+        return res.status(400).json({ error: 'House name is required' });
+    }
 
+    try {
+        const booking = await prisma.bookingrq.create({
+            data: {
+                firstname: firstName,
+                lastname: lastName,
+                checkin: new Date(checkInDate),
+                checkout: new Date(checkOutDate),
+                phonenumber_int: parseInt(phoneNumber),
+                amount: parseInt(amount),
+                houseName,  // Use the houseName from the request
+                receipts: {
+                    create: receiptImages.map(uri => ({ fileUrl: uri })),
+                },
+            },
+        });
+        res.status(201).json(booking);
+    } catch (error) {
+        console.error('Error creating booking:', error);
+        res.status(500).json({ error: 'Error creating booking' });
+    }
+});
+app.post('/mvcapp/userbooking/pioneer', async (req, res) => {
+    // Include houseName in the destructuring
+    const { firstName, lastName, checkInDate, checkOutDate, phoneNumber, amount, receiptImages, houseName } = req.body;
+    console.log('Incoming data:', req.body); 
+    
+    // Check if houseName is provided
+    if (!houseName) {
+        return res.status(400).json({ error: 'House name is required' });
+    }
 
+    try {
+        const booking = await prisma.bookingrq.create({
+            data: {
+                firstname: firstName,
+                lastname: lastName,
+                checkin: new Date(checkInDate),
+                checkout: new Date(checkOutDate),
+                phonenumber_int: parseInt(phoneNumber),
+                amount: parseInt(amount),
+                houseName,  // Use the houseName from the request
+                receipts: {
+                    create: receiptImages.map(uri => ({ fileUrl: uri })),
+                },
+            },
+        });
+        res.status(201).json(booking);
+    } catch (error) {
+        console.error('Error creating booking:', error);
+        res.status(500).json({ error: 'Error creating booking' });
+    }
+});
 // Start the server
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {

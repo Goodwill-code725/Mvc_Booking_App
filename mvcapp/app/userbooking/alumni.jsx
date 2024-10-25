@@ -72,6 +72,7 @@ const Alumni = () => {
           checkOutDate,
           phoneNumber,
           amount,
+          houseName: 'Alumni', // Include the houseName here
           receiptImages,
         }),
       });
@@ -102,11 +103,8 @@ const Alumni = () => {
       alert('Network error occurred.');
     }
   };
-  
-  
-  
-  
 
+  
   const handleImagePick = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (permissionResult.granted === false) {

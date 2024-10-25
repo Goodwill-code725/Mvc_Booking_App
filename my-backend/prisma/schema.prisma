@@ -14,7 +14,8 @@ model Bookingrq {
   checkin        DateTime
   checkout       DateTime
   amount         Int
-  phonenumber_int Int?    
+  houseName      String?      //null
+  phonenumber_int Int?    //null
   receipts       Receipt[]
 }
 

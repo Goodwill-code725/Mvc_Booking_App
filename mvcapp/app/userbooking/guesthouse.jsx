@@ -37,7 +37,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   </Modal>
 );
 
-const guesthouse = () => {
+const Guesthouse = () => {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [checkInDate, setCheckInDate] = useState(null);
@@ -57,18 +57,54 @@ const guesthouse = () => {
     }
   };
 
-  const handleBookRoom = () => {
-    console.log(`Booking Details:
-      First Name: ${firstName}
-      Last Name: ${lastName}
-      Check-in Date: ${checkInDate ? checkInDate.toLocaleDateString() : ''}
-      Check-out Date: ${checkOutDate ? checkOutDate.toLocaleDateString() : ''}
-      Phone Number: ${phoneNumber}
-      Amount: ${amount}
-      Receipt Images: ${receiptImages.length > 0 ? receiptImages.join(', ') : 'No Images Uploaded'}
-    `);
+  const handleBookRoom = async () => {
+    try {
+      // Send the data to the Express server
+      const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking/guesthouse', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          firstName,
+          lastName,
+          checkInDate,
+          checkOutDate,
+          phoneNumber,
+          amount,
+          houseName: 'Guesthouse', // Include the houseName here
+          receiptImages,
+        }),
+      });
+  
+      const rawResponse = await response.text();
+      console.log('Raw response:', rawResponse);
+  
+      const data = JSON.parse(rawResponse);
+  
+      if (response.ok) {
+        console.log('Booking successful', data);
+        alert('Room booked successfully!');
+  
+        // Reset the fields after successful booking
+        setFirstName('');
+        setLastName('');
+        setCheckInDate(null);
+        setCheckOutDate(null);
+        setPhoneNumber('');
+        setAmount('');
+        setReceiptImages([]);
+      } else {
+        console.error('Error booking room', data);
+        alert('Failed to book room.');
+      }
+    } catch (error) {
+      console.error('Network error', error);
+      alert('Network error occurred.');
+    }
   };
 
+  
   const handleImagePick = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (permissionResult.granted === false) {
@@ -355,4 +391,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default guesthouse;
+export default Guesthouse;
