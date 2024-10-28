@@ -14,11 +14,13 @@ model Bookingrq {
   checkin        DateTime
   checkout       DateTime
   amount         Int
-  houseName      String?      //null
-  phonenumber_int Int?    //null
+  houseName      String?
+  phonenumber_int Int?
   receipts       Receipt[]
-}
 
+  userId         Int?      // Foreign key to Login
+  user           Login?    @relation(fields: [userId], references: [id])
+}
 
 model Receipt {
   id           Int       @id @default(autoincrement())
@@ -27,5 +29,14 @@ model Receipt {
   uploadedAt   DateTime  @default(now()) 
 
   booking      Bookingrq @relation(fields: [bookingId], references: [id]) 
+}
+
+model Login {
+  id          Int       @id @default(autoincrement())
+  username    String    @unique
+  password    String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  bookings    Bookingrq[]
 }
 

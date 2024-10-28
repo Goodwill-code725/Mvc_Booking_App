@@ -10,6 +10,22 @@ const prisma = new PrismaClient();
 app.use(express.json());
 
 // Basic route to confirm the server is running
+// get
+// GET route to fetch all bookings
+app.get('/mvcapp/userbooking', async (req, res) => {
+    try {
+        const bookings = await prisma.bookingrq.findMany({
+            include: {
+                receipts: true, // Include receipts related to the booking
+            },
+        });
+        res.status(200).json(bookings);
+    } catch (error) {
+        console.error('Error fetching bookings:', error);
+        res.status(500).json({ error: 'Error fetching bookings' });
+    }
+});
+
 app.get('/', (req, res) => {
     res.send('Express server is running!');
 });
@@ -105,9 +121,10 @@ app.post('/mvcapp/userbooking/pioneer', async (req, res) => {
         res.status(201).json(booking);
     } catch (error) {
         console.error('Error creating booking:', error);
-        res.status(500).json({ error: 'Error creating booking' });
+        res.status(500).json({ error: 'Error creating booking' });  
     }
 });
+
 // Start the server
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {

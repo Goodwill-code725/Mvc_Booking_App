@@ -1,38 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, FlatList } from 'react-native';
 import { Calendar } from 'react-native-calendars';
-import { useRouter } from 'expo-router'; // Import useRouter for navigation
-
-// Mock data for demonstration
-const mockPendingRequests = [
-  { id: '1', name: 'John Doe', roomType: 'Alumni' },
-  { id: '2', name: 'Jane Smith', roomType: 'Guesthouse' },
-  { id: '3', name: 'Alice Johnson', roomType: 'Pioneer' },
-  { id: '4', name: 'Michael Brown', roomType: 'Alumni' },
-  { id: '5', name: 'Emily Davis', roomType: 'Guesthouse' },
-  { id: '6', name: 'David Wilson', roomType: 'Pioneer' },
-  { id: '7', name: 'Sophia Martinez', roomType: 'Alumni' },
-  { id: '8', name: 'James Anderson', roomType: 'Guesthouse' },
-  { id: '9', name: 'Olivia Taylor', roomType: 'Pioneer' },
-  { id: '10', name: 'Liam Thomas', roomType: 'Alumni' },
-  { id: '11', name: 'Charlotte Moore', roomType: 'Guesthouse' },
-  { id: '12', name: 'Benjamin Lee', roomType: 'Pioneer' },
-  { id: '13', name: 'Ava White', roomType: 'Alumni' },
-];
-
+import { useRouter } from 'expo-router';
 
 const AdminDashboard = () => {
   const [pendingRequests, setPendingRequests] = useState([]);
   const router = useRouter(); // Initialize router
 
   useEffect(() => {
-    // Fetch pending requests from the bookings data source
-    // For now, using mock data
-    setPendingRequests(mockPendingRequests);
+    // Fetch pending requests from the server
+    const fetchPendingRequests = async () => {
+      try {
+          const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking'); // Use your server IP address
+          const data = await response.json();
+          setPendingRequests(data);
+      } catch (error) {
+          console.error('Error fetching bookings:', error);
+      }
+  };
+  
+    fetchPendingRequests();
   }, []);
 
   const handleViewReport = () => {
-    // Navigate to the 'uievents/monthlyreport' screen
     router.push('/uievents/monthlyreport');
   };
 
@@ -45,16 +35,15 @@ const AdminDashboard = () => {
 
   const renderTableRow = ({ item }) => (
     <View style={styles.tableRow}>
-      <Text style={styles.tableCell}>{item.name}</Text>
-      <Text style={styles.tableCell}>{item.roomType}</Text>
+        <Text style={styles.tableCell}>{`${item.firstname} ${item.lastname}`}</Text>
+        <Text style={styles.tableCell}>{item.houseName}</Text>
     </View>
-  );
+);
+
 
   return (
     <View style={styles.container}>
-      <Calendar
-        style={styles.calendar}
-      />
+      <Calendar style={styles.calendar} />
       <TouchableOpacity onPress={handleViewReport} style={styles.button}>
         <Text style={styles.buttonText}>View Report</Text>
       </TouchableOpacity>
@@ -65,7 +54,7 @@ const AdminDashboard = () => {
           <FlatList
             data={pendingRequests}
             renderItem={renderTableRow}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item) => item.id.toString()}
             style={styles.tableBody}
           />
         </View>
@@ -84,12 +73,12 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   button: {
-    backgroundColor: '#007bff', // Button color
+    backgroundColor: '#007bff',
     paddingVertical: 10,
     paddingHorizontal: 20,
-    borderRadius: 10, // Rounded corners for the button
-    alignSelf: 'center', // Aligning the button to the center
-    marginBottom: 20, // Space below the button
+    borderRadius: 10,
+    alignSelf: 'center',
+    marginBottom: 20,
   },
   buttonText: {
     color: '#fff',
@@ -99,9 +88,9 @@ const styles = StyleSheet.create({
   tableFlexContainer: {
     flex: 1,
     marginTop: 20,
-    backgroundColor: '#cbcbcb', // Setting flexbox background color
-    borderRadius: 20, // Rounded corners for the flexbox
-    padding: 10, // Optional padding for spacing
+    backgroundColor: '#cbcbcb',
+    borderRadius: 20,
+    padding: 10,
   },
   tableContainer: {
     flex: 1,
