@@ -11,7 +11,7 @@ const AdminDashboard = () => {
     // Fetch pending requests from the server
     const fetchPendingRequests = async () => {
       try {
-          const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking'); // Use your server IP address
+          const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking'); 
           const data = await response.json();
           setPendingRequests(data);
       } catch (error) {

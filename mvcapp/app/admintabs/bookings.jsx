@@ -1,19 +1,34 @@
-import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
-import React from 'react';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router'; // Import useRouter hook
-
-// Mock data for booking requests
-const bookingRequests = [
-  { name: 'John Doe', roomType: 'Alumni' },
-  { name: 'Jane Smith', roomType: 'Guesthouse' },
-  { name: 'Alice Johnson', roomType: 'Pioneer' },
-];
 
 const Bookings = () => {
   const router = useRouter(); // Initialize router
+  const [bookingRequests, setBookingRequests] = useState([]); // State to hold booking requests
+  const [loading, setLoading] = useState(true); // Loading state
+
+  // Fetch booking requests from the API
+  const fetchBookingRequests = async () => {
+    try {
+      const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking'); // Update with your actual API endpoint
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+      const data = await response.json(); // Parse the JSON data
+      setBookingRequests(data); // Set the fetched data
+    } catch (error) {
+      console.error('Error fetching booking requests:', error);
+    } finally {
+      setLoading(false); // Set loading to false after data is fetched
+    }
+  };
+
+  useEffect(() => {
+    fetchBookingRequests(); // Fetch data on component mount
+  }, []);
 
   const handleView = () => {
-    // Navigate to the viewrequest screen
+    // Navigate to the view request screen
     router.push('/uievents/viewrequest');
   };
 
@@ -33,10 +48,14 @@ const Bookings = () => {
   const TableRow = ({ item }) => (
     <View style={styles.tableRow}>
       <View style={styles.cellContainer}>
-        <Text style={styles.tableCell}>{item.name}</Text>
+        <Text style={styles.tableCell}>
+          {item.firstname} {item.lastname}
+        </Text> 
       </View>
       <View style={styles.cellContainer}>
-        <Text style={styles.tableCell}>{item.roomType}</Text>
+        <Text style={styles.tableCell}>
+          {item.houseName} {/* Using houseName as the room type */}
+        </Text>
       </View>
       <View style={styles.actionsCell}>
         <TouchableOpacity style={styles.button} onPress={handleView}>
@@ -50,20 +69,24 @@ const Bookings = () => {
     <View style={styles.container}>
       <View style={styles.tableContainer}>
         {renderTableHeader()}
-        <FlatList
-          data={bookingRequests}
-          renderItem={({ item }) => <TableRow item={item} />}
-          keyExtractor={(item, index) => index.toString()} // Use index as a key
-          style={styles.tableBody}
-        />
+        {loading ? (
+          <ActivityIndicator size="large" color="#007bff" /> // Loading indicator
+        ) : bookingRequests.length === 0 ? ( // Check if bookingRequests is empty
+          <Text style={styles.noRequestsText}>No request for today</Text> // Message when no requests
+        ) : (
+          <FlatList
+            data={bookingRequests}
+            renderItem={({ item }) => <TableRow item={item} />}
+            keyExtractor={(item, index) => index.toString()} // Use index as a key
+            style={styles.tableBody}
+          />
+        )}
       </View>
 
-      {/* Create Booking Button - Now placed below the table */}
       <TouchableOpacity onPress={handleCreateBooking} style={styles.createButton}>
         <Text style={styles.createButtonText}>Create Booking</Text>
       </TouchableOpacity>
 
-      {/* Placeholder for other contents */}
       <View style={styles.otherContent}>
       </View>
     </View>
@@ -77,15 +100,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   tableContainer: {
-    marginTop: 10, // Add some margin to separate from the top
-    flexDirection: 'column', // Flexbox column direction
-    width: '100%', // Full width of the container
-    maxWidth: 600, // Set a max width for better layout
+    marginTop: 10,
+    flexDirection: 'column',
+    width: '100%',
+    maxWidth: 600,
     borderWidth: 1,
     borderColor: '#ddd',
     borderRadius: 8,
-    overflow: 'hidden', // Keep content inside the border
-    alignSelf: 'center', // Center the table horizontally
+    overflow: 'hidden',
+    alignSelf: 'center',
   },
   tableHeader: {
     flexDirection: 'row',
@@ -93,7 +116,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#ddd',
     paddingVertical: 10,
     alignItems: 'center',
-    backgroundColor: '#f8f8f8', // Light background color for header
+    backgroundColor: '#f8f8f8',
   },
   tableHeaderText: {
     flex: 1,
@@ -110,13 +133,13 @@ const styles = StyleSheet.create({
   cellContainer: {
     flex: 1,
     alignItems: 'center',
-    paddingHorizontal: 1, // Adjust horizontal padding here
+    paddingHorizontal: 1,
   },
   tableCell: {
     textAlign: 'center',
   },
   actionsCell: {
-    width: 100, // Fixed width for the actions column
+    width: 100,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -132,22 +155,28 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   createButton: {
-    backgroundColor: '#28a745', // Green button for "Create Booking"
+    backgroundColor: '#28a745',
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: 8,
-    alignSelf: 'center', // Aligning the button to the center
-    marginTop: 16, // Margin between the table and button
+    alignSelf: 'center',
+    marginTop: 16,
   },
   createButtonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
   },
+  noRequestsText: {
+    textAlign: 'center',
+    paddingVertical: 20,
+    fontSize: 16,
+    color: '#555',
+  },
   otherContent: {
-    flex: 1, // Take up the remaining space below the table
-    marginTop: 20, // Add some space between the table and other content
-    justifyContent: 'flex-start', // Align content to the top of this section
+    flex: 1,
+    marginTop: 20,
+    justifyContent: 'flex-start',
     alignItems: 'center',
   },
 });

@@ -29,6 +29,26 @@ app.get('/mvcapp/userbooking', async (req, res) => {
 app.get('/', (req, res) => {
     res.send('Express server is running!');
 });
+//monthly report
+// Add this to your Express server
+app.get('/mvcapp/payments/:date', async (req, res) => {
+    const { date } = req.params;
+    
+    try {
+        const payments = await prisma.bookingrq.findMany({
+            where: {
+                checkin: new Date(date) // Assuming 'checkin' represents the payment date
+            },
+            include: {
+                receipts: true,
+            },
+        });
+        res.status(200).json(payments);
+    } catch (error) {
+        console.error('Error fetching payments:', error);
+        res.status(500).json({ error: 'Error fetching payments' });
+    }
+});
 
 // POST route to handle booking from /mvcapp/userbooking/alumni
 app.post('/mvcapp/userbooking/alumni', async (req, res) => {
