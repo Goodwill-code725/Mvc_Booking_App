@@ -1,13 +1,13 @@
-generator client {
-  provider = "prisma-client-js"
-}
+  generator client {
+    provider = "prisma-client-js"
+  }
 
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
+  datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+  }
 
-model Bookingrq {
+ model Bookingrq {
   id              Int       @id @default(autoincrement())
   firstname       String
   lastname        String
@@ -15,52 +15,70 @@ model Bookingrq {
   checkout        DateTime
   amount          Int
   houseName       String?
-  phonenumber_int Int?
+  phonenumber_int BigInt?   // Updated to BigInt for 17-digit phone numbers
   receipts        Receipt[]
   
   userId          Int?      // Foreign key to Login
   user            Login?    @relation(fields: [userId], references: [id])
 }
+model Requestresponse {
+  id              Int       @id @default(autoincrement())
+  firstname       String
+  lastname        String
+  checkin         DateTime
+  checkout        DateTime
+  amount          Int
+  houseName       String?
+  phonenumber_int BigInt?   // Updated to BigInt for 17-digit phone numbers
+  receipts        Receipt[]
+  status          String     // New column for status (e.g., "Accepted" or "Declined")
 
-model Receipt {
-  id           Int       @id @default(autoincrement())
-  bookingId    Int
-  fileUrl      String
-  uploadedAt   DateTime  @default(now())
-  
-  booking      Bookingrq @relation(fields: [bookingId], references: [id])
+  userId          Int?       // Foreign key to Login
+  user            Login?     @relation(fields: [userId], references: [id])
 }
 
-model Login {
-  id          Int       @id @default(autoincrement())
-  username    String    @unique
+  model Receipt {
+  id              Int           @id @default(autoincrement())
+  bookingId       Int
+  fileUrl         String
+  uploadedAt      DateTime      @default(now())
+
+  booking         Bookingrq     @relation(fields: [bookingId], references: [id])
+  requestId       Int?          // Optional foreign key to Requestresponse
+  request         Requestresponse? @relation(fields: [requestId], references: [id])
+}
+
+  model Login {
+  id          Int             @id @default(autoincrement())
+  username    String          @unique
   password    String
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
   bookings    Bookingrq[]
+  requests    Requestresponse[] // Back relation to Requestresponse
 }
 
-model AdminBooking {
-  id           Int           @id @default(autoincrement())
-  firstname    String
-  lastname     String
-  checkin      DateTime
-  checkout     DateTime
-  amount       Int
-  houseName    String?       // Optional house name
-  phonenumber  String        @db.VarChar(15) // Set phone number to a maximum of 15 characters
-  roomType     String?       // Optional roomType
+  model AdminBooking {
+    id           Int           @id @default(autoincrement())
+    firstname    String
+    lastname     String
+    checkin      DateTime
+    checkout     DateTime
+    amount       Int
+    houseName    String?       // Optional house name
+    phonenumber  String        @db.VarChar(15) // Set phone number to a maximum of 15 characters
+    roomType     String?       // Optional roomType
 
-  // Relation to AdminReceipt
-  receipts     AdminReceipt[]
-}
+    // Relation to AdminReceipt
+    receipts     AdminReceipt[]
+  }
 
-model AdminReceipt {
-  id             Int           @id @default(autoincrement())
-  adminBookingId Int           // Foreign key to AdminBooking
-  fileUrl        String
-  uploadedAt     DateTime      @default(now())
+  model AdminReceipt {
+    id             Int           @id @default(autoincrement())
+    adminBookingId Int           // Foreign key to AdminBooking
+    fileUrl        String
+    uploadedAt     DateTime      @default(now())
 
-  // Define relation to AdminBooking
-  adminBooking   AdminBooking  @relation(fields: [adminBookingId], references: [id])
-}
+    // Define relation to AdminBooking
+    adminBooking   AdminBooking  @relation(fields: [adminBookingId], references: [id])
+  }

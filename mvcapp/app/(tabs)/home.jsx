@@ -1,11 +1,10 @@
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ImageBackground } from 'react-native';
 import React from 'react';
-import { useRouter } from 'expo-router'; // Import the useRouter hook
+import { useRouter } from 'expo-router';
 
 const Home = () => {
-  const router = useRouter(); // Initialize the useRouter hook
+  const router = useRouter();
 
-  // Sample data to represent user requests and their statuses
   const requests = [
     { id: 1, room: 'Alumni', status: 'Accepted' },
     { id: 2, room: 'Guest House', status: 'Pending' },
@@ -24,57 +23,49 @@ const Home = () => {
   return (
     <ScrollView contentContainerStyle={styles.scrollViewContainer}>
       <View style={styles.container}>
-        {/* Page Title */}
         <Text style={styles.title}>Check out our rooms</Text>
 
-        {/* Alumni Button with Background Image */}
         <TouchableOpacity
           style={styles.categoryButton}
-          onPress={() => router.push('/Viewrooms/alumni')} // Use router.push to navigate to Alumni screen
+          onPress={() => router.push('/Viewrooms/alumni')}
         >
           <ImageBackground
-            source={require('../pictures/room.webp')} // Add the image as background
+            source={require('../pictures/room.webp')}
             style={styles.imageBackground}
-            imageStyle={styles.imageStyle} // Optional: to style the image itself (e.g., rounded corners)
+            imageStyle={styles.imageStyle}
           >
             <Text style={styles.buttonText}>Alumni</Text>
           </ImageBackground>
         </TouchableOpacity>
 
-        {/* Guest House Button with Background Image */}
         <TouchableOpacity
           style={styles.categoryButton}
-          onPress={() => router.push('/Viewrooms/guesthouse')} // Use router.push to navigate to Guest House screen
+          onPress={() => router.push('/Viewrooms/guesthouse')}
         >
           <ImageBackground
-            source={require('../pictures/guesthouse.jpg')} // Add the image as background
+            source={require('../pictures/guesthouse.jpg')}
             style={styles.imageBackground}
-            imageStyle={styles.imageStyle} // Optional: to style the image itself
+            imageStyle={styles.imageStyle}
           >
             <Text style={styles.buttonText}>Guest House</Text>
           </ImageBackground>
         </TouchableOpacity>
 
-        {/* Pioneer Button with Background Image */}
         <TouchableOpacity
           style={styles.categoryButton}
-          onPress={() => router.push('/Viewrooms/pioneer')} // Use router.push to navigate to Pioneer screen
+          onPress={() => router.push('/Viewrooms/pioneer')}
         >
           <ImageBackground
-            source={require('../pictures/pioneer.jpg')} // Add the image as background
+            source={require('../pictures/pioneer.jpg')}
             style={styles.imageBackground}
-            imageStyle={styles.imageStyle} // Optional: to style the image itself
+            imageStyle={styles.imageStyle}
           >
             <Text style={styles.buttonText}>Pioneer</Text>
           </ImageBackground>
         </TouchableOpacity>
 
-        {/* Notifications Section */}
-        <View style={styles.tableContainer}>
-          {/* Notifications Header */}
+        <View style={styles.tableSection}>
           <Text style={styles.notificationsTitle}>Notifications</Text>
-
-          {/* Scrollable Table Rows */}
           <ScrollView style={styles.scrollView}>
             {requests.map((request) => (
               <View key={request.id} style={styles.tableRow}>
@@ -91,6 +82,11 @@ const Home = () => {
             ))}
           </ScrollView>
         </View>
+
+        <TouchableOpacity style={styles.checkRequestButton} onPress={() => router.push('/uievents/rqresponse')}>
+  <Text style={styles.checkRequestButtonText}>Check Request</Text>
+        </TouchableOpacity>
+
       </View>
     </ScrollView>
   );
@@ -98,7 +94,7 @@ const Home = () => {
 
 const styles = StyleSheet.create({
   scrollViewContainer: {
-    flexGrow: 1, // Makes the ScrollView take up the whole screen and be scrollable
+    flexGrow: 1,
   },
   container: {
     flex: 1,
@@ -120,34 +116,35 @@ const styles = StyleSheet.create({
   },
   categoryButton: {
     width: '100%',
-    height: 150, // Set a fixed height for the button
+    height: 150,
     marginBottom: 10,
     borderRadius: 10,
-    overflow: 'hidden', // Ensure the image doesn't go outside the button's border
+    overflow: 'hidden',
   },
   imageBackground: {
     flex: 1,
-    justifyContent: 'center', // Center the text vertically
-    alignItems: 'center', // Center the text horizontally
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   imageStyle: {
-    opacity: 0.8, // Adjust image opacity to make text more visible
+    opacity: 0.8,
   },
   buttonText: {
     color: '#FFFFFF',
     fontSize: 22,
     fontWeight: '600',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Add semi-transparent background to text for better visibility
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 5,
   },
-  tableContainer: {
-    marginTop: 20,
+  tableSection: {
+    flex: 1,
     width: '100%',
     paddingHorizontal: 10,
     paddingVertical: 5,
     backgroundColor: '#F8F8F8',
+    marginTop: 20,
   },
   notificationsTitle: {
     fontSize: 24,
@@ -156,7 +153,7 @@ const styles = StyleSheet.create({
     textAlign: 'left',
   },
   scrollView: {
-    maxHeight: 200, // Set a maximum height for the scrollable area inside the table
+    maxHeight: 200,
   },
   tableRow: {
     flexDirection: 'row',
@@ -166,7 +163,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     color: '#333',
-    textAlign: 'center', // Align text center for consistency
+    textAlign: 'center',
   },
   acceptedStatus: {
     color: 'green',
@@ -178,6 +175,19 @@ const styles = StyleSheet.create({
   },
   pendingStatus: {
     color: 'orange',
+    fontWeight: 'bold',
+  },
+  checkRequestButton: {
+    backgroundColor: '#007bff',
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 4,
+    marginTop: 20,
+    alignSelf: 'center',
+  },
+  checkRequestButtonText: {
+    color: '#fff',
+    fontSize: 16,
     fontWeight: 'bold',
   },
 });
