@@ -4,13 +4,20 @@ import { useRouter } from 'expo-router';
 
 const AssignRoom = () => {
   const router = useRouter();
+  const [roomType, setRoomType] = useState('');
+  const [roomNumber, setRoomNumber] = useState('');
 
   const handleBack = () => {
     router.back(); // Navigate back to the previous screen
   };
 
   const handleAssign = () => {
-    console.log('Room assigned');
+    // Pass back roomType and roomNumber to the ViewRequest component
+    router.push({
+      pathname: '/uievents/viewrequest', // Assuming this is the path to your ViewRequest component
+      params: { roomType, roomNumber },
+    });
+    console.log('Room assigned:', roomType, roomNumber);
   };
 
   return (
@@ -23,26 +30,18 @@ const AssignRoom = () => {
 
       <TextInput
         style={styles.input}
-        placeholder="Location"
-        placeholderTextColor="#b0b0b0"
-      />
-
-      <TextInput
-        style={styles.input}
         placeholder="Room Type"
         placeholderTextColor="#b0b0b0"
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Cell Number"
-        placeholderTextColor="#b0b0b0"
+        value={roomType}
+        onChangeText={setRoomType}
       />
 
       <TextInput
         style={styles.input}
         placeholder="Input Room Number"
         placeholderTextColor="#b0b0b0"
+        value={roomNumber}
+        onChangeText={setRoomNumber}
       />
 
       <TouchableOpacity style={styles.assignButton} onPress={handleAssign}>
@@ -51,6 +50,7 @@ const AssignRoom = () => {
     </View>
   );
 };
+
 
 const styles = StyleSheet.create({
   container: {

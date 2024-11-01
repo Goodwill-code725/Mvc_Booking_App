@@ -1,39 +1,39 @@
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'expo-router'; // Import useRouter hook
+import { useRouter } from 'expo-router';
 
 const Bookings = () => {
-  const router = useRouter(); // Initialize router
-  const [bookingRequests, setBookingRequests] = useState([]); // State to hold booking requests
-  const [loading, setLoading] = useState(true); // Loading state
+  const router = useRouter();
+  const [bookingRequests, setBookingRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Fetch booking requests from the API
-  const fetchBookingRequests = async () => {
+  const fetchAdminBookings = async () => {
     try {
-      const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking'); // Update with your actual API endpoint
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
-      }
-      const data = await response.json(); // Parse the JSON data
-      setBookingRequests(data); // Set the fetched data
+        const response = await fetch('http://192.168.100.67:4000/mvcapp/combinedBookings'); // Updated URL
+        console.log('Response Status:', response.status); // Log status
+        if (!response.ok) {
+            const errorMessage = await response.text();
+            throw new Error(`Error: ${response.status} - ${errorMessage}`);
+        }
+        const data = await response.json();
+        setBookingRequests(data);
     } catch (error) {
-      console.error('Error fetching booking requests:', error);
+        console.error('Error fetching admin bookings:', error);
     } finally {
-      setLoading(false); // Set loading to false after data is fetched
+        setLoading(false);
     }
-  };
+};
 
+  
   useEffect(() => {
-    fetchBookingRequests(); // Fetch data on component mount
+    fetchAdminBookings();
   }, []);
 
   const handleView = () => {
-    // Navigate to the view request screen
     router.push('/uievents/viewrequest');
   };
 
   const handleCreateBooking = () => {
-    // Navigate to the create booking screen
     router.push('/uievents/createbooking');
   };
 
@@ -41,7 +41,6 @@ const Bookings = () => {
     <View style={styles.tableHeader}>
       <Text style={styles.tableHeaderText}>Name</Text>
       <Text style={styles.tableHeaderText}>Room Type</Text>
-      <Text style={styles.tableHeaderText}>Actions</Text>
     </View>
   );
 
@@ -50,17 +49,12 @@ const Bookings = () => {
       <View style={styles.cellContainer}>
         <Text style={styles.tableCell}>
           {item.firstname} {item.lastname}
-        </Text> 
+        </Text>
       </View>
       <View style={styles.cellContainer}>
         <Text style={styles.tableCell}>
-          {item.houseName} {/* Using houseName as the room type */}
+          {item.houseName}
         </Text>
-      </View>
-      <View style={styles.actionsCell}>
-        <TouchableOpacity style={styles.button} onPress={handleView}>
-          <Text style={styles.buttonText}>View</Text>
-        </TouchableOpacity>
       </View>
     </View>
   );
@@ -70,25 +64,29 @@ const Bookings = () => {
       <View style={styles.tableContainer}>
         {renderTableHeader()}
         {loading ? (
-          <ActivityIndicator size="large" color="#007bff" /> // Loading indicator
-        ) : bookingRequests.length === 0 ? ( // Check if bookingRequests is empty
-          <Text style={styles.noRequestsText}>No request for today</Text> // Message when no requests
+          <ActivityIndicator size="large" color="#007bff" />
+        ) : bookingRequests.length === 0 ? (
+          <Text style={styles.noRequestsText}>No admin bookings for today</Text>
         ) : (
           <FlatList
             data={bookingRequests}
             renderItem={({ item }) => <TableRow item={item} />}
-            keyExtractor={(item, index) => index.toString()} // Use index as a key
+            keyExtractor={(item, index) => index.toString()}
             style={styles.tableBody}
           />
         )}
       </View>
 
-      <TouchableOpacity onPress={handleCreateBooking} style={styles.createButton}>
-        <Text style={styles.createButtonText}>Create Booking</Text>
-      </TouchableOpacity>
-
-      <View style={styles.otherContent}>
+      <View style={styles.buttonContainer}>
+        <TouchableOpacity onPress={handleView} style={styles.viewButton}>
+          <Text style={styles.buttonText}>View</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={handleCreateBooking} style={styles.createButton}>
+          <Text style={styles.createButtonText}>Create Booking</Text>
+        </TouchableOpacity>
       </View>
+
+      <View style={styles.otherContent}></View>
     </View>
   );
 };
@@ -138,29 +136,33 @@ const styles = StyleSheet.create({
   tableCell: {
     textAlign: 'center',
   },
-  actionsCell: {
-    width: 100,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  button: {
+  buttonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly', // Distribute space evenly between buttons
+    marginTop: 16,
+},
+viewButton: {
     backgroundColor: '#007bff',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
     borderRadius: 4,
-    alignItems: 'center',
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
-  },
-  createButton: {
+    justifyContent: 'center', // Center the text vertically
+    alignItems: 'center',      // Center the text horizontally
+    flex: 1,                  // Allow the button to grow
+    marginRight: 8,          // Add space between the buttons
+},
+createButton: {
     backgroundColor: '#28a745',
     paddingVertical: 12,
     paddingHorizontal: 20,
-    borderRadius: 8,
-    alignSelf: 'center',
-    marginTop: 16,
+    borderRadius: 4,
+    flex: 1,                  // Allow the button to grow
+    justifyContent: 'center', // Center the text vertically
+    alignItems: 'center',
+},
+  buttonText: {
+    color: '#fff',
+    fontSize: 16,
   },
   createButtonText: {
     color: '#fff',

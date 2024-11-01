@@ -15,7 +15,7 @@ const mockData = {
   status: 'Accepted', 
 };
 
-const HistoryView = () => {
+const ViewHistory = () => {
   const router = useRouter();
 
   const handleBack = () => {
@@ -147,4 +147,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default HistoryView;
+export default ViewHistory;

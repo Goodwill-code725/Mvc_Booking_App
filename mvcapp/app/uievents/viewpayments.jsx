@@ -1,12 +1,12 @@
 import { View, Text } from 'react-native'
 import React from 'react'
 
-const uploadreciept = () => {
+const viewpayments = () => {
   return (
     <View>
-      <Text>uploadreciept</Text>
+      <Text>viewpayments</Text>
     </View>
   )
 }
 
-export default uploadreciept
+export default viewpayments

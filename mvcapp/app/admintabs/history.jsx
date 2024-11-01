@@ -1,123 +1,161 @@
-import React, { useState } from 'react';
-import { View, Text, Button, StyleSheet, FlatList } from 'react-native';
-import { useRouter } from 'expo-router'; // Import useRouter
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'expo-router';
 
 const History = () => {
-  const router = useRouter(); // Initialize router
+  const router = useRouter();
+  const [bookingRequests, setBookingRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Mock data for accepted/declined requests
-  const [requests, setRequests] = useState([
-    { id: '1', name: 'John Doe', status: 'Accepted' },
-    { id: '2', name: 'Jane Smith', status: 'Declined' },
-    { id: '3', name: 'Alice Johnson', status: 'Accepted' },
-    // Add more mock data as needed
-  ]);
+  const fetchAdminBookings = async () => {
+    try {
+      const response = await fetch('http://192.168.100.67:4000/mvcapp/combinedBookings');
+      console.log('Response Status:', response.status);
+      if (!response.ok) {
+        const errorMessage = await response.text();
+        throw new Error(`Error: ${response.status} - ${errorMessage}`);
+      }
+      const data = await response.json();
+      setBookingRequests(data);
+    } catch (error) {
+      console.error('Error fetching admin bookings:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const renderRequest = ({ item }) => (
-    <View style={styles.row}>
-      {/* Name and Status with Flexbox */}
-      <View style={styles.nameStatusContainer}>
-        <Text style={styles.name}>{item.name}</Text>
-        <Text
-          style={[
-            styles.status,
-            item.status === 'Accepted' ? styles.accepted : styles.declined,
-          ]}
-        >
-          {item.status}
+  useEffect(() => {
+    fetchAdminBookings();
+  }, []);
+
+  const handleView = () => {
+    router.push('/uievents/viewhistory');  
+  };
+
+  const renderTableHeader = () => (
+    <View style={styles.tableHeader}>
+      <Text style={styles.tableHeaderText}>Name</Text>
+      <Text style={styles.tableHeaderText}>Status</Text>
+    </View>
+  );
+
+  const TableRow = ({ item }) => (
+    <View style={styles.tableRow}>
+      <View style={styles.cellContainer}>
+        <Text style={styles.tableCell}>
+          {item.firstname} {item.lastname}
         </Text>
       </View>
-      
-      {/* View Button */}
-      <Button
-        title="View"
-        onPress={() => {
-          // Navigate to /uievents/historyview with the item ID
-          router.push(`/uievents/historyview?id=${item.id}`);
-        }}
-      />
+      <View style={styles.cellContainer}>
+        <Text style={styles.tableCell}>
+          {item.houseName}
+        </Text>
+      </View>
     </View>
   );
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Accepted/Declined Requests</Text>
-      <View style={styles.table}>
-        <View style={styles.tableHeader}>
-          <Text style={[styles.headerText, styles.flexName]}>Name</Text>
-          <Text style={[styles.headerText, styles.flexButton]}>Action</Text>
-        </View>
-        <FlatList
-          data={requests}
-          keyExtractor={(item) => item.id}
-          renderItem={renderRequest}
-        />
+      <View style={styles.tableContainer}>
+        {renderTableHeader()}
+        {loading ? (
+          <ActivityIndicator size="large" color="#007bff" />
+        ) : bookingRequests.length === 0 ? (
+          <Text style={styles.noRequestsText}>No admin bookings for today</Text>
+        ) : (
+          <FlatList
+            data={bookingRequests}
+            renderItem={({ item }) => <TableRow item={item} />}
+            keyExtractor={(item, index) => index.toString()}
+            style={styles.tableBody}
+          />
+        )}
       </View>
+
+      <View style={styles.buttonContainer}>
+        <TouchableOpacity onPress={handleView} style={styles.viewButton}>
+          <Text style={styles.buttonText}>View</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.otherContent}></View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
+    flex: 1,
+    padding: 16,
     backgroundColor: '#fff',
-    flex: 1,
   },
-  title: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  table: {
-    flex: 1,
+  tableContainer: {
+    marginTop: 10,
+    flexDirection: 'column',
+    width: '100%',
+    maxWidth: 600,
     borderWidth: 1,
     borderColor: '#ddd',
-    borderRadius: 5,
+    borderRadius: 8,
     overflow: 'hidden',
+    alignSelf: 'center',
   },
   tableHeader: {
     flexDirection: 'row',
-    backgroundColor: '#f0f0f0',
-    padding: 10,
-  },
-  headerText: {
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-  flexName: {
-    flex: 2, // Adjust to give Name more space
-  },
-  flexButton: {
-    flex: 1, // Adjust to give Button less space
-    textAlign: 'center',
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 10,
     borderBottomWidth: 1,
     borderBottomColor: '#ddd',
-  },
-  nameStatusContainer: {
-    flexDirection: 'row',
+    paddingVertical: 10,
     alignItems: 'center',
-    flex: 2, // Aligns with flexName in the header
+    backgroundColor: '#f8f8f8',
   },
-  name: {
-    fontSize: 16,
-    marginRight: 10, // Add space between name and status
-  },
-  status: {
-    fontSize: 14,
+  tableHeaderText: {
+    flex: 1,
     fontWeight: 'bold',
+    textAlign: 'center',
   },
-  accepted: {
-    color: 'green', // Green color for accepted status
+  tableRow: {
+    flexDirection: 'row',
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+    paddingVertical: 10,
+    alignItems: 'center',
   },
-  declined: {
-    color: 'red', // Red color for declined status
+  cellContainer: {
+    flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: 1,
+  },
+  tableCell: {
+    textAlign: 'center',
+  },
+  buttonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 16,
+  },
+  viewButton: {
+    backgroundColor: '#007bff',
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 4,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 16,
+  },
+  noRequestsText: {
+    textAlign: 'center',
+    paddingVertical: 20,
+    fontSize: 16,
+    color: '#555',
+  },
+  otherContent: {
+    flex: 1,
+    marginTop: 20,
+    justifyContent: 'flex-start',
+    alignItems: 'center',
   },
 });
 

@@ -44,6 +44,9 @@ const CreateBooking = () => {
   const [checkOutDate, setCheckOutDate] = useState(null);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [amount, setAmount] = useState('');
+  const [houseName, setHouseName] = useState(''); // New state for house name
+  const [roomType, setRoomType] = useState(''); // New state for room type
+  const [roomNumber, setRoomNumber] = useState(''); // New state for room number
   const [showCheckInPicker, setShowCheckInPicker] = useState(false);
   const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
   const [receiptImages, setReceiptImages] = useState([]);
@@ -55,7 +58,7 @@ const CreateBooking = () => {
 
   const handleBookRoom = async () => {
     try {
-      const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking/create', {
+      const response = await fetch('http://192.168.100.67:4000/mvcapp/AdminBooking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -65,7 +68,9 @@ const CreateBooking = () => {
           checkOutDate,
           phoneNumber,
           amount,
-          houseName: 'Create', 
+          houseName, // Include house name in request
+          roomType, // Include room type in request
+          roomNumber, // Include room number in request
           receiptImages,
         }),
       });
@@ -75,12 +80,16 @@ const CreateBooking = () => {
 
       if (response.ok) {
         alert('Room booked successfully!');
+        // Reset all fields after booking
         setFirstName('');
         setLastName('');
         setCheckInDate(null);
         setCheckOutDate(null);
         setPhoneNumber('');
         setAmount('');
+        setHouseName(''); // Reset house name
+        setRoomType(''); // Reset room type
+        setRoomNumber(''); // Reset room number
         setReceiptImages([]);
       } else {
         alert('Failed to book room.');
@@ -135,6 +144,33 @@ const CreateBooking = () => {
             placeholderTextColor="#b0b0b0"
             value={lastName}
             onChangeText={setLastName}
+            returnKeyType="next"
+            onSubmitEditing={() => Keyboard.dismiss()}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="House Name" // New input for house name
+            placeholderTextColor="#b0b0b0"
+            value={houseName}
+            onChangeText={setHouseName}
+            returnKeyType="next"
+            onSubmitEditing={() => Keyboard.dismiss()}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Room Type" // New input for room type
+            placeholderTextColor="#b0b0b0"
+            value={roomType}
+            onChangeText={setRoomType}
+            returnKeyType="next"
+            onSubmitEditing={() => Keyboard.dismiss()}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Room Number" // New input for room number
+            placeholderTextColor="#b0b0b0"
+            value={roomNumber}
+            onChangeText={setRoomNumber}
             returnKeyType="next"
             onSubmitEditing={() => Keyboard.dismiss()}
           />
@@ -216,7 +252,7 @@ const CreateBooking = () => {
             <Text style={styles.bookRoomButtonText}>Book Room</Text>
           </Pressable>
           <Pressable style={styles.backButton} onPress={() => router.push('/admintabs/bookings')}>
-    <Text style={styles.backButtonText}>Return</Text>
+            <Text style={styles.backButtonText}>Return</Text>
           </Pressable>
         </View>
       </ScrollView>

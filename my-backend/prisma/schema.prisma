@@ -8,27 +8,27 @@ datasource db {
 }
 
 model Bookingrq {
-  id             Int      @id @default(autoincrement())
-  firstname      String
-  lastname       String
-  checkin        DateTime
-  checkout       DateTime
-  amount         Int
-  houseName      String?
+  id              Int       @id @default(autoincrement())
+  firstname       String
+  lastname        String
+  checkin         DateTime
+  checkout        DateTime
+  amount          Int
+  houseName       String?
   phonenumber_int Int?
-  receipts       Receipt[]
-
-  userId         Int?      // Foreign key to Login
-  user           Login?    @relation(fields: [userId], references: [id])
+  receipts        Receipt[]
+  
+  userId          Int?      // Foreign key to Login
+  user            Login?    @relation(fields: [userId], references: [id])
 }
 
 model Receipt {
   id           Int       @id @default(autoincrement())
-  bookingId    Int       
-  fileUrl      String    
-  uploadedAt   DateTime  @default(now()) 
-
-  booking      Bookingrq @relation(fields: [bookingId], references: [id]) 
+  bookingId    Int
+  fileUrl      String
+  uploadedAt   DateTime  @default(now())
+  
+  booking      Bookingrq @relation(fields: [bookingId], references: [id])
 }
 
 model Login {
@@ -40,3 +40,27 @@ model Login {
   bookings    Bookingrq[]
 }
 
+model AdminBooking {
+  id           Int           @id @default(autoincrement())
+  firstname    String
+  lastname     String
+  checkin      DateTime
+  checkout     DateTime
+  amount       Int
+  houseName    String?       // Optional house name
+  phonenumber  String        @db.VarChar(15) // Set phone number to a maximum of 15 characters
+  roomType     String?       // Optional roomType
+
+  // Relation to AdminReceipt
+  receipts     AdminReceipt[]
+}
+
+model AdminReceipt {
+  id             Int           @id @default(autoincrement())
+  adminBookingId Int           // Foreign key to AdminBooking
+  fileUrl        String
+  uploadedAt     DateTime      @default(now())
+
+  // Define relation to AdminBooking
+  adminBooking   AdminBooking  @relation(fields: [adminBookingId], references: [id])
+}
