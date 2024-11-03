@@ -1,4 +1,4 @@
-import { View, Text, Image, StyleSheet, TouchableOpacity, Alert, ScrollView } from 'react-native';
+import { View, Text, Image, StyleSheet, TouchableOpacity, Alert, ScrollView, Modal, TextInput } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 
@@ -6,6 +6,11 @@ const ViewRequest = () => {
   const router = useRouter();
   const [bookingRequests, setBookingRequests] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const [showAcceptModal, setShowAcceptModal] = useState(false);
+  const [selectedBookingId, setSelectedBookingId] = useState(null);
+  const [roomType, setRoomType] = useState('');
+  const [roomNumber, setRoomNumber] = useState('');
 
   const fetchUserBookingRequests = async () => {
     try {
@@ -53,9 +58,78 @@ const ViewRequest = () => {
   };
 
   const handleAccept = (id) => {
-    console.log(`Accepted booking with ID: ${id}`);
-    // Implement the logic for accepting the request
+    setSelectedBookingId(id);
+    setShowAcceptModal(true);
   };
+
+  const submitAccept = async () => {
+    Alert.alert(
+      "Confirmation",
+      "This will now be passed to the Client.",
+      [
+        {
+          text: "Keep Editing",
+          onPress: () => console.log("User chose to keep editing"),
+          style: "cancel"
+        },
+        {
+          text: "Done",
+          onPress: async () => {
+            try {
+              const bookingResponse = await fetch(`http://192.168.100.67:4000/mvcapp/Bookingrq/${selectedBookingId}`);
+              if (!bookingResponse.ok) {
+                const errorText = await bookingResponse.text(); 
+                console.error('Failed to fetch booking data:', errorText);
+                throw new Error('Failed to fetch booking data');
+              }
+              const bookingData = await bookingResponse.json();
+  
+              const data = {
+                bookingId: selectedBookingId,
+                firstname: bookingData.firstname,
+                lastname: bookingData.lastname,
+                checkin: bookingData.checkin,
+                checkout: bookingData.checkout,
+                amount: bookingData.amount,
+                houseName: bookingData.houseName,
+                phonenumber: bookingData.phonenumber,
+                roomType,
+                roomNumber,
+                status: 'accepted',
+              };
+  
+              const response = await fetch('http://192.168.100.67:4000/mvcapp/Requestresponse', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+              });
+  
+              if (!response.ok) throw new Error('Failed to submit the accepted booking');
+  
+              // Remove the accepted booking from the state
+              setBookingRequests((prevRequests) =>
+                prevRequests.filter((request) => request.id !== selectedBookingId)
+              );
+  
+              setShowAcceptModal(false);
+              setRoomType('');
+              setRoomNumber('');
+              setSelectedBookingId(null);
+  
+            } catch (error) {
+              console.error('Error submitting accepted booking:', error);
+              Alert.alert('Error', 'Failed to submit the booking. Please try again.');
+            }
+          },
+        },
+      ],
+      { cancelable: true }
+    );
+  };
+
+  
 
   const handleDecline = (id) => {
     Alert.alert(
@@ -67,7 +141,11 @@ const ViewRequest = () => {
           text: 'Yes',
           onPress: () => {
             console.log(`Declined booking with ID: ${id}`);
-            // Implement the logic for declining the request
+            
+            // Remove the declined booking from the state
+            setBookingRequests((prevRequests) =>
+              prevRequests.filter((request) => request.id !== id)
+            );
           },
         },
       ],
@@ -100,7 +178,7 @@ const ViewRequest = () => {
             </View>
             <View style={styles.row}>
               <Text style={styles.label}>Cell Number:</Text>
-              <Text style={styles.infoText}>{userData.phonenumber_int}</Text>
+              <Text style={styles.infoText}>{userData.phonenumber}</Text>
             </View>
             <View style={styles.row}>
               <Text style={styles.label}>Location:</Text>
@@ -141,6 +219,38 @@ const ViewRequest = () => {
             </View>
           </View>
         ))}
+
+        {/* Modal for accepting booking */}
+        <Modal visible={showAcceptModal} transparent animationType="slide">
+          <View style={styles.modalContainer}>
+            <View style={styles.modalContent}>
+              <Text style={styles.modalTitle}>Enter Room Details</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Room Type"
+                placeholderTextColor="#b0b0b0"
+                value={roomType}
+                onChangeText={setRoomType}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="Room Number"
+                placeholderTextColor="#b0b0b0"
+                value={roomNumber}
+                onChangeText={setRoomNumber}
+                keyboardType="numeric"
+              />
+              <View style={styles.modalButtons}>
+                <TouchableOpacity onPress={submitAccept} style={styles.modalAcceptButton}>
+                  <Text style={styles.buttonText}>Submit</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setShowAcceptModal(false)} style={styles.modalCancelButton}>
+                  <Text style={styles.buttonText}>Cancel</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
       </ScrollView>
     </View>
   );
@@ -168,70 +278,99 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 20,
     borderRadius: 8,
-    borderColor: '#ddd',
-    borderWidth: 1,
+    elevation: 2,
   },
   header: {
-    fontSize: 24,
+    fontSize: 18,
     fontWeight: 'bold',
-    marginBottom: 20,
-    color: '#333',
+    marginBottom: 10,
   },
   row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 15,
+    marginBottom: 8,
   },
   label: {
     fontWeight: 'bold',
-    fontSize: 16,
-    color: '#666',
-    width: '40%',
+    marginRight: 10,
   },
   infoText: {
-    fontSize: 16,
-    color: '#333',
-    width: '60%',
+    flex: 1,
   },
   receiptContainer: {
-    marginTop: 20,
-    marginBottom: 30,
+    marginVertical: 10,
   },
   receiptImage: {
-    width: '100%',
-    height: 200,
-    resizeMode: 'contain',
-    borderRadius: 4,
-    borderColor: '#ddd',
-    borderWidth: 1,
+    width: 100,
+    height: 100,
+    borderRadius: 8,
   },
   buttonsContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    paddingTop: 16,
+    justifyContent: 'space-between',
+    marginTop: 10,
   },
   acceptButton: {
     backgroundColor: '#28a745',
     padding: 10,
-    borderRadius: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: 5,
     flex: 1,
     marginRight: 5,
   },
   declineButton: {
     backgroundColor: '#dc3545',
     padding: 10,
-    borderRadius: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: 5,
     flex: 1,
-    marginHorizontal: 5,
+    marginLeft: 5,
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  modalContent: {
+    width: '80%',
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    padding: 20,
+    elevation: 5,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  input: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#ccc',
+    marginBottom: 15,
+    padding: 10,
+    fontSize: 16,
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  modalAcceptButton: {
+    backgroundColor: '#007bff',
+    padding: 10,
+    borderRadius: 5,
+    flex: 1,
+    marginRight: 5,
+  },
+  modalCancelButton: {
+    backgroundColor: '#dc3545',
+    padding: 10,
+    borderRadius: 5,
+    flex: 1,
+    marginLeft: 5,
   },
   buttonText: {
     color: '#fff',
-    fontSize: 16,
+    textAlign: 'center',
   },
 });
 
 export default ViewRequest;
+  

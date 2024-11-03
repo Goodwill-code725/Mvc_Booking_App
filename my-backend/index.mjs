@@ -92,6 +92,98 @@ app.get('/mvcapp/payments/:date', async (req, res) => {
     }
 });
 
+app.get('/Bookingrq', async (req, res) => {
+    try {
+      const bookings = await prisma.bookingrq.findMany();
+      
+      // Map over the bookings to convert BigInt fields to strings
+      const sanitizedBookings = bookings.map(booking => ({
+        ...booking,
+        phonenumber: booking.phonenumber ? booking.phonenumber.toString() : null,
+      }));
+  
+      res.json(sanitizedBookings);
+    } catch (error) {
+      console.error('Error fetching bookings:', error);
+      res.status(500).json({ error: 'Error fetching bookings' });
+    }
+  });
+  
+app.get('/mvcapp/Bookingrq/:id', async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        const booking = await prisma.bookingrq.findUnique({
+            where: { id: parseInt(id) },
+        });
+
+        if (!booking) {
+            return res.status(404).json({ error: 'Booking not found' });
+        }
+
+        res.json(booking);
+    } catch (error) {
+        console.error('Error fetching booking data:', error);
+        res.status(500).json({ error: 'Failed to fetch booking data' });
+    }
+});
+
+app.get('/mvcapp/Bookingrq/:id', async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        const booking = await prisma.bookingrq.findUnique({
+            where: { id: parseInt(id) },
+        });
+
+        if (!booking) {
+            return res.status(404).json({ error: 'Booking not found' });
+        }
+
+        res.json(booking);
+    } catch (error) {
+        console.error('Error fetching booking data:', error);
+        res.status(500).json({ error: 'Failed to fetch booking data' });
+    }
+});
+
+// Requestresponse table /admintabs/history
+app.get('/mvcapp/requestresponse', async (req, res) => {
+    try {
+        const responses = await prisma.requestresponse.findMany();
+        res.status(200).json(responses);
+    } catch (error) {
+        console.error('Error fetching request responses:', error);
+        res.status(500).json({ error: 'Failed to fetch request responses' });
+    }
+});
+
+//viewhistoryinputs
+app.get('/mvcapp/Requestresponse', async (req, res) => {
+    try {
+        // Fetch the latest request based on creation date or some other criteria
+        const latestRequest = await prisma.requestresponse.findFirst({
+            orderBy: {
+                createdAt: 'desc', // Assumes 'createdAt' is a timestamp field
+            },
+            include: {
+                receipts: true, // Include receipts if needed
+            },
+        });
+
+        if (!latestRequest) {
+            return res.status(404).json({ error: 'No request found' });
+        }
+
+        res.status(200).json(latestRequest);
+    } catch (error) {
+        console.error('Error fetching request data:', error);
+        res.status(500).json({ error: 'Failed to fetch request data' });
+    }
+});
+
+
+
 // POST route to handle booking from /mvcapp/userbooking/alumni
 app.post('/mvcapp/userbooking/alumni', async (req, res) => {
     // Include houseName in the destructuring
@@ -215,6 +307,50 @@ app.post('/mvcapp/AdminBooking', async (req, res) => {
     } catch (error) {
         console.error('Error creating admin booking:', error);
         res.status(500).json({ error: 'Error creating admin booking' });
+    }
+});
+
+
+app.post('/mvcapp/Requestresponse', async (req, res) => {
+    const { bookingId, roomType, roomNumber, status, firstname, lastname, checkin, checkout, amount, houseName, phonenumber } = req.body;
+
+    // Validate required fields
+    if (!bookingId || !roomType || !roomNumber) {
+        return res.status(400).json({ error: 'All fields are required' });
+    }
+
+    try {
+        // Check if the booking exists
+        const existingBooking = await prisma.bookingrq.findUnique({
+            where: { id: bookingId },
+        });
+
+        if (!existingBooking) {
+            return res.status(404).json({ error: 'Booking not found' });
+        }
+
+        // Create the accepted booking response
+        const acceptedBooking = await prisma.requestresponse.create({
+            data: {
+                firstname,
+                lastname,
+                checkin,
+                checkout,
+                amount,
+                houseName,
+                phonenumber,
+                roomType,
+                roomNumber,
+                status,
+                // Include any other necessary fields here
+            },
+        });
+
+        // Return the created booking response
+        res.status(201).json({ message: 'Booking accepted successfully', acceptedBooking });
+    } catch (error) {
+        console.error('Error processing accepted booking:', error);
+        res.status(500).json({ error: 'Failed to process booking' });
     }
 });
 

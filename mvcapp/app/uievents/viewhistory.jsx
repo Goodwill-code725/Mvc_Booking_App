@@ -1,92 +1,104 @@
-import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { View, Text, Image, StyleSheet, TouchableOpacity, ActivityIndicator, FlatList } from 'react-native';
 import { useRouter } from 'expo-router';
-
-// Mock data for demonstration
-const mockData = {
-  name: 'John Doe', 
-  cellNumber: '+1234567890',
-  receiptUrl: 'https://example.com/receipt.png', 
-  roomType: 'Family Plan', 
-  location: 'Guest House', 
-  roomNumber: '305', 
-  checkInDate: '2024-09-20', 
-  checkOutDate: '2024-09-25', 
-  status: 'Accepted', 
-};
 
 const ViewHistory = () => {
   const router = useRouter();
+  const [requestData, setRequestData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchAdminBookings = async () => {
+      try {
+        const response = await fetch('http://192.168.100.67:4000/mvcapp/Requestresponse');
+        console.log('Response Status:', response.status);
+        if (!response.ok) {
+          const errorMessage = await response.text();
+          throw new Error(`Error: ${response.status} - ${errorMessage}`);
+        }
+        const data = await response.json();
+        setRequestData(data);
+      } catch (error) {
+        console.error('Error fetching request responses:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAdminBookings();
+  }, []);
 
   const handleBack = () => {
-    router.push('/admintabs/history'); 
+    router.push('/admintabs/history');
   };
+
+  if (loading) {
+    return <ActivityIndicator size="large" color="#0000ff" />;
+  }
+
+  if (requestData.length === 0) {
+    return <Text>No data found</Text>;
+  }
+
+  const renderItem = ({ item }) => (
+    <View style={styles.requestItem}>
+      <Text style={styles.requestHeader}>Request Information</Text>
+      <View style={styles.row}>
+        <Text style={styles.label}>Name:</Text>
+        <Text style={styles.infoText}>{item.firstname} {item.lastname}</Text>
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>Cell Number:</Text>
+        <Text style={styles.infoText}>{item.phonenumber}</Text>
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>Location:</Text>
+        <Text style={styles.infoText}>{item.houseName}</Text>
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>Room Type:</Text>
+        <Text style={styles.infoText}>{item.roomType}</Text>
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>Room Number:</Text>
+        <Text style={styles.infoText}>{item.roomNumber}</Text>
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>Check-In Date:</Text>
+        <Text style={styles.infoText}>{item.checkin}</Text>
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>Check-Out Date:</Text>
+        <Text style={styles.infoText}>{item.checkout}</Text>
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>Status:</Text>
+        <Text style={[styles.infoText, item.status === 'Accepted' ? styles.accepted : styles.declined]}>
+          {item.status}
+        </Text>
+      </View>
+
+      <View style={styles.receiptContainer}>
+        <Text style={styles.label}>Uploaded Receipt:</Text>
+        {item.receipts && item.receipts.length > 0 ? (
+          <Image source={{ uri: item.receipts[0].fileUrl }} style={styles.receiptImage} />
+        ) : (
+          <Text>No receipt uploaded</Text>
+        )}
+      </View>
+    </View>
+  );
 
   return (
     <View style={styles.container}>
       <TouchableOpacity onPress={handleBack} style={styles.backButton}>
         <Text style={styles.backButtonText}>Back</Text>
       </TouchableOpacity>
-      <Text style={styles.header}>Request Information</Text>
-
-      {/* Name */}
-      <View style={styles.row}>
-        <Text style={styles.label}>Name:</Text>
-        <Text style={styles.infoText}>{mockData.name}</Text>
-      </View>
-
-      {/* Cell Number */}
-      <View style={styles.row}>
-        <Text style={styles.label}>Cell Number:</Text>
-        <Text style={styles.infoText}>{mockData.cellNumber}</Text>
-      </View>
-
-      {/* Location */}
-      <View style={styles.row}>
-        <Text style={styles.label}>Location:</Text>
-        <Text style={styles.infoText}>{mockData.location}</Text>
-      </View>
-
-      {/* Room Type */}
-      <View style={styles.row}>
-        <Text style={styles.label}>Room Type:</Text>
-        <Text style={styles.infoText}>{mockData.roomType}</Text>
-      </View>
-
-      {/* Room Number */}
-      <View style={styles.row}>
-        <Text style={styles.label}>Room Number:</Text>
-        <Text style={styles.infoText}>{mockData.roomNumber}</Text>
-      </View>
-
-      {/* Check-In Date */}
-      <View style={styles.row}>
-        <Text style={styles.label}>Check-In Date:</Text>
-        <Text style={styles.infoText}>{mockData.checkInDate}</Text>
-      </View>
-
-      {/* Check-Out Date */}
-      <View style={styles.row}>
-        <Text style={styles.label}>Check-Out Date:</Text>
-        <Text style={styles.infoText}>{mockData.checkOutDate}</Text>
-      </View>
-
-      {/* Status */}
-      <View style={styles.row}>
-        <Text style={styles.label}>Status:</Text>
-        <Text style={[styles.infoText, mockData.status === 'Accepted' ? styles.accepted : styles.declined]}>
-          {mockData.status}
-        </Text>
-      </View>
-
-      {/* Uploaded Receipt */}
-      <View style={styles.receiptContainer}>
-        <Text style={styles.label}>Uploaded Receipt:</Text>
-        <Image
-          source={{ uri: mockData.receiptUrl }} 
-          style={styles.receiptImage}
-        />
-      </View>
+      <FlatList
+        data={requestData}
+        renderItem={renderItem}
+        keyExtractor={item => item.id.toString()} // Use the id for the key
+      />
     </View>
   );
 };
@@ -95,7 +107,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: '#f5f5f5', 
+    backgroundColor: '#f5f5f5',
   },
   backButton: {
     padding: 10,
@@ -105,16 +117,23 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#007bff',
   },
-  header: {
-    fontSize: 24,
+  requestItem: {
+    backgroundColor: '#fff',
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 10,
+    elevation: 1,
+  },
+  requestHeader: {
+    fontSize: 20,
     fontWeight: 'bold',
-    marginBottom: 20,
+    marginBottom: 10,
     color: '#333',
   },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 15,
+    marginBottom: 10,
   },
   label: {
     fontWeight: 'bold',
@@ -128,14 +147,14 @@ const styles = StyleSheet.create({
     width: '60%',
   },
   accepted: {
-    color: 'green', 
+    color: 'green',
   },
   declined: {
-    color: 'red', 
+    color: 'red',
   },
   receiptContainer: {
-    marginTop: 20,
-    marginBottom: 30,
+    marginTop: 10,
+    marginBottom: 10,
   },
   receiptImage: {
     width: '100%',
