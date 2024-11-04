@@ -1,24 +1,33 @@
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ImageBackground } from 'react-native';
-import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ImageBackground, ActivityIndicator } from 'react-native';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 
 const Home = () => {
   const router = useRouter();
+  const [requests, setRequests] = useState([]); // State for booking requests
+  const [loading, setLoading] = useState(true); // State for loading indicator
+  const [error, setError] = useState(null); // State for error handling
 
-  const requests = [
-    { id: 1, room: 'Alumni', status: 'Accepted' },
-    { id: 2, room: 'Guest House', status: 'Pending' },
-    { id: 3, room: 'Pioneer', status: 'Declined' },
-    { id: 4, room: 'Alumni', status: 'Accepted' },
-    { id: 5, room: 'Guest House', status: 'Pending' },
-    { id: 6, room: 'Pioneer', status: 'Declined' },
-    { id: 7, room: 'Alumni', status: 'Accepted' },
-    { id: 8, room: 'Guest House', status: 'Pending' },
-    { id: 9, room: 'Pioneer', status: 'Declined' },
-    { id: 10, room: 'Alumni', status: 'Accepted' },
-    { id: 11, room: 'Guest House', status: 'Pending' },
-    { id: 12, room: 'Pioneer', status: 'Declined' },
-  ];
+  useEffect(() => {
+    const fetchRequests = async () => {
+        try {
+            const userId = 'User_1'; // Replace with the actual identifier for the logged-in user
+            const response = await fetch(`http://192.168.100.67:4000/requests?userId=${userId}`);
+            if (!response.ok) {
+                throw new Error('Failed to fetch requests');
+            }
+            const data = await response.json();
+            setRequests(data); // Assuming the response data is an array of requests
+        } catch (err) {
+            setError(err.message); // Handle error
+        } finally {
+            setLoading(false); // Stop loading
+        }
+    };
+  
+    fetchRequests();
+  }, []);
+  
 
   return (
     <ScrollView contentContainerStyle={styles.scrollViewContainer}>
@@ -66,27 +75,39 @@ const Home = () => {
 
         <View style={styles.tableSection}>
           <Text style={styles.notificationsTitle}>Notifications</Text>
-          <ScrollView style={styles.scrollView}>
-            {requests.map((request) => (
-              <View key={request.id} style={styles.tableRow}>
-                <Text style={styles.tableCell}>{request.room}</Text>
-                <Text
-                  style={[
-                    styles.tableCell,
-                    request.status === 'Accepted' ? styles.acceptedStatus : request.status === 'Declined' ? styles.declinedStatus : styles.pendingStatus,
-                  ]}
-                >
-                  {request.status}
-                </Text>
-              </View>
-            ))}
-          </ScrollView>
+
+          {loading ? (
+            <ActivityIndicator size="large" color="#007bff" />
+          ) : error ? (
+            <Text style={styles.errorText}>{error}</Text>
+          ) : requests.length > 0 ? (
+            <ScrollView style={styles.scrollView}>
+              {requests.map((request) => (
+                <View key={request.id} style={styles.tableRow}>
+                  <Text style={styles.tableCell}>{request.roomName}</Text> {/* Adjust based on your actual data structure */}
+                  <Text
+                    style={[
+                      styles.tableCell,
+                      request.status === 'Accepted'
+                        ? styles.acceptedStatus
+                        : request.status === 'Declined'
+                        ? styles.declinedStatus
+                        : styles.pendingStatus,
+                    ]}
+                  >
+                    {request.status}
+                  </Text>
+                </View>
+              ))}
+            </ScrollView>
+          ) : (
+            <Text style={styles.tableCell}>No requests available</Text>
+          )}
         </View>
 
         <TouchableOpacity style={styles.checkRequestButton} onPress={() => router.push('/uievents/rqresponse')}>
-  <Text style={styles.checkRequestButtonText}>Check Request</Text>
+          <Text style={styles.checkRequestButtonText}>Check Request</Text>
         </TouchableOpacity>
-
       </View>
     </ScrollView>
   );
@@ -189,6 +210,17 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  loaderContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorText: {
+    color: 'red',
+    fontSize: 18,
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
 });
 

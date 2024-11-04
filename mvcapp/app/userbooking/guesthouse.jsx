@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 
+
 const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   <Modal transparent={true} visible={visible} animationType="slide" onRequestClose={onClose}>
     <View style={styles.modalContainer}>
@@ -35,18 +36,18 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
       </Pressable>
     </View>
   </Modal>
-);
+  );
 
 const Guesthouse = () => {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [checkInDate, setCheckInDate] = useState(null);
   const [checkOutDate, setCheckOutDate] = useState(null);
-  const [phoneNumber, setPhoneNumber] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState(''); // Set as a string field
   const [amount, setAmount] = useState('');
   const [showCheckInPicker, setShowCheckInPicker] = useState(false);
   const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
-  const [receiptImages, setReceiptImages] = useState([]); // State to store multiple uploaded receipt images
+  const [receiptImages, setReceiptImages] = useState([]); // Store multiple uploaded receipt images
   const router = useRouter();
 
   const handleDateSelect = (date, type) => {
@@ -56,10 +57,24 @@ const Guesthouse = () => {
       setCheckOutDate(date);
     }
   };
-
+  const resetForm = () => {
+    setFirstName('');
+    setLastName('');
+    setCheckInDate(null);
+    setCheckOutDate(null);
+    setPhoneNumber('');
+    setAmount('');
+    setReceiptImages([]); // Clear uploaded receipt images
+  };
   const handleBookRoom = async () => {
+    if (!firstName || !lastName || !checkInDate || !checkOutDate || !phoneNumber || !amount) {
+      alert('Please fill all the fields.');
+      return;
+    }
+  
+    console.log('Phone Number (before sending):', phoneNumber); // Check format before sending
+    
     try {
-      // Send the data to the Express server
       const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking/guesthouse', {
         method: 'POST',
         headers: {
@@ -68,32 +83,31 @@ const Guesthouse = () => {
         body: JSON.stringify({
           firstName,
           lastName,
-          checkInDate,
-          checkOutDate,
+          checkInDate: checkInDate.toISOString(), // Format dates for API
+          checkOutDate: checkOutDate.toISOString(),
           phoneNumber,
           amount,
-          houseName: 'Guesthouse', // Include the houseName here
+          houseName: 'Alumni',
           receiptImages,
         }),
       });
   
       const rawResponse = await response.text();
       console.log('Raw response:', rawResponse);
-  
-      const data = JSON.parse(rawResponse);
+      
+      let data;
+      try {
+        data = JSON.parse(rawResponse);
+      } catch (error) {
+        console.error('Failed to parse JSON:', error);
+        alert('Unexpected server response format.');
+        return;
+      }
   
       if (response.ok) {
         console.log('Booking successful', data);
         alert('Room booked successfully!');
-  
-        // Reset the fields after successful booking
-        setFirstName('');
-        setLastName('');
-        setCheckInDate(null);
-        setCheckOutDate(null);
-        setPhoneNumber('');
-        setAmount('');
-        setReceiptImages([]);
+        resetForm(); // Call resetForm to clear the input fields
       } else {
         console.error('Error booking room', data);
         alert('Failed to book room.');
@@ -103,7 +117,8 @@ const Guesthouse = () => {
       alert('Network error occurred.');
     }
   };
-
+  
+  
   
   const handleImagePick = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -134,7 +149,7 @@ const Guesthouse = () => {
       colors={['#E2E4E6', '#F5F7FA']}
       style={styles.container}
     >
-      <Text style={styles.header}>Book Guesthouse Room</Text>
+      <Text style={styles.header}>Book Alumni Room</Text>
 
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.formContainer}>

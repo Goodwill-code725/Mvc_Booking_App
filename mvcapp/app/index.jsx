@@ -6,12 +6,41 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome';
 export default function LoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false); // State for Remember Me checkbox
+  const [rememberMe, setRememberMe] = useState(false);
+  const [error, setError] = useState('');
   const router = useRouter();
 
-  const handleLogin = () => {
-    // Navigate to the "index" tab which corresponds to the home screen
-    router.push('/(tabs)/home');  
+  // Function to handle user login
+  const handleLogin = async () => {
+    try {
+      console.log("Logging in with:", { username, password });
+      const response = await fetch('http://192.168.100.67:4000/login', { // Replace with your backend login URL
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        // Assuming the response contains userId on successful login
+        const userId = data.userId; // Extract userId from response
+        console.log('User ID:', userId); // Log userId for debugging
+        
+        // Optionally store userId in AsyncStorage or global state
+        // await AsyncStorage.setItem('userId', userId); // Uncomment to use AsyncStorage
+        
+        // Navigate to the home screen
+        router.push('/(tabs)/home');
+      } else {
+        setError(data.message || 'Login failed. Please try again.'); // Display error message
+      }
+    } catch (err) {
+      console.error(err);
+      setError('An error occurred. Please try again.'); // Handle other errors
+    }
   };
 
   const handleAdminLogin = () => {
@@ -22,7 +51,10 @@ export default function LoginScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Login</Text>
-      
+
+      {/* Error Message */}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+
       {/* Username Field with Label and Icon */}
       <Text style={styles.label}>Email</Text>
       <View style={styles.inputContainer}>
@@ -54,8 +86,8 @@ export default function LoginScreen() {
       <View style={styles.rowContainer}>
         <View style={styles.checkboxContainer}>
           <TouchableOpacity
-            onPress={() => setRememberMe(!rememberMe)} // Toggle remember me state
-            style={[styles.checkbox, rememberMe && styles.checkedCheckbox]} // Conditional styling
+            onPress={() => setRememberMe(!rememberMe)}
+            style={[styles.checkbox, rememberMe && styles.checkedCheckbox]}
           >
             {rememberMe && <Text style={styles.checkmark}>✔</Text>}
           </TouchableOpacity>
@@ -79,6 +111,7 @@ export default function LoginScreen() {
   );
 }
 
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -92,6 +125,11 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     textAlign: 'center',
     color: '#fff',
+  },
+  error: {
+    color: 'red',
+    marginBottom: 10,
+    textAlign: 'center',
   },
   label: {
     fontSize: 16,

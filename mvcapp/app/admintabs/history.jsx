@@ -9,21 +9,20 @@ const History = () => {
 
   const fetchAdminBookings = async () => {
     try {
-        const response = await fetch('http://192.168.100.67:4000/mvcapp/Requestresponse');
-        console.log('Response Status:', response.status);
-        if (!response.ok) {
-            const errorMessage = await response.text();
-            throw new Error(`Error: ${response.status} - ${errorMessage}`);
-        }
-        const data = await response.json();
-        setBookingRequests(data);
+      const response = await fetch('http://192.168.100.67:4000/mvcapp/combinedBookings');
+      console.log('Response Status:', response.status);
+      if (!response.ok) {
+        const errorMessage = await response.text();
+        throw new Error(`Error: ${response.status} - ${errorMessage}`);
+      }
+      const data = await response.json();
+      setBookingRequests(data);
     } catch (error) {
-        console.error('Error fetching request responses:', error);
+      console.error('Error fetching admin bookings:', error);
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
-};
-
+  };
 
   useEffect(() => {
     fetchAdminBookings();
@@ -36,12 +35,11 @@ const History = () => {
   const renderTableHeader = () => (
     <View style={styles.tableHeader}>
       <Text style={styles.tableHeaderText}>Name</Text>
-      <Text style={styles.tableHeaderText}>House</Text>
       <Text style={styles.tableHeaderText}>Status</Text>
     </View>
   );
 
-const TableRow = ({ item }) => (
+  const TableRow = ({ item }) => (
     <View style={styles.tableRow}>
       <View style={styles.cellContainer}>
         <Text style={styles.tableCell}>
@@ -49,14 +47,12 @@ const TableRow = ({ item }) => (
         </Text>
       </View>
       <View style={styles.cellContainer}>
-        <Text style={styles.tableCell}>{item.houseName}</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.tableCell}>{item.status}</Text>
+        <Text style={styles.tableCell}>
+          {item.houseName}
+        </Text>
       </View>
     </View>
   );
-
 
   return (
     <View style={styles.container}>

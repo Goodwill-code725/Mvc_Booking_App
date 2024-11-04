@@ -182,6 +182,22 @@ app.get('/mvcapp/Requestresponse', async (req, res) => {
     }
 });
 
+// GET route for users to fetch their request responses /uievents/rqresponse
+app.get('/mvcapp/requestresponse', async (req, res) => {
+    try {
+        const userId = req.user.id; 
+        const responses = await prisma.requestresponse.findMany({
+            where: {
+                userId: userId, // Filter by user ID
+            },
+        });
+        res.status(200).json(responses);
+    } catch (error) {
+        console.error('Error fetching user request responses:', error);
+        res.status(500).json({ error: 'Failed to fetch user request responses' });
+    }
+});
+
 
 
 // POST route to handle booking from /mvcapp/userbooking/alumni
@@ -202,7 +218,7 @@ app.post('/mvcapp/userbooking/alumni', async (req, res) => {
                 lastname: lastName,
                 checkin: new Date(checkInDate),
                 checkout: new Date(checkOutDate),
-                phonenumber_int: parseInt(phoneNumber),
+                phonenumber: phoneNumber,
                 amount: parseInt(amount),
                 houseName,  // Use the houseName from the request
                 receipts: {
@@ -216,6 +232,7 @@ app.post('/mvcapp/userbooking/alumni', async (req, res) => {
         res.status(500).json({ error: 'Error creating booking' });
     }
 });
+
 app.post('/mvcapp/userbooking/guesthouse', async (req, res) => {
     // Include houseName in the destructuring
     const { firstName, lastName, checkInDate, checkOutDate, phoneNumber, amount, receiptImages, houseName } = req.body;
@@ -233,7 +250,7 @@ app.post('/mvcapp/userbooking/guesthouse', async (req, res) => {
                 lastname: lastName,
                 checkin: new Date(checkInDate),
                 checkout: new Date(checkOutDate),
-                phonenumber_int: parseInt(phoneNumber),
+                phonenumber: phoneNumber,
                 amount: parseInt(amount),
                 houseName,  // Use the houseName from the request
                 receipts: {
@@ -264,7 +281,7 @@ app.post('/mvcapp/userbooking/pioneer', async (req, res) => {
                 lastname: lastName,
                 checkin: new Date(checkInDate),
                 checkout: new Date(checkOutDate),
-                phonenumber_int: parseInt(phoneNumber),
+                phonenumber: phoneNumber,
                 amount: parseInt(amount),
                 houseName,  // Use the houseName from the request
                 receipts: {
@@ -310,15 +327,46 @@ app.post('/mvcapp/AdminBooking', async (req, res) => {
     }
 });
 
+app.post('/login', async (req, res) => {
+    const { username, password } = req.body; // Assuming you're using 'username' and 'password'
+
+    // Validate input
+    if (!username || !password) {
+        return res.status(400).json({ error: 'Username and password are required' });
+    }
+
+    try {
+        // Find the user by username
+        const user = await prisma.login.findUnique({
+            where: { username: username }, // Adjust according to your database schema
+        });
+
+        // Check if user exists and if password matches
+        if (!user || user.password !== password) {
+            return res.status(401).json({ error: 'Invalid username or password' }); // 401 Unauthorized
+        }
+
+        // Optionally, you can implement token generation for session management here
+        // For example, using JWT:
+        // const token = jwt.sign({ userId: user.id }, 'your-secret-key', { expiresIn: '1h' });
+
+        res.status(200).json({ message: 'Login successful', user }); // Or return the token
+    } catch (error) {
+        console.error('Error during login:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+});
 
 app.post('/mvcapp/Requestresponse', async (req, res) => {
+    console.log('Request body:', req.body);
+    
     const { bookingId, roomType, roomNumber, status, firstname, lastname, checkin, checkout, amount, houseName, phonenumber } = req.body;
 
     // Validate required fields
-    if (!bookingId || !roomType || !roomNumber) {
+    if (!bookingId || !roomType || !roomNumber || !firstname || !lastname || !checkin || !checkout || !amount || !houseName || !phonenumber) {
         return res.status(400).json({ error: 'All fields are required' });
     }
-
+    
     try {
         // Check if the booking exists
         const existingBooking = await prisma.bookingrq.findUnique({
@@ -342,7 +390,7 @@ app.post('/mvcapp/Requestresponse', async (req, res) => {
                 roomType,
                 roomNumber,
                 status,
-                // Include any other necessary fields here
+                bookingId,
             },
         });
 
@@ -354,7 +402,25 @@ app.post('/mvcapp/Requestresponse', async (req, res) => {
     }
 });
 
-
+//test space 
+// Fetch requests based on userId
+app.get('/Requestsresponse/:userId', async (req, res) => {
+    const { userId } = req.params;
+    try {
+      const requests = await prisma.requestresponse.findMany({
+        where: {
+          userId: parseInt(userId), // Ensure userId is an integer
+        },
+        include: {
+          booking: true, // Include related Bookingrq data
+        },
+      });
+      res.json(requests);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch requests' });
+    }
+  });
+  
 
 // Start the server
 const PORT = process.env.PORT || 4000;

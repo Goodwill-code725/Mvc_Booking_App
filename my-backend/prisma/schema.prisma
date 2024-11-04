@@ -15,12 +15,16 @@ model Bookingrq {
   checkout        DateTime?
   amount          Int?
   houseName       String?
-  phonenumber     String?     @db.VarChar(11) // Set phone number to exactly 11 characters
+  phonenumber     String?   @db.VarChar(11) 
   receipts        Receipt[]
   
-  userId          Int?        // Foreign key to Login
-  user            Login?      @relation(fields: [userId], references: [id])
+  userId          Int?      // Foreign key to Login
+  user            Login?    @relation(fields: [userId], references: [id])
+
+  // Relation to Requestresponse
+  responses       Requestresponse[] @relation("BookingResponses")
 }
+
 
 model Requestresponse {
   id              Int       @id @default(autoincrement())
@@ -30,20 +34,21 @@ model Requestresponse {
   checkout        DateTime?
   amount          Int?
   houseName       String?
-  phonenumber     String?     @db.VarChar(11) // Set phone number to exactly 11 characters
+  phonenumber     String?   @db.VarChar(11) // Set phone number to exactly 11 characters
   receipts        Receipt[]
-  status          String?     // New column for status (e.g., "Accepted" or "Declined")
-  roomType        String?     // New column for room type
-  roomNumber      String?     // New column for room number
+  status          String?   
+  roomType        String?   
+  roomNumber      String?   
 
-  userId          Int?        // Foreign key to Login
-  user            Login?      @relation(fields: [userId], references: [id])
+  userId          Int      // Foreign key to Login
+  user            Login?     @relation(fields: [userId], references: [id])
+  bookingId       Int?      // Foreign key to Bookingrq
+  booking         Bookingrq? @relation("BookingResponses", fields: [bookingId], references: [id])
 }
-
 
 model Receipt {
   id              Int           @id @default(autoincrement())
-  bookingId       Int
+  bookingId       Int           // Required foreign key to Bookingrq
   fileUrl         String?
   uploadedAt      DateTime?     @default(now())
 
@@ -58,7 +63,7 @@ model Login {
   password    String
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
-  bookings    Bookingrq[]
+  bookings    Bookingrq[]     // Relation to Bookingrq
   requests    Requestresponse[] // Back relation to Requestresponse
 }
 
