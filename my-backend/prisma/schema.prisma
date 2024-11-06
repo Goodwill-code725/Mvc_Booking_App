@@ -36,12 +36,14 @@ model Requestresponse {
   houseName       String?
   phonenumber     String?   @db.VarChar(11) // Set phone number to exactly 11 characters
   receipts        Receipt[]
-  status          String?   
+  status          String?   // New column for status (e.g., "Accepted" or "Declined")
   roomType        String?   
   roomNumber      String?   
 
-  userId          Int      // Foreign key to Login
+  userId          Int?      // Foreign key to Login
   user            Login?     @relation(fields: [userId], references: [id])
+
+  // Link back to the Bookingrq that this response is associated with
   bookingId       Int?      // Foreign key to Bookingrq
   booking         Bookingrq? @relation("BookingResponses", fields: [bookingId], references: [id])
 }

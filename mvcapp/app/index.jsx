@@ -1,20 +1,22 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function LoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
+  const [userId, setUserId] = useState(""); // Initialize userId to null
   const router = useRouter();
 
   // Function to handle user login
   const handleLogin = async () => {
     try {
       console.log("Logging in with:", { username, password });
-      const response = await fetch('http://192.168.100.67:4000/login', { // Replace with your backend login URL
+      const response = await fetch('http://192.168.100.67:4000/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -25,13 +27,12 @@ export default function LoginScreen() {
       const data = await response.json();
 
       if (response.ok) {
-        // Assuming the response contains userId on successful login
         const userId = data.userId; // Extract userId from response
         console.log('User ID:', userId); // Log userId for debugging
         
-        // Optionally store userId in AsyncStorage or global state
-        // await AsyncStorage.setItem('userId', userId); // Uncomment to use AsyncStorage
-        
+        // Store userId in AsyncStorage
+        await AsyncStorage.setItem('userId', userId.toString()); // Convert to string before storing
+
         // Navigate to the home screen
         router.push('/(tabs)/home');
       } else {
@@ -50,6 +51,8 @@ export default function LoginScreen() {
 
   return (
     <View style={styles.container}>
+      {/* Logo Image */}
+      <Image source={require('./pictures/Picture1.jpg')} style={styles.logo} />
       <Text style={styles.title}>Login</Text>
 
       {/* Error Message */}
@@ -118,6 +121,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 16,
     backgroundColor: '#213a57',
+  },
+  logo: {
+    width: 100,   // Adjust width
+    height: 100,  // Adjust height
+    resizeMode: 'contain',
+    alignSelf: 'center',
+    marginBottom: 20,
   },
   title: {
     fontSize: 24,
@@ -210,3 +220,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
+

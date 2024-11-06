@@ -1,54 +1,60 @@
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import { useRouter } from 'expo-router'; // Ensure you import the useRouter hook
+import { useRouter } from 'expo-router';
 
-const RequestResponse = ({ userId }) => { // Pass userId as a prop
-  const router = useRouter(); // Initialize the useRouter hook
-  const [requests, setRequests] = useState([]); // State for requests
-  const [loading, setLoading] = useState(true); // Loading state
-  const [error, setError] = useState(null); // Error state
+const RequestResponse = ({ userId }) => {
+  const router = useRouter();
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const fetchRequests = async () => {
       try {
-        const response = await fetch(`http://192.168.100.67:4000/Requestsresponse/${userId}`); // Include userId in the endpoint
-        if (!response.ok) {
-          throw new Error('Failed to fetch requests');
-        }
-        const data = await response.json();
-        setRequests(data); // Assuming the response data is an array of requests
+          const response = await fetch(`http://192.168.100.67:4000/mvcapp/Requestsresponse/${userId}`);
+          console.log('Response Status:', response.status); // Log the response status
+          console.log('Response Body:', await response.text()); // Log the response body
+          
+          if (!response.ok) {
+              throw new Error('Failed to fetch requests');
+          }
+          
+          const data = await response.json();
+          setRequests(data);
       } catch (err) {
-        setError(err.message); // Handle error
-      } finally { 
-        setLoading(false); // Stop loading
+          console.error('Fetch error:', err.message);
+          setError(err.message);
+      } finally {
+          setLoading(false);
       }
-    };
+  };
+  
+  
 
     fetchRequests();
-  }, [userId]); // Fetch data when userId changes
+  }, [userId]);
 
   const renderRequest = ({ item }) => (
     <View style={styles.requestContainer}>
       <Text style={styles.requestText}>Name: {item.firstname} {item.lastname}</Text>
       <Text style={styles.requestText}>Room: {item.roomNumber}</Text>
-      <Text style={styles.requestText}>Date: {item.checkin} - {item.checkout}</Text>
+      <Text style={styles.requestText}>Date: {new Date(item.checkin).toLocaleDateString()} - {new Date(item.checkout).toLocaleDateString()}</Text>
       <Text style={styles.requestText}>Amount: {item.amount}</Text>
       <Text style={styles.requestText}>House Name: {item.houseName}</Text>
       <Text style={[styles.requestText, styles.statusText, getStatusStyle(item.status)]}>
-        Status: {item.status}
+        Status: {item.status.charAt(0).toUpperCase() + item.status.slice(1)} {/* Capitalize status */}
       </Text>
     </View>
   );
-  
 
   const getStatusStyle = (status) => {
-    switch (status) {
-      case 'Accepted':
+    switch (status.toLowerCase()) { // Use toLowerCase for consistent status checking
+      case 'accepted':
         return styles.acceptedStatus;
-      case 'Pending':
+      case 'pending':
         return styles.pendingStatus;
-      case 'Declined':
+      case 'declined':
         return styles.declinedStatus;
       default:
         return {};

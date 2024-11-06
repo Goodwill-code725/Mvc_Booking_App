@@ -6,27 +6,35 @@ const Bookings = () => {
   const router = useRouter();
   const [bookingRequests, setBookingRequests] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null); // Added error state
 
-  const fetchAdminBookings = async () => {
+  const fetchUserBookings = async () => {
+    setLoading(true);
+    setError(null); // Reset error state before fetching
     try {
-        const response = await fetch('http://192.168.100.67:4000/mvcapp/combinedBookings'); // Updated URL
-        console.log('Response Status:', response.status); // Log status
-        if (!response.ok) {
-            const errorMessage = await response.text();
-            throw new Error(`Error: ${response.status} - ${errorMessage}`);
-        }
-        const data = await response.json();
-        setBookingRequests(data);
-    } catch (error) {
-        console.error('Error fetching admin bookings:', error);
-    } finally {
-        setLoading(false);
-    }
-};
+      const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking');
 
-  
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+
+      const userBookings = await response.json();
+
+      // Filter duplicates based on a unique identifier, e.g., `id`
+      const uniqueBookings = Array.from(new Set(userBookings.map(a => a.id)))
+                                  .map(id => userBookings.find(a => a.id === id));
+
+      setBookingRequests(uniqueBookings);
+    } catch (error) {
+      console.error('Error fetching user bookings:', error);
+      setError(error.message); // Set error message
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    fetchAdminBookings();
+    fetchUserBookings();
   }, []);
 
   const handleView = () => {
@@ -65,13 +73,15 @@ const Bookings = () => {
         {renderTableHeader()}
         {loading ? (
           <ActivityIndicator size="large" color="#007bff" />
+        ) : error ? (
+          <Text style={styles.errorText}>{error}</Text>
         ) : bookingRequests.length === 0 ? (
-          <Text style={styles.noRequestsText}>No admin bookings for today</Text>
+          <Text style={styles.noRequestsText}>No bookings found.</Text>
         ) : (
           <FlatList
             data={bookingRequests}
             renderItem={({ item }) => <TableRow item={item} />}
-            keyExtractor={(item, index) => index.toString()}
+            keyExtractor={(item) => item.id.toString()} // Use unique ID for key extraction
             style={styles.tableBody}
           />
         )}
@@ -85,8 +95,6 @@ const Bookings = () => {
           <Text style={styles.createButtonText}>Create Booking</Text>
         </TouchableOpacity>
       </View>
-
-      <View style={styles.otherContent}></View>
     </View>
   );
 };
@@ -140,8 +148,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-evenly', // Distribute space evenly between buttons
     marginTop: 16,
-},
-viewButton: {
+  },
+  viewButton: {
     backgroundColor: '#007bff',
     paddingVertical: 12,
     paddingHorizontal: 20,
@@ -150,8 +158,8 @@ viewButton: {
     alignItems: 'center',      // Center the text horizontally
     flex: 1,                  // Allow the button to grow
     marginRight: 8,          // Add space between the buttons
-},
-createButton: {
+  },
+  createButton: {
     backgroundColor: '#28a745',
     paddingVertical: 12,
     paddingHorizontal: 20,
@@ -159,7 +167,7 @@ createButton: {
     flex: 1,                  // Allow the button to grow
     justifyContent: 'center', // Center the text vertically
     alignItems: 'center',
-},
+  },
   buttonText: {
     color: '#fff',
     fontSize: 16,
@@ -174,12 +182,6 @@ createButton: {
     paddingVertical: 20,
     fontSize: 16,
     color: '#555',
-  },
-  otherContent: {
-    flex: 1,
-    marginTop: 20,
-    justifyContent: 'flex-start',
-    alignItems: 'center',
   },
 });
 

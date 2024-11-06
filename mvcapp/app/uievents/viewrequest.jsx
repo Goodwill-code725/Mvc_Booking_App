@@ -6,7 +6,6 @@ const ViewRequest = () => {
   const router = useRouter();
   const [bookingRequests, setBookingRequests] = useState([]);
   const [loading, setLoading] = useState(true);
-
   const [showAcceptModal, setShowAcceptModal] = useState(false);
   const [selectedBookingId, setSelectedBookingId] = useState(null);
   const [roomType, setRoomType] = useState('');
@@ -37,17 +36,18 @@ const ViewRequest = () => {
   const fetchCombinedBookings = async () => {
     setLoading(true);
     try {
-      const [userBookings, adminBookings] = await Promise.all([
-        fetchUserBookingRequests(),
-        fetchAdminBookingRequests(),
-      ]);
-      setBookingRequests([...userBookings, ...adminBookings]);
+      const userBookings = await fetchUserBookingRequests(); // Only fetching user bookings
+      // Filter out any accepted or declined bookings if that's being returned
+      const pendingBookings = userBookings.filter(booking => booking.status === 'pending'); 
+  
+      setBookingRequests(pendingBookings);
     } catch (error) {
       console.error('Error fetching combined bookings:', error);
     } finally {
       setLoading(false);
     }
   };
+  
 
   useEffect(() => {
     fetchCombinedBookings();
@@ -85,7 +85,6 @@ const ViewRequest = () => {
               const bookingData = await bookingResponse.json();
   
               const data = {
-                bookingId: selectedBookingId,
                 firstname: bookingData.firstname,
                 lastname: bookingData.lastname,
                 checkin: bookingData.checkin,
@@ -96,6 +95,10 @@ const ViewRequest = () => {
                 roomType,
                 roomNumber,
                 status: 'accepted',
+                userId: bookingData.userId,
+                booking: {
+                  connect: { id: selectedBookingId } // Use this to connect the Requestresponse to Bookingrq
+                }
               };
   
               const response = await fetch('http://192.168.100.67:4000/mvcapp/Requestresponse', {
@@ -128,9 +131,7 @@ const ViewRequest = () => {
       { cancelable: true }
     );
   };
-
   
-
   const handleDecline = (id) => {
     Alert.alert(
       'Decline Booking',
@@ -141,8 +142,6 @@ const ViewRequest = () => {
           text: 'Yes',
           onPress: () => {
             console.log(`Declined booking with ID: ${id}`);
-            
-            // Remove the declined booking from the state
             setBookingRequests((prevRequests) =>
               prevRequests.filter((request) => request.id !== id)
             );
@@ -156,10 +155,18 @@ const ViewRequest = () => {
   if (loading) {
     return <Text>Loading...</Text>;
   }
-
+  
   if (bookingRequests.length === 0) {
-    return <Text>No booking requests found.</Text>;
+    return (
+      <View style={styles.emptyContainer}>
+        <Text style={styles.emptyText}>No booking requests found.</Text>
+        <TouchableOpacity onPress={handleBack} style={styles.backButton}>
+          <Text style={styles.backButtonText}>Back</Text>
+        </TouchableOpacity>
+      </View>
+    );
   }
+  
 
   return (
     <View style={styles.container}>
@@ -175,6 +182,10 @@ const ViewRequest = () => {
             <View style={styles.row}>
               <Text style={styles.label}>Name:</Text>
               <Text style={styles.infoText}>{userData.firstname} {userData.lastname}</Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>User ID:</Text>
+              <Text style={styles.infoText}>{userData.userId}</Text>
             </View>
             <View style={styles.row}>
               <Text style={styles.label}>Cell Number:</Text>
@@ -201,13 +212,15 @@ const ViewRequest = () => {
               <Text style={styles.infoText}>{userData.checkout}</Text>
             </View>
 
-            <View style={styles.receiptContainer}>
-              <Text style={styles.label}>Uploaded Receipt:</Text>
-              <Image
-                source={{ uri: userData.receiptUrl }}
-                style={styles.receiptImage}
-              />
-            </View>
+            {userData.receiptUrl && (
+              <View style={styles.receiptContainer}>
+                <Text style={styles.label}>Uploaded Receipt:</Text>
+                <Image
+                  source={{ uri: userData.receiptUrl }}
+                  style={styles.receiptImage}
+                />
+              </View>
+            )}
 
             <View style={styles.buttonsContainer}>
               <TouchableOpacity style={styles.acceptButton} onPress={() => handleAccept(userData.id)}>
@@ -220,7 +233,6 @@ const ViewRequest = () => {
           </View>
         ))}
 
-        {/* Modal for accepting booking */}
         <Modal visible={showAcceptModal} transparent animationType="slide">
           <View style={styles.modalContainer}>
             <View style={styles.modalContent}>
@@ -238,47 +250,49 @@ const ViewRequest = () => {
                 placeholderTextColor="#b0b0b0"
                 value={roomNumber}
                 onChangeText={setRoomNumber}
-                keyboardType="numeric"
               />
-              <View style={styles.modalButtons}>
-                <TouchableOpacity onPress={submitAccept} style={styles.modalAcceptButton}>
-                  <Text style={styles.buttonText}>Submit</Text>
+              <View style={styles.buttonsContainer}>
+                <TouchableOpacity style={styles.submitButton} onPress={submitAccept}>
+                  <Text style={styles.buttonText}>Done</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => setShowAcceptModal(false)} style={styles.modalCancelButton}>
+                <TouchableOpacity style={styles.cancelButton} onPress={() => setShowAcceptModal(false)}>
                   <Text style={styles.buttonText}>Cancel</Text>
                 </TouchableOpacity>
               </View>
             </View>
           </View>
         </Modal>
+
       </ScrollView>
     </View>
   );
 };
 
+
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    padding: 15,
+    backgroundColor: '#f9f9f9',
   },
   scrollContainer: {
-    padding: 16,
-    flexGrow: 1,
+    paddingBottom: 20,
   },
   backButton: {
-    padding: 10,
-    alignSelf: 'flex-start',
+    marginBottom: 20,
   },
   backButtonText: {
     fontSize: 16,
-    color: '#007bff',
+    color: '#007BFF',
   },
   bookingContainer: {
-    backgroundColor: '#fff',
-    padding: 16,
     marginBottom: 20,
+    padding: 15,
+    borderWidth: 1,
+    borderColor: '#ccc',
     borderRadius: 8,
-    elevation: 2,
+    backgroundColor: '#fff',
   },
   header: {
     fontSize: 18,
@@ -287,22 +301,22 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    marginBottom: 8,
+    marginBottom: 5,
   },
   label: {
     fontWeight: 'bold',
-    marginRight: 10,
   },
   infoText: {
-    flex: 1,
+    marginLeft: 10,
   },
   receiptContainer: {
-    marginVertical: 10,
+    marginTop: 10,
   },
   receiptImage: {
-    width: 100,
-    height: 100,
-    borderRadius: 8,
+    width: '100%',
+    height: 200,
+    borderRadius: 5,
+    marginTop: 5,
   },
   buttonsContainer: {
     flexDirection: 'row',
@@ -321,56 +335,69 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 5,
     flex: 1,
-    marginLeft: 5,
   },
   modalContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
   },
   modalContent: {
     width: '80%',
-    backgroundColor: '#fff',
-    borderRadius: 10,
     padding: 20,
+    borderRadius: 10,
+    backgroundColor: 'white',
     elevation: 5,
   },
   modalTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
-    marginBottom: 10,
+    marginBottom: 15,
   },
   input: {
-    borderBottomWidth: 1,
-    borderBottomColor: '#ccc',
+    height: 40,
+    borderColor: '#ccc',
+    borderWidth: 1,
     marginBottom: 15,
-    padding: 10,
-    fontSize: 16,
+    paddingHorizontal: 10,
+    borderRadius: 5,
   },
-  modalButtons: {
+  buttonsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  modalAcceptButton: {
-    backgroundColor: '#007bff',
+  submitButton: {
+    backgroundColor: '#4CAF50', // Green background
     padding: 10,
     borderRadius: 5,
     flex: 1,
     marginRight: 5,
+    alignItems: 'center',
   },
-  modalCancelButton: {
-    backgroundColor: '#dc3545',
+  cancelButton: {
+    backgroundColor: '#F44336', // Red background
     padding: 10,
     borderRadius: 5,
     flex: 1,
     marginLeft: 5,
+    alignItems: 'center',
   },
   buttonText: {
-    color: '#fff',
-    textAlign: 'center',
+    color: 'white',
+    fontWeight: 'bold',
+  },
+
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center', // Center vertically
+    alignItems: 'center', // Center horizontally
+    padding: 20,
+  },
+  emptyText: {
+    fontSize: 18,
+    textAlign: 'center', // Center text
+    marginBottom: 20,
   },
 });
 
 export default ViewRequest;
-  
