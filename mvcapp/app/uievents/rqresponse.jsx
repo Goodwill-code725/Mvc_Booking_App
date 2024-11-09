@@ -1,39 +1,50 @@
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import AsyncStorage from '@react-native-async-storage/async-storage'; // Import AsyncStorage
 import { useRouter } from 'expo-router';
 
-const RequestResponse = ({ userId }) => {
+const RequestResponse = () => {
   const router = useRouter();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [userId, setUserId] = useState(null);
 
   useEffect(() => {
-    const fetchRequests = async () => {
+    const getUserIdAndFetchRequests = async () => {
+     
+
       try {
-          const response = await fetch(`http://192.168.100.67:4000/mvcapp/Requestsresponse/${userId}`);
-          console.log('Response Status:', response.status); // Log the response status
-          console.log('Response Body:', await response.text()); // Log the response body
-          
+        // Retrieve userId from AsyncStorage
+        const storedUserId = await AsyncStorage.getItem('userId');
+        if (storedUserId) {
+          setUserId(storedUserId); // Set userId in state
+
+          // Fetch data from the API using the userId
+          console.log('Fetching requests for userId:', storedUserId);
+          const response = await fetch(`http://192.168.100.67:4000/mvcapp/Requestsresponse/${storedUserId}`);
+          console.log('Response Status:', response.status);
+
           if (!response.ok) {
-              throw new Error('Failed to fetch requests');
+            throw new Error('Failed to fetch requests');
           }
-          
+
           const data = await response.json();
           setRequests(data);
+        } else {
+          setError('User ID not found. Please log in again.');
+        }
       } catch (err) {
-          console.error('Fetch error:', err.message);
-          setError(err.message);
+        console.error('Fetch error:', err.message);
+        setError('Failed to load request data');
       } finally {
-          setLoading(false);
+        setLoading(false);
       }
-  };
-  
-  
+    };
 
-    fetchRequests();
-  }, [userId]);
+    getUserIdAndFetchRequests();
+  }, []);
 
   const renderRequest = ({ item }) => (
     <View style={styles.requestContainer}>
@@ -43,13 +54,13 @@ const RequestResponse = ({ userId }) => {
       <Text style={styles.requestText}>Amount: {item.amount}</Text>
       <Text style={styles.requestText}>House Name: {item.houseName}</Text>
       <Text style={[styles.requestText, styles.statusText, getStatusStyle(item.status)]}>
-        Status: {item.status.charAt(0).toUpperCase() + item.status.slice(1)} {/* Capitalize status */}
+        Status: {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
       </Text>
     </View>
   );
 
   const getStatusStyle = (status) => {
-    switch (status.toLowerCase()) { // Use toLowerCase for consistent status checking
+    switch (status.toLowerCase()) {
       case 'accepted':
         return styles.acceptedStatus;
       case 'pending':

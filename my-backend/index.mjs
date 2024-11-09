@@ -63,39 +63,22 @@ app.get('/mvcapp/requestresponse', async (req, res) => {
 });
 
 // Fetch requests based on userId
-app.get('/Requestsresponse/:userId', async (req, res) => {
+app.get('/mvcapp/Requestsresponse/:userId', async (req, res) => {
     const { userId } = req.params;
     try {
-        const requests = await prisma.requestresponse.findMany({
-            where: { userId: parseInt(userId) },
-            include: { booking: true },
-        });
-        res.json(requests);
+      const requests = await prisma.requestresponse.findMany({
+        where: { userId: parseInt(userId) },
+        include: { booking: true },
+      });
+      if (requests.length === 0) {
+        return res.status(404).json({ message: "No requests found for this user." });
+      }
+      res.json(requests);
     } catch (error) {
-        res.status(500).json({ error: 'Failed to fetch requests' });
+      res.status(500).json({ error: 'Failed to fetch requests' });
     }
-});
-
-// Fetch requests based on userId
-
-
-app.get('/Requestsresponse/:userId', async (req, res) => {
-    const { userId } = req.params;
-    try {
-        const requests = await prisma.requestresponse.findMany({
-            where: { userId: parseInt(userId) }, // Ensure you're referencing the right case
-            include: { booking: true },
-        });
-        if (requests.length === 0) {
-            return res.status(404).json({ message: "No requests found for this user." });
-        }
-        res.json(requests);
-    } catch (error) {
-        res.status(500).json({ error: 'Failed to fetch requests' });
-    }
-});
-
-
+  });
+  
 
 // POST route for user login
 app.post('/login', async (req, res) => {
@@ -122,10 +105,6 @@ app.post('/mvcapp/userbooking/:houseType', async (req, res) => {
     const { firstName, lastName, checkInDate, checkOutDate, phoneNumber, amount, receiptImages, houseName, userId } = req.body;
     const { houseType } = req.params;
 
-    // Validate required fields
-    if (!houseName) return res.status(400).json({ error: 'House name is required' });
-    if (!userId) return res.status(400).json({ error: 'User  ID is required' });
-
     try {
         const booking = await prisma.bookingrq.create({
             data: {
@@ -133,7 +112,7 @@ app.post('/mvcapp/userbooking/:houseType', async (req, res) => {
                 lastname: lastName,
                 checkin: new Date(checkInDate),
                 checkout: new Date(checkOutDate),
-                phonenumber: phoneNumber,
+                phonenumber: phoneNumber,   
                 amount: parseInt(amount),
                 houseName,
                 user: { connect: { id: parseInt(userId) } }, // Associate the userId with the booking
@@ -149,32 +128,78 @@ app.post('/mvcapp/userbooking/:houseType', async (req, res) => {
 
 // POST route to handle booking request responses
 app.post('/mvcapp/Requestresponse', async (req, res) => {
-    const { bookingId, firstname, lastname, checkin, checkout, amount, houseName, phonenumber, roomType, roomNumber, status, userId } = req.body;
+    const {
+        bookingId,
+        firstname,
+        lastname,
+        checkin,
+        checkout,
+        amount,
+        houseName,
+        phonenumber,
+        roomType,
+        roomNumber,
+        status
+    } = req.body;
+
+    const parsedBookingId = parseInt(bookingId);
+
+    if (isNaN(parsedBookingId)) {
+        return res.status(400).json({ error: 'Invalid bookingId' });
+    }
 
     try {
+        // Check if a response already exists for this booking
+        const existingResponse = await prisma.requestresponse.findUnique({
+            where: {
+                bookingId: parsedBookingId
+            }
+        });
+
+        if (existingResponse) {
+            return res.status(400).json({ error: 'A response already exists for this booking' });
+        }
+
+        // Get the userId from the associated Bookingrq
+        const booking = await prisma.bookingrq.findUnique({
+            where: {
+                id: parsedBookingId
+            },
+            select: {
+                userId: true
+            }
+        });
+
+        if (!booking) {
+            return res.status(404).json({ error: 'Booking not found' });
+        }
+
+        const userId = booking.userId;  // The userId associated with this booking
+
+        // Create the new Requestresponse entry with the userId
         const response = await prisma.requestresponse.create({
             data: {
-                bookingId,
+                bookingId: parsedBookingId,
                 firstname,
                 lastname,
-                checkin,
-                checkout,
-                amount,
+                checkin: new Date(checkin),
+                checkout: new Date(checkout),
+                amount: parseFloat(amount),  // Ensure that amount is a number
                 houseName,
                 phonenumber,
                 roomType,
                 roomNumber,
                 status,
-                user: { connect: { id: parseInt(userId) } }, // Ensure you connect the user correctly
+                userId, // Link to the user from the booking
             },
         });
+
         res.status(201).json(response);
     } catch (error) {
-        console.error('Error creating request response:', error);
-        res.status(500).json({ error: 'Failed to submit the booking' });
+        console.error('Error creating Requestresponse entry:', error);
+        res.status(500).json({ error: 'Error creating Requestresponse entry' });
     }
 });
-
 
 // Start the server
 const PORT = process.env.PORT || 4000;

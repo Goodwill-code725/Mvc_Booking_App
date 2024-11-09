@@ -15,16 +15,15 @@ model Bookingrq {
   checkout        DateTime?
   amount          Int?
   houseName       String?
-  phonenumber     String?   @db.VarChar(11) 
+  phonenumber     String?   @db.VarChar(11) // Set phone number to exactly 11 characters
   receipts        Receipt[]
-  
+
   userId          Int?      // Foreign key to Login
   user            Login?    @relation(fields: [userId], references: [id])
 
-  // Relation to Requestresponse
-  responses       Requestresponse[] @relation("BookingResponses")
+  // Relation to Requestresponse (only one response per booking)
+  requestResponse Requestresponse? @relation("BookingRequestResponse")
 }
-
 
 model Requestresponse {
   id              Int       @id @default(autoincrement())
@@ -36,60 +35,61 @@ model Requestresponse {
   houseName       String?
   phonenumber     String?   @db.VarChar(11) // Set phone number to exactly 11 characters
   receipts        Receipt[]
-  status          String?   // New column for status (e.g., "Accepted" or "Declined")
-  roomType        String?   
-  roomNumber      String?   
+  status          String?  // New column for status (e.g., "Accepted" or "Declined")
+  roomType        String?  // New column for room type
+  roomNumber      String?  // New column for room number
 
-  userId          Int?      // Foreign key to Login
-  user            Login?     @relation(fields: [userId], references: [id])
+  userId          Int?     // Foreign key to Login
+  user            Login?   @relation(fields: [userId], references: [id])
 
-  // Link back to the Bookingrq that this response is associated with
-  bookingId       Int?      // Foreign key to Bookingrq
-  booking         Bookingrq? @relation("BookingResponses", fields: [bookingId], references: [id])
+  // Link to Bookingrq (each request will have one response)
+  bookingId       Int     @unique // Make bookingId unique
+  booking         Bookingrq @relation("BookingRequestResponse", fields: [bookingId], references: [id])
 }
 
-model Receipt {
-  id              Int           @id @default(autoincrement())
-  bookingId       Int           // Required foreign key to Bookingrq
-  fileUrl         String?
-  uploadedAt      DateTime?     @default(now())
 
-  booking         Bookingrq?    @relation(fields: [bookingId], references: [id])
-  requestId       Int?          // Optional foreign key to Requestresponse
-  request         Requestresponse? @relation(fields: [requestId], references: [id])
+model Receipt {
+  id         Int       @id @default(autoincrement())
+  bookingId  Int // Required foreign key to Bookingrq
+  fileUrl    String?
+  uploadedAt DateTime? @default(now())
+
+  booking   Bookingrq?       @relation(fields: [bookingId], references: [id])
+  requestId Int? // Optional foreign key to Requestresponse
+  request   Requestresponse? @relation(fields: [requestId], references: [id])
 }
 
 model Login {
-  id          Int             @id @default(autoincrement())
-  username    String          @unique
-  password    String
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
-  bookings    Bookingrq[]     // Relation to Bookingrq
-  requests    Requestresponse[] // Back relation to Requestresponse
+  id        Int               @id @default(autoincrement())
+  username  String            @unique
+  password  String
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  bookings  Bookingrq[] // Relation to Bookingrq
+  requests  Requestresponse[] // Back relation to Requestresponse
 }
 
 model AdminBooking {
-  id           Int           @id @default(autoincrement())
-  firstname    String?
-  lastname     String?
-  checkin      DateTime?
-  checkout     DateTime?
-  amount       Int?
-  houseName    String?        // Optional house name
-  phonenumber  String?        @db.VarChar(11) // Set phone number to exactly 11 characters
-  roomType     String?        // Optional roomType
+  id          Int       @id @default(autoincrement())
+  firstname   String?
+  lastname    String?
+  checkin     DateTime?
+  checkout    DateTime?
+  amount      Int?
+  houseName   String? // Optional house name
+  phonenumber String?   @db.VarChar(11) // Set phone number to exactly 11 characters
+  roomType    String? // Optional roomType
 
   // Relation to AdminReceipt
-  receipts     AdminReceipt[]
+  receipts AdminReceipt[]
 }
 
 model AdminReceipt {
-  id             Int           @id @default(autoincrement())
+  id             Int       @id @default(autoincrement())
   adminBookingId Int
   fileUrl        String?
-  uploadedAt     DateTime?     @default(now())
+  uploadedAt     DateTime? @default(now())
 
   // Define relation to AdminBooking
-  adminBooking   AdminBooking? @relation(fields: [adminBookingId], references: [id])
+  adminBooking AdminBooking? @relation(fields: [adminBookingId], references: [id])
 }
