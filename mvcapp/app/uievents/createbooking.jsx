@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, StyleSheet, Pressable, Modal, Keyboard, Image, ScrollView } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   <Modal transparent={true} visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -44,52 +45,74 @@ const CreateBooking = () => {
   const [checkOutDate, setCheckOutDate] = useState(null);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [amount, setAmount] = useState('');
-  const [houseName, setHouseName] = useState(''); // New state for house name
-  const [roomType, setRoomType] = useState(''); // New state for room type
-  const [roomNumber, setRoomNumber] = useState(''); // New state for room number
+  const [houseName, setHouseName] = useState('');
+  const [roomType, setRoomType] = useState('');
+  const [roomNumber, setRoomNumber] = useState('');
   const [showCheckInPicker, setShowCheckInPicker] = useState(false);
   const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
   const [receiptImages, setReceiptImages] = useState([]);
+  const [adminId, setAdminId] = useState(null);
   const router = useRouter();
+
+  useEffect(() => {
+    const fetchAdminId = async () => {
+      try {
+        const adminId = await AsyncStorage.getItem('adminId');
+        if (adminId) {
+          console.log('Retrieved admin ID:', adminId); // Debug log
+          setAdminId(parseInt(adminId)); // Convert back to integer if needed
+        } else {
+          console.log('No admin ID found in AsyncStorage');
+        }
+      } catch (error) {
+        console.error('Error retrieving admin ID:', error);
+      }
+    };
+    
+    
+    fetchAdminId();
+  }, []);
 
   const handleDateSelect = (date, type) => {
     type === 'checkIn' ? setCheckInDate(date) : setCheckOutDate(date);
   };
 
   const handleBookRoom = async () => {
+    if (!adminId) {
+      alert("Admin ID not found.");
+      return;
+    }
+  
     try {
-      const response = await fetch('http://192.168.100.67:4000/mvcapp/AdminBooking', {
+      const response = await fetch('http://192.168.100.67:4000/mvcapp/adminbooking/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          firstName,
-          lastName,
+          firstname: firstName,  
+          lastname: lastName,    
           checkInDate,
           checkOutDate,
-          phoneNumber,
+          phonenumber: phoneNumber,  
           amount,
-          houseName, // Include house name in request
-          roomType, // Include room type in request
-          roomNumber, // Include room number in request
+          houseName,
+          roomType,
+          roomNumber,
           receiptImages,
+          adminId,
         }),
       });
-
-      const rawResponse = await response.text();
-      const data = JSON.parse(rawResponse);
-
+  
       if (response.ok) {
         alert('Room booked successfully!');
-        // Reset all fields after booking
         setFirstName('');
         setLastName('');
         setCheckInDate(null);
         setCheckOutDate(null);
         setPhoneNumber('');
         setAmount('');
-        setHouseName(''); // Reset house name
-        setRoomType(''); // Reset room type
-        setRoomNumber(''); // Reset room number
+        setHouseName('');
+        setRoomType('');
+        setRoomNumber('');
         setReceiptImages([]);
       } else {
         alert('Failed to book room.');
@@ -98,6 +121,7 @@ const CreateBooking = () => {
       alert('Network error occurred.');
     }
   };
+  
 
   const handleImagePick = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -111,7 +135,6 @@ const CreateBooking = () => {
       allowsEditing: true,
       aspect: [4, 3],
       quality: 1,
-      selectionLimit: 0,
     });
 
     if (!result.canceled) {
@@ -135,8 +158,6 @@ const CreateBooking = () => {
             placeholderTextColor="#b0b0b0"
             value={firstName}
             onChangeText={setFirstName}
-            returnKeyType="next"
-            onSubmitEditing={() => Keyboard.dismiss()}
           />
           <TextInput
             style={styles.input}
@@ -144,42 +165,34 @@ const CreateBooking = () => {
             placeholderTextColor="#b0b0b0"
             value={lastName}
             onChangeText={setLastName}
-            returnKeyType="next"
-            onSubmitEditing={() => Keyboard.dismiss()}
           />
           <TextInput
             style={styles.input}
-            placeholder="House Name" // New input for house name
+            placeholder="House Name"
             placeholderTextColor="#b0b0b0"
             value={houseName}
             onChangeText={setHouseName}
-            returnKeyType="next"
-            onSubmitEditing={() => Keyboard.dismiss()}
           />
           <TextInput
             style={styles.input}
-            placeholder="Room Type" // New input for room type
+            placeholder="Room Type"
             placeholderTextColor="#b0b0b0"
             value={roomType}
             onChangeText={setRoomType}
-            returnKeyType="next"
-            onSubmitEditing={() => Keyboard.dismiss()}
           />
           <TextInput
             style={styles.input}
-            placeholder="Room Number" // New input for room number
+            placeholder="Room Number"
             placeholderTextColor="#b0b0b0"
             value={roomNumber}
             onChangeText={setRoomNumber}
-            returnKeyType="next"
-            onSubmitEditing={() => Keyboard.dismiss()}
           />
           <View style={styles.dateContainer}>
             <TextInput
               style={styles.dateInput}
               placeholder="Check-in"
               placeholderTextColor="#b0b0b0"
-              value={checkInDate ? checkInDate.toLocaleDateString() : ''}
+              value={checkInDate || ''}
               editable={false}
             />
             <Pressable onPress={() => setShowCheckInPicker(true)} style={styles.dateButton}>
@@ -190,7 +203,7 @@ const CreateBooking = () => {
             <CustomDatePicker
               visible={showCheckInPicker}
               onClose={() => setShowCheckInPicker(false)}
-              onDateSelect={(date) => handleDateSelect(new Date(date), 'checkIn')}
+              onDateSelect={(date) => handleDateSelect(date, 'checkIn')}
             />
           )}
           <View style={styles.dateContainer}>
@@ -198,7 +211,7 @@ const CreateBooking = () => {
               style={styles.dateInput}
               placeholder="Check-out"
               placeholderTextColor="#b0b0b0"
-              value={checkOutDate ? checkOutDate.toLocaleDateString() : ''}
+              value={checkOutDate || ''}
               editable={false}
             />
             <Pressable onPress={() => setShowCheckOutPicker(true)} style={styles.dateButton}>
@@ -209,7 +222,7 @@ const CreateBooking = () => {
             <CustomDatePicker
               visible={showCheckOutPicker}
               onClose={() => setShowCheckOutPicker(false)}
-              onDateSelect={(date) => handleDateSelect(new Date(date), 'checkOut')}
+              onDateSelect={(date) => handleDateSelect(date, 'checkOut')}
             />
           )}
           <TextInput
@@ -219,8 +232,6 @@ const CreateBooking = () => {
             keyboardType="numeric"
             value={phoneNumber}
             onChangeText={setPhoneNumber}
-            returnKeyType="done"
-            onSubmitEditing={() => Keyboard.dismiss()}
           />
           <TextInput
             style={styles.input}
@@ -229,8 +240,6 @@ const CreateBooking = () => {
             keyboardType="numeric"
             value={amount}
             onChangeText={setAmount}
-            returnKeyType="done"
-            onSubmitEditing={() => Keyboard.dismiss()}
           />
           <Pressable style={styles.uploadButton} onPress={handleImagePick}>
             <Text style={styles.uploadButtonText}>Upload Receipt</Text>

@@ -23,27 +23,13 @@ const ViewRequest = () => {
     }
   };
 
-  const fetchAdminBookingRequests = async () => {
-    try {
-      const response = await fetch('http://192.168.100.67:4000/mvcapp/AdminBooking');
-      if (!response.ok) throw new Error('Network response was not ok');
-      return await response.json();
-    } catch (error) {
-      console.error('Error fetching admin booking requests:', error);
-      return [];
-    }
-  };
-
   const fetchCombinedBookings = async () => {
     setLoading(true);
     try {
-      const [userBookings, adminBookings] = await Promise.all([
-        fetchUserBookingRequests(),
-        fetchAdminBookingRequests(),
-      ]);
-      setBookingRequests([...userBookings, ...adminBookings]);
+      const userBookings = await fetchUserBookingRequests();
+      setBookingRequests(userBookings);
     } catch (error) {
-      console.error('Error fetching combined bookings:', error);
+      console.error('Error fetching user bookings:', error);
     } finally {
       setLoading(false);
     }
@@ -80,7 +66,7 @@ const ViewRequest = () => {
                 throw new Error('Failed to fetch booking data');
               }
               const bookingData = await bookingResponse.json();
-  
+
               const data = {
                 bookingId: selectedBookingId,
                 firstname: bookingData.firstname,
@@ -93,26 +79,27 @@ const ViewRequest = () => {
                 roomType,
                 roomNumber,
                 status: 'Accepted',
-                userId: bookingData.userId,  // Ensure userId is set from Bookingrq data
+                userId: bookingData.userId,
               };
-  
+
               const response = await fetch('http://192.168.100.67:4000/mvcapp/Requestresponse', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data),
               });
-  
+
               if (!response.ok) throw new Error('Failed to submit the accepted booking');
-  
+
+              // Only update the list after successful submission
               setBookingRequests((prevRequests) =>
                 prevRequests.filter((request) => request.id !== selectedBookingId)
               );
-  
+
               setShowAcceptModal(false);
               setRoomType('');
               setRoomNumber('');
               setSelectedBookingId(null);
-  
+
             } catch (error) {
               console.error('Error submitting accepted booking:', error);
               Alert.alert('Error', 'Failed to submit the booking. Please try again.');
@@ -123,7 +110,6 @@ const ViewRequest = () => {
       { cancelable: true }
     );
   };
-  
 
   const handleDecline = (id) => {
     Alert.alert(
@@ -284,62 +270,63 @@ const styles = StyleSheet.create({
   },
   label: {
     fontWeight: 'bold',
-    marginRight: 10,
-  },
-  infoText: {
     flex: 1,
   },
+  infoText: {
+    flex: 2,
+  },
   receiptContainer: {
-    marginVertical: 10,
+    marginBottom: 16,
   },
   receiptImage: {
-    width: 100,
-    height: 100,
+    width: 200,
+    height: 200,
+    resizeMode: 'contain',
     borderRadius: 8,
   },
   buttonsContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 10,
+    justifyContent: 'center',  // Align the buttons in the center
+    gap: 10,  // Optional for spacing
   },
   acceptButton: {
     backgroundColor: '#28a745',
-    padding: 10,
-    borderRadius: 5,
-    flex: 1,
-    marginRight: 5,
+    padding: 12,
+    borderRadius: 8,
   },
   declineButton: {
     backgroundColor: '#dc3545',
-    padding: 10,
-    borderRadius: 5,
-    flex: 1,
-    marginLeft: 5,
+    padding: 12,
+    borderRadius: 8,
+  },
+  buttonText: {
+    color: '#fff',
+    textAlign: 'center',
+    fontWeight: 'bold',
   },
   modalContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   modalContent: {
-    width: '80%',
     backgroundColor: '#fff',
-    borderRadius: 10,
     padding: 20,
-    elevation: 5,
+    width: 300,
+    borderRadius: 8,
+    elevation: 2,
   },
   modalTitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 10,
   },
   input: {
     borderBottomWidth: 1,
-    borderBottomColor: '#ccc',
-    marginBottom: 15,
+    borderColor: '#ccc',
     padding: 10,
-    fontSize: 16,
+    marginBottom: 20,
   },
   modalButtons: {
     flexDirection: 'row',
@@ -347,39 +334,15 @@ const styles = StyleSheet.create({
   },
   modalAcceptButton: {
     backgroundColor: '#007bff',
-    padding: 10,
-    borderRadius: 5,
-    flex: 1,
-    marginRight: 5,
+    padding: 12,
+    borderRadius: 8,
   },
   modalCancelButton: {
-    backgroundColor: '#dc3545',
-    padding: 10,
-    borderRadius: 5,
-    flex: 1,
-    marginLeft: 5,
-  },
-  buttonText: {
-    color: '#fff',
-    textAlign: 'center',
-  },
-  centeredContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#f5f5f5',
-  },
-  returnButton: {
-    backgroundColor: '#007bff',
-    padding: 15,
-    borderRadius: 5,
-    marginTop: 20,
-  },
-  returnButtonText: {
-    color: '#fff',
-    fontSize: 18,
+    backgroundColor: '#ccc',
+    padding: 12,
+    borderRadius: 8,
   },
 });
 
 export default ViewRequest;
-  
+

@@ -1,66 +1,93 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { useRouter } from 'expo-router';
-import FontAwesome from 'react-native-vector-icons/FontAwesome'; 
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export default function AdminLogin() {
+export default function AdminLoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
   const router = useRouter();
 
-  const handleLogin = () => {
-    // Handle admin login logic here
-    console.log('Admin Username:', username);
-    console.log('Admin Password:', password);
-
-    // Navigate to _adminlayout upon successful login
-    router.push('admintabs'); // Adjust the path to match your _adminlayout route
+  // Function to handle admin login
+  const handleAdminLogin = async () => {
+    try {
+      console.log("Admin logging in with:", { username, password });
+  
+      const response = await fetch('http://192.168.100.67:4000/adminlogin', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      });
+  
+      const data = await response.json();
+  
+      if (response.ok) {
+        const adminId = data.adminId; // Assume adminId is returned
+        console.log('Admin ID:', adminId);
+  
+        // Store adminId in AsyncStorage
+        await AsyncStorage.setItem('adminId', adminId.toString());
+  
+        // Log to confirm AsyncStorage has the adminId
+        console.log('Admin ID saved:', adminId); // This line for debugging
+  
+        // Navigate to the admin dashboard
+        router.push('/admintabs/admindashb');
+      } else {
+        // Check if the API sends a custom message or use a default message
+        const errorMessage = data.message || 'Admin login failed. Please try again.';
+        console.log('Login failed with message:', errorMessage); // Debugging
+        setError(errorMessage); // Set the error message to display
+      }
+    } catch (err) {
+      console.error('Login error:', err); // Detailed error log
+      setError('An error occurred. Please try again.');
+    }
   };
-
-  const handleBackToLogin = () => {
-    // Navigate back to the main login screen
-    router.push('/'); // Adjust the path to match your main login screen route
-  };   
+  
+  
 
   return (
     <View style={styles.container}>
+      <Image source={require('./pictures/Picture1.jpg')} style={styles.logo} />
       <Text style={styles.title}>Admin Login</Text>
 
-      {/* Username Field with Label and Icon */}
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+
       <Text style={styles.label}>Username</Text>
       <View style={styles.inputContainer}>
         <FontAwesome name="user" size={20} color="#999" style={styles.icon} />
         <TextInput
           style={styles.input}
-          placeholder="Enter your username"
+          placeholder="Enter admin username"
           placeholderTextColor="#999"
           value={username}
           onChangeText={setUsername}
         />
       </View>
 
-      {/* Password Field with Label and Icon */}
       <Text style={styles.label}>Password</Text>
       <View style={styles.inputContainer}>
         <FontAwesome name="lock" size={20} color="#999" style={styles.icon} />
         <TextInput
           style={styles.input}
-          placeholder="Enter your password"
+          placeholder="Enter admin password"
           placeholderTextColor="#999"
           value={password}
           onChangeText={setPassword}
-          secureTextEntry
+          secureTextEntry 
         />
       </View>
 
-      {/* Login Button */}
-      <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
-        <Text style={styles.loginButtonText}>Login</Text>
-      </TouchableOpacity>
-
-      {/* Back to Login Button */}
-      <TouchableOpacity onPress={handleBackToLogin}>
-        <Text style={styles.backToLoginText}>Back to Login</Text>
+      <TouchableOpacity
+        style={styles.loginButton}
+        onPress={handleAdminLogin}
+      >
+        <Text style={styles.loginButtonText}>Login as Admin</Text>
       </TouchableOpacity>
     </View>
   );
@@ -70,19 +97,26 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
-    padding: 16,
-    backgroundColor: '#213a57',
+    alignItems: 'center',
+    padding: 20,
+    backgroundColor: '#213a57', // Set background color
+  },
+  logo: {
+    width: 150,  // Adjust this value to make the logo smaller
+    height: 150, // Adjust this value to make the logo smaller
+    marginBottom: 20, // Optional: Adjust the space below the logo
+    resizeMode: 'contain', // Keeps the aspect ratio intact
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 20,
     textAlign: 'center',
-    color: '#fff',
+    color: '#fff', // Title text color
   },
   label: {
     fontSize: 16,
-    color: '#fff',
+    color: '#fff', // Label text color
     marginBottom: 5,
   },
   inputContainer: {
@@ -101,6 +135,8 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     height: 40,
+    paddingLeft: 10,
+    fontSize: 16,
   },
   loginButton: {
     backgroundColor: '#007BFF',
@@ -120,6 +156,11 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 20,
     fontWeight: '600',
+  },
+  error: {
+    color: 'red',
+    fontSize: 14,
+    marginBottom: 15,
   },
   backToLoginText: {
     color: '#007BFF',
