@@ -1,5 +1,6 @@
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ImageBackground, ActivityIndicator } from 'react-native';
 import React, { useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 
 const Home = () => {
@@ -7,27 +8,42 @@ const Home = () => {
   const [requests, setRequests] = useState([]); // State for booking requests
   const [loading, setLoading] = useState(true); // State for loading indicator
   const [error, setError] = useState(null); // State for error handling
-
+   const [userId, setUserId] = useState(null);
   useEffect(() => {
-    const fetchRequests = async () => {
-        try {
-            const userId = 'User_1'; // Replace with the actual identifier for the logged-in user
-            const response = await fetch(`http://192.168.100.67:4000/requests?userId=${userId}`);
-            if (!response.ok) {
-                throw new Error('Failed to fetch requests');
-            }
-            const data = await response.json();
-            setRequests(data); // Assuming the response data is an array of requests
-        } catch (err) {
-            setError(err.message); // Handle error
-        } finally {
-            setLoading(false); // Stop loading
+    const getUserIdAndFetchRequests = async () => {
+     
+
+      try {
+        // Retrieve userId from AsyncStorage
+        const storedUserId = await AsyncStorage.getItem('userId');
+        if (storedUserId) {
+          setUserId(storedUserId); // Set userId in state
+
+          // Fetch data from the API using the userId
+          console.log('Fetching requests for userId:', storedUserId);
+          const response = await fetch(`http://192.168.100.67:4000/mvcapp/Requestsresponse/${storedUserId}`);
+          console.log('Response Status:', response.status);
+
+          if (!response.ok) {
+            throw new Error('Failed to fetch requests');
+          }
+
+          const data = await response.json();
+          setRequests(data);
+        } else {
+          setError('User ID not found. Please log in again.');
         }
+      } catch (err) {
+        console.error('Fetch error:', err.message);
+        setError('Failed to load request data');
+      } finally {
+        setLoading(false);
+      }
     };
-  
-    fetchRequests();
+
+    getUserIdAndFetchRequests();
   }, []);
-  
+
 
   return (
     <ScrollView contentContainerStyle={styles.scrollViewContainer}>
@@ -76,33 +92,30 @@ const Home = () => {
         <View style={styles.tableSection}>
           <Text style={styles.notificationsTitle}>Notifications</Text>
 
-          {loading ? (
-            <ActivityIndicator size="large" color="#007bff" />
-          ) : error ? (
-            <Text style={styles.errorText}>{error}</Text>
-          ) : requests.length > 0 ? (
-            <ScrollView style={styles.scrollView}>
-              {requests.map((request) => (
-                <View key={request.id} style={styles.tableRow}>
-                  <Text style={styles.tableCell}>{request.roomName}</Text> {/* Adjust based on your actual data structure */}
-                  <Text
-                    style={[
-                      styles.tableCell,
-                      request.status === 'Accepted'
-                        ? styles.acceptedStatus
-                        : request.status === 'Declined'
-                        ? styles.declinedStatus
-                        : styles.pendingStatus,
-                    ]}
-                  >
-                    {request.status}
-                  </Text>
-                </View>
-              ))}
-            </ScrollView>
-          ) : (
-            <Text style={styles.tableCell}>No requests available</Text>
-          )}
+          {requests.length > 0 ? (
+          <ScrollView style={styles.scrollView}>
+            {requests.map((request) => (
+              <View key={request.id} style={styles.tableRow}>
+                <Text style={styles.tableCell}>{request.houseName}</Text> {/* Display houseName */}
+                <Text
+                  style={[
+                    styles.tableCell,
+                    request.status === 'Accepted'
+                      ? styles.acceptedStatus
+                      : request.status === 'Declined'
+                      ? styles.declinedStatus
+                      : styles.pendingStatus,
+                  ]}
+                >
+                  {request.status} {/* Display status */}
+                </Text>
+              </View>
+            ))}
+          </ScrollView>
+        ) : (
+          <Text style={styles.tableCell}>No requests available</Text>
+        )}
+
         </View>
 
         <TouchableOpacity style={styles.checkRequestButton} onPress={() => router.push('/uievents/rqresponse')}>
