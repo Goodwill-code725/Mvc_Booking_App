@@ -6,15 +6,16 @@ import moment from 'moment';
 
 const MonthlyReport = () => {
   const router = useRouter();
-  const [selectedDate, setSelectedDate] = useState(moment(new Date()).format('YYYY/MM/DD')); // Default to current date
+  const [selectedDate, setSelectedDate] = useState(moment(new Date()).format('YYYY/DD/MM')); // Default to current date
   const [payments, setPayments] = useState([]); // State to hold payment data
   const [filteredPayments, setFilteredPayments] = useState([]); // State to hold filtered payments
+  const [totalIncome, setTotalIncome] = useState(0); // State to hold total monthly income
 
   useEffect(() => {
     // Fetch payments from the server
     const fetchPayments = async () => {
       try {
-        const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking'); // Update to your correct endpoint
+        const response = await fetch('http://192.168.100.67:4000/mvcapp/requestresponse'); // Update to your correct endpoint
         const data = await response.json();
         setPayments(data);
         // Filter payments for the initial selected date
@@ -27,20 +28,32 @@ const MonthlyReport = () => {
     fetchPayments();
   }, []);
 
-  // Filter payments based on the selected date
+  // Filter payments based on the selected date and calculate the total income for the month
   const filterPayments = (date, payments) => {
-    const formattedDate = moment(date, 'YYYY/MM/DD', true); // Strict parsing
+    const formattedDate = moment(date, 'YYYY/DD/MM', true); // Strict parsing
     if (formattedDate.isValid()) {
-      const filtered = payments.filter(item => moment(item.checkin, 'YYYY/MM/DD').isSame(formattedDate, 'day'));
+      // Filter for the same month
+      const filtered = payments.filter(item =>
+        moment(item.checkin, 'YYYY-MM-DD').isSame(formattedDate, 'month')
+      );
       setFilteredPayments(filtered);
-    }
-  };
 
-  // Handle date selection and filter payments
+      // Calculate total income for the month
+      const total = filtered.reduce((sum, item) => sum + parseFloat(item.amount || 0), 0);
+      setTotalIncome(total);
+    }
+  };  
+
   const handleDayPress = (day) => {
-    const formattedDate = moment(day.dateString).format('YYYY/MM/DD');
+    const formattedDate = moment(day.dateString).format('YYYY/DD/MM');
     setSelectedDate(formattedDate);
     filterPayments(formattedDate, payments); // Re-filter payments on date selection
+  };
+
+  // Handle row press in the table
+  const handleRowPress = (date) => {
+    const formattedDate = moment(date).format('YYYY/DD/MM');
+    setSelectedDate(formattedDate);
   };
 
   const renderHeader = () => (
@@ -66,13 +79,16 @@ const MonthlyReport = () => {
           indicatorColor: 'blue',
         }}
         markedDates={{
-          [selectedDate]: { selected: true, marked: true },
+          [moment(selectedDate, 'YYYY/DD/MM').format('YYYY-MM-DD')]: { selected: true, marked: true },
         }}
         style={styles.calendar}
       />
-      
+
       <Text style={styles.selectedDateText}>
         Selected Date: {selectedDate}
+      </Text>
+      <Text style={styles.totalIncomeText}>
+        Total Monthly Income: P{totalIncome.toFixed(2)}
       </Text>
     </View>
   );
@@ -81,14 +97,16 @@ const MonthlyReport = () => {
     <View style={[styles.tableRow, styles.tableHeader]}>
       <Text style={[styles.tableCell, styles.headerText]}>Name</Text>
       <Text style={[styles.tableCell, styles.headerText]}>Payment</Text>
+      <Text style={[styles.tableCell, styles.headerText]}>Check-in</Text>
     </View>
   );
 
   const renderTableRow = ({ item }) => (
-    <View style={styles.tableRow}>
+    <TouchableOpacity onPress={() => handleRowPress(item.checkin)} style={styles.tableRow}>
       <Text style={styles.tableCell}>{item.firstname} {item.lastname}</Text>
       <Text style={styles.tableCell}>P{item.amount}</Text>
-    </View>
+      <Text style={styles.tableCell}>{moment(item.checkin).format('YYYY/DD/MM')}</Text>
+    </TouchableOpacity>
   );
 
   return (
@@ -102,7 +120,6 @@ const MonthlyReport = () => {
     />
   );
 };
-
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
@@ -134,24 +151,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
   },
-  tableFlexContainer: {
-    flex: 1,
-    marginTop: 20,
-    backgroundColor: '#cbcbcb',
-    borderRadius: 20,
-    padding: 10,
-  },
-  tableContainer: {
-    flex: 1,
-    borderTopWidth: 1,
-    borderTopColor: '#ddd',
-  },
-  tableHeader: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: '#ddd',
-    paddingVertical: 10,
-    alignItems: 'center',
+  totalIncomeText: {
+    marginTop: 10,
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: 'green',
   },
   tableRow: {
     flexDirection: 'row',

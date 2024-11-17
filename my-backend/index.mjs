@@ -204,7 +204,7 @@
             phonenumber
         } = req.body;
     
-        console.log('Received data:', req.body);  // Log the data to ensure it's correct
+          nsole.log('Received data:', req.body);  // Log the data to ensure it's correct
     
         try {
             const adminBooking = await prisma.adminBooking.create({

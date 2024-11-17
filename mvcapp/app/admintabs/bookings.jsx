@@ -32,7 +32,7 @@ const Bookings = () => {
       setLoading(false);
     }
   };
-
+  
   useEffect(() => {
     fetchUserBookings();
   }, []);

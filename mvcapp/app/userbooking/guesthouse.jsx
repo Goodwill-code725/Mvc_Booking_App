@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, StyleSheet, Pressable, Modal, Keyboard, Image, ScrollView } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 
 
 const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
@@ -38,17 +40,36 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   </Modal>
   );
 
-const Guesthouse = () => {
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [checkInDate, setCheckInDate] = useState(null);
-  const [checkOutDate, setCheckOutDate] = useState(null);
-  const [phoneNumber, setPhoneNumber] = useState(''); // Set as a string field
-  const [amount, setAmount] = useState('');
-  const [showCheckInPicker, setShowCheckInPicker] = useState(false);
-  const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
-  const [receiptImages, setReceiptImages] = useState([]); // Store multiple uploaded receipt images
-  const router = useRouter();
+  const Guesthouse = () => {
+    const [userId, setUserId] = useState(null);
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
+    const [checkInDate, setCheckInDate] = useState(null);
+    const [checkOutDate, setCheckOutDate] = useState(null);
+    const [phoneNumber, setPhoneNumber] = useState('');
+    const [amount, setAmount] = useState('');
+    const [showCheckInPicker, setShowCheckInPicker] = useState(false);
+    const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
+    const [receiptImages, setReceiptImages] = useState([]);
+    const router = useRouter();
+
+    useEffect(() => {
+      const loadUserId = async () => {
+        try {
+          const storedUserId = await AsyncStorage.getItem('userId');
+          if (storedUserId) {
+            setUserId(storedUserId);
+            console.log('User ID loaded from storage:', storedUserId);
+          } else {
+            console.warn('No user ID found in storage');
+          }
+        } catch (error) {
+          console.error('Error loading user ID:', error);
+        }
+      };
+      loadUserId();
+    }, []); 
+
 
   const handleDateSelect = (date, type) => {
     if (type === 'checkIn') {
@@ -66,58 +87,69 @@ const Guesthouse = () => {
     setAmount('');
     setReceiptImages([]); // Clear uploaded receipt images
   };
+
+
   const handleBookRoom = async () => {
+    // Validate form fields
     if (!firstName || !lastName || !checkInDate || !checkOutDate || !phoneNumber || !amount) {
-      alert('Please fill all the fields.');
-      return;
-    }
-  
-    console.log('Phone Number (before sending):', phoneNumber); // Check format before sending
-    
-    try {
-      const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking/guesthouse', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          firstName,
-          lastName,
-          checkInDate: checkInDate.toISOString(), // Format dates for API
-          checkOutDate: checkOutDate.toISOString(),
-          phoneNumber,
-          amount,
-          houseName: 'Alumni',
-          receiptImages,
-        }),
-      });
-  
-      const rawResponse = await response.text();
-      console.log('Raw response:', rawResponse);
-      
-      let data;
-      try {
-        data = JSON.parse(rawResponse);
-      } catch (error) {
-        console.error('Failed to parse JSON:', error);
-        alert('Unexpected server response format.');
+        alert('Please fill all the fields.');
         return;
-      }
-  
-      if (response.ok) {
-        console.log('Booking successful', data);
-        alert('Room booked successfully!');
-        resetForm(); // Call resetForm to clear the input fields
-      } else {
-        console.error('Error booking room', data);
-        alert('Failed to book room.');
-      }
-    } catch (error) {
-      console.error('Network error', error);
-      alert('Network error occurred.');
     }
-  };
-  
+
+    console.log('Phone Number (before sending):', phoneNumber);
+
+    try {
+        // Retrieve userId from AsyncStorage
+        const storedUserId = await AsyncStorage.getItem('userId');
+        if (!storedUserId) {
+            alert('User not logged in. Please log in to book a room.');
+            return; 
+        }
+
+        const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking/alumni', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                firstName,
+                lastName,
+                checkInDate: checkInDate.toISOString(),
+                checkOutDate: checkOutDate.toISOString(),
+                phoneNumber,
+                amount,
+                houseName: 'Guesthouse',
+                receiptImages,
+                userId: parseInt(storedUserId), // Include userId from AsyncStorage
+            }),
+        });
+
+        const rawResponse = await response.text();
+        console.log('Raw response:', rawResponse);
+        
+        let data;
+        try {
+            data = JSON.parse(rawResponse);
+        } catch (error) {
+            console.error('Failed to parse JSON:', error);
+            alert('Unexpected server response format.');
+            return;
+        }
+
+        if (response.ok) {
+            console.log('Booking successful', data);
+            alert('Room booked successfully!');
+            resetForm(); // Clear form after successful booking
+        } else {
+            console.error('Error booking room', data);
+            alert('Failed to book room.');
+        }
+    } catch (error) {
+        console.error('Network error', error);
+        alert('Network error occurred.');
+    }
+};
+
   
   
   const handleImagePick = async () => {
