@@ -15,7 +15,7 @@ const MonthlyReport = () => {
     // Fetch payments from the server
     const fetchPayments = async () => {
       try {
-        const response = await fetch('http://192.168.100.67:4000/mvcapp/requestresponse'); // Update to your correct endpoint
+        const response = await fetch('https://fc7d-202-137-112-200.ngrok-free.app/requestresponse'); // Update to your correct endpoint
         const data = await response.json();
         setPayments(data);
         // Filter payments for the initial selected date

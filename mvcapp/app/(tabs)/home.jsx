@@ -9,7 +9,10 @@ const Home = () => {
   const [loading, setLoading] = useState(true); // State for loading indicator
   const [error, setError] = useState(null); // State for error handling
    const [userId, setUserId] = useState(null);
-  useEffect(() => {
+  
+  
+  
+   useEffect(() => {
     const getUserIdAndFetchRequests = async () => {
      
 
@@ -21,7 +24,7 @@ const Home = () => {
 
           // Fetch data from the API using the userId
           console.log('Fetching requests for userId:', storedUserId);
-          const response = await fetch(`http://192.168.100.67:4000/mvcapp/Requestsresponse/${storedUserId}`);
+          const response = await fetch(`https://fc7d-202-137-112-200.ngrok-free.app/mvcapp/Requestsresponse/${storedUserId}`);
           console.log('Response Status:', response.status);
 
           if (!response.ok) {

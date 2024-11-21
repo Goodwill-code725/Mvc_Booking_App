@@ -106,7 +106,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
             return; 
         }
 
-        const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking/alumni', {
+        const response = await fetch('https://fc7d-202-137-112-200.ngrok-free.app/userbooking/alumni', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

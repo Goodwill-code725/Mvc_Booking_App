@@ -84,7 +84,7 @@ const CreateBooking = () => {
     }
   
     try {
-      const response = await fetch('http://192.168.100.67:4000/mvcapp/adminbooking/create', {
+      const response = await fetch('https://fc7d-202-137-112-200.ngrok-free.app/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

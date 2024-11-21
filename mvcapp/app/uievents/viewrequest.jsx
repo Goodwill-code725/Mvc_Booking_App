@@ -6,11 +6,16 @@ const ViewRequest = () => {
   const router = useRouter();
   const [bookingRequests, setBookingRequests] = useState([]);
   const [loading, setLoading] = useState(true);
-
   const [showAcceptModal, setShowAcceptModal] = useState(false);
   const [selectedBookingId, setSelectedBookingId] = useState(null);
   const [roomType, setRoomType] = useState('');
   const [roomNumber, setRoomNumber] = useState('');
+
+  const formatDateOnly = (dateString) => {
+    if (!dateString) return ''; // Handle null/undefined gracefully
+    return dateString.split('T')[0]; // Extract the 'YYYY-MM-DD' part from ISO format
+  };
+  
 
   const fetchUserBookingRequests = async () => {
     try {
@@ -154,51 +159,52 @@ const ViewRequest = () => {
         </TouchableOpacity>
 
         {bookingRequests.map((userData) => (
-          <View key={userData.id} style={styles.bookingContainer}>
-            <Text style={styles.header}>User Profile Information</Text>
-            <View style={styles.row}>
-              <Text style={styles.label}>Name:</Text>
-              <Text style={styles.infoText}>{userData.firstname} {userData.lastname}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Cell Number:</Text>
-              <Text style={styles.infoText}>{userData.phonenumber}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Location:</Text>
-              <Text style={styles.infoText}>{userData.houseName}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Room Type:</Text>
-              <Text style={styles.infoText}>{userData.roomType}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Room Number:</Text>
-              <Text style={styles.infoText}>{userData.roomNumber}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Check-In Date:</Text>
-              <Text style={styles.infoText}>{userData.checkin}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Check-Out Date:</Text>
-              <Text style={styles.infoText}>{userData.checkout}</Text>
-            </View>
+            <View key={userData.id} style={styles.bookingContainer}>
+              <Text style={styles.header}>User Profile Information</Text>
+              <View style={styles.row}>
+                <Text style={styles.label}>Name:</Text>
+                <Text style={styles.infoText}>{userData.firstname} {userData.lastname}</Text>
+              </View>
+              <View style={styles.row}>
+                <Text style={styles.label}>Cell Number:</Text>
+                <Text style={styles.infoText}>{userData.phonenumber}</Text>
+              </View>
+              <View style={styles.row}>
+                <Text style={styles.label}>Location:</Text>
+                <Text style={styles.infoText}>{userData.houseName}</Text>
+              </View>
+              <View style={styles.row}>
+                <Text style={styles.label}>Room Type:</Text>
+                <Text style={styles.infoText}>{userData.roomType}</Text>
+              </View>
+              <View style={styles.row}>
+                <Text style={styles.label}>Room Number:</Text>
+                <Text style={styles.infoText}>{userData.roomNumber}</Text>
+              </View>
+              <View style={styles.row}>
+                <Text style={styles.label}>Check-In Date:</Text>
+                <Text style={styles.infoText}>{formatDateOnly(userData.checkin)}</Text>
+              </View>
+              <View style={styles.row}>
+                <Text style={styles.label}>Check-Out Date:</Text>
+                <Text style={styles.infoText}>{formatDateOnly(userData.checkout)}</Text>
+              </View>
 
-            <View style={styles.receiptContainer}>
-              <Text style={styles.label}>Uploaded Receipt:</Text>
-              <Image source={{ uri: userData.receiptUrl }} style={styles.receiptImage} />
+              <View style={styles.receiptContainer}>
+                <Text style={styles.label}>Uploaded Receipt:</Text>
+                <Image source={{ uri: userData.receiptUrl }} style={styles.receiptImage} />
+              </View>
+              <View style={styles.buttonsContainer}>
+                <TouchableOpacity style={styles.acceptButton} onPress={() => handleAccept(userData.id)}>
+                  <Text style={styles.buttonText}>Accept</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.declineButton} onPress={() => handleDecline(userData.id)}>
+                  <Text style={styles.buttonText}>Decline</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-            <View style={styles.buttonsContainer}>
-              <TouchableOpacity style={styles.acceptButton} onPress={() => handleAccept(userData.id)}>
-                <Text style={styles.buttonText}>Accept</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.declineButton} onPress={() => handleDecline(userData.id)}>
-                <Text style={styles.buttonText}>Decline</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        ))}
+          ))}
+
 
         <Modal visible={showAcceptModal} transparent animationType="slide">
           <View style={styles.modalContainer}>

@@ -16,33 +16,37 @@ export default function LoginScreen() {
   const handleLogin = async () => {
     try {
       console.log("Logging in with:", { username, password });
-      const response = await fetch('http://192.168.100.67:4000/login', {
+  
+      const response = await fetch('https://fc7d-202-137-112-200.ngrok-free.app/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ username, password }),
       });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        const userId = data.userId; // Extract userId from response
-        console.log('User ID:', userId); // Log userId for debugging
-        
-        // Store userId in AsyncStorage
-        await AsyncStorage.setItem('userId', userId.toString()); // Convert to string before storing
-
-        // Navigate to the home screen
-        router.push('/(tabs)/home');
-      } else {
-        setError(data.message || 'Login failed. Please try again.'); // Display error message
+  
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Login failed. Please try again.');
       }
+  
+      const data = await response.json(); // Parse response JSON once
+      console.log(data);
+  
+      const userId = data.userId; // Extract userId
+      console.log('User ID:', userId);
+  
+      // Store userId in AsyncStorage
+      await AsyncStorage.setItem('userId', userId.toString());
+  
+      // Navigate to home screen
+      router.push('/(tabs)/home');
     } catch (err) {
       console.error(err);
-      setError('An error occurred. Please try again.'); // Handle other errors
+      setError(err.message || 'An error occurred. Please try again.');
     }
   };
+  
 
   const handleAdminLogin = () => {
     // Navigate to the "adminlogin" screen
