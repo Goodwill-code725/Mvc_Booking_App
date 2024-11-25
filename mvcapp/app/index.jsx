@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image, Modal } from 'react-native';
 import { useRouter } from 'expo-router';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -9,60 +9,74 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
-  const [userId, setUserId] = useState(""); // Initialize userId to null
+  const [isModalVisible, setModalVisible] = useState(false); // Modal visibility state
+  const [newUsername, setNewUsername] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [createError, setCreateError] = useState('');
   const router = useRouter();
 
   // Function to handle user login
   const handleLogin = async () => {
     try {
-      console.log("Logging in with:", { username, password });
-  
-      const response = await fetch('https://fc7d-202-137-112-200.ngrok-free.app/login', {
+      const response = await fetch('https://9a5f-202-137-112-200.ngrok-free.app/login', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
       });
-  
+
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.message || 'Login failed. Please try again.');
       }
-  
-      const data = await response.json(); // Parse response JSON once
-      console.log(data);
-  
-      const userId = data.userId; // Extract userId
-      console.log('User ID:', userId);
-  
-      // Store userId in AsyncStorage
-      await AsyncStorage.setItem('userId', userId.toString());
-  
-      // Navigate to home screen
+
+      const data = await response.json();
+      await AsyncStorage.setItem('userId', data.userId.toString());
       router.push('/(tabs)/home');
     } catch (err) {
-      console.error(err);
       setError(err.message || 'An error occurred. Please try again.');
     }
   };
-  
 
-  const handleAdminLogin = () => {
-    // Navigate to the "adminlogin" screen
-    router.push('/adminlogin');  
+  // Function to handle account creation
+  const handleCreateAccount = async () => {
+    if (newPassword !== confirmPassword) {
+      setCreateError('Passwords do not match.');
+      return;
+    }
+
+    try {
+      const response = await fetch('https://fc6c-202-137-112-200.ngrok-free.app/create-account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: newUsername, password: newPassword }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Account creation failed. Please try again.');
+      }
+
+      setModalVisible(false); // Close modal on success
+      setNewUsername('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setCreateError('');
+    } catch (err) {
+      setCreateError(err.message || 'An error occurred. Please try again.');
+    }
   };
 
   return (
     <View style={styles.container}>
-      {/* Logo Image */}
+      {/* Logo */}
       <Image source={require('./pictures/Picture1.jpg')} style={styles.logo} />
       <Text style={styles.title}>Login</Text>
 
       {/* Error Message */}
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
-      {/* Username Field with Label and Icon */}
+      {/* Username Input */}
       <Text style={styles.label}>Email</Text>
       <View style={styles.inputContainer}>
         <FontAwesome name="user" size={20} color="#999" style={styles.icon} />
@@ -75,7 +89,7 @@ export default function LoginScreen() {
         />
       </View>
 
-      {/* Password Field with Label and Icon */}
+      {/* Password Input */}
       <Text style={styles.label}>Password</Text>
       <View style={styles.inputContainer}>
         <FontAwesome name="lock" size={20} color="#999" style={styles.icon} />
@@ -85,12 +99,13 @@ export default function LoginScreen() {
           placeholderTextColor="#999"
           value={password}
           onChangeText={setPassword}
-          secureTextEntry 
+          secureTextEntry
         />
       </View>
 
-      {/* Remember Me Checkbox and Admin Login on the Same Row */}
+      {/* Row Container */}
       <View style={styles.rowContainer}>
+        {/* Remember Me */}
         <View style={styles.checkboxContainer}>
           <TouchableOpacity
             onPress={() => setRememberMe(!rememberMe)}
@@ -100,23 +115,70 @@ export default function LoginScreen() {
           </TouchableOpacity>
           <Text style={styles.checkboxLabel}>Remember Me</Text>
         </View>
-        
-        {/* Admin Login Button (Text Only) */}
-        <TouchableOpacity onPress={handleAdminLogin} style={styles.adminButton}>
+        {/* Admin Login */}
+        <TouchableOpacity onPress={() => router.push('/adminlogin')}>
           <Text style={styles.adminButtonText}>Admin Login</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Custom Login Button */}
-      <TouchableOpacity
-        style={styles.loginButton}
-        onPress={handleLogin}
-      >
+      {/* Login Button */}
+      <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
         <Text style={styles.loginButtonText}>Login</Text>
       </TouchableOpacity>
+
+     {/* Create Account Button */}
+      <TouchableOpacity
+        style={[styles.loginButton, { backgroundColor: '#28a745', marginTop: 10 }]}
+        onPress={() => router.push('/uievents/createaccount')}
+      >
+        <Text style={styles.loginButtonText}>Create Account</Text>
+      </TouchableOpacity>
+
+
+      {/* Create Account Modal */}
+      <Modal visible={isModalVisible} animationType="slide" transparent={true}>
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Create Account</Text>
+            {createError ? <Text style={styles.error}>{createError}</Text> : null}
+            <TextInput
+              style={styles.input}
+              placeholder="Username"
+              value={newUsername}
+              onChangeText={setNewUsername}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Password"
+              secureTextEntry
+              value={newPassword}
+              onChangeText={setNewPassword}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Confirm Password"
+              secureTextEntry
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+            />
+            <View style={styles.modalButtons}>
+              <TouchableOpacity onPress={handleCreateAccount} style={[styles.loginButton, { width: '45%' }]}>
+                <Text style={styles.loginButtonText}>Submit</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setModalVisible(false)}
+                style={[styles.loginButton, { backgroundColor: '#dc3545', width: '45%' }]}
+              >
+                <Text style={styles.loginButtonText}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
+
 
 
 const styles = StyleSheet.create({

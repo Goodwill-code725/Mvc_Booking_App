@@ -241,6 +241,26 @@ app.get('/mvcapp/adminbooking', async (req, res) => {
     }
 });
 
+app.get('/user/:id', async (req, res) => {
+    const { id } = req.params;
+  
+    try {
+      const user = await prisma.login.findUnique({
+        where: { id: parseInt(id) },
+        select: { firstname: true, lastname: true },
+      });
+  
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+  
+      res.json(user);
+    } catch (error) {
+      res.status(500).json({ error: 'An error occurred while fetching user data' });
+    }
+  });
+  
+
 // POST route for admin login
 app.post('/adminlogin', async (req, res) => {
     const { username, password } = req.body;

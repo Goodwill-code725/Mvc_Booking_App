@@ -14,7 +14,6 @@ const RequestResponse = () => {
   useEffect(() => {
     const getUserIdAndFetchRequests = async () => {
      
-
       try {
         // Retrieve userId from AsyncStorage
         const storedUserId = await AsyncStorage.getItem('userId');
@@ -40,7 +39,8 @@ const RequestResponse = () => {
         setError('Failed to load request data');
       } finally {
         setLoading(false);
-      }
+      } 
+
     };
 
     getUserIdAndFetchRequests();
