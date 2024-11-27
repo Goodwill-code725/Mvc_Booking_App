@@ -1,6 +1,7 @@
 import { View, Text, Image, StyleSheet, TouchableOpacity, Alert, ScrollView, Modal, TextInput } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
+import Constants from 'expo-constants'; 
 
 const ViewRequest = () => {
   const router = useRouter();
@@ -10,6 +11,7 @@ const ViewRequest = () => {
   const [selectedBookingId, setSelectedBookingId] = useState(null);
   const [roomType, setRoomType] = useState('');
   const [roomNumber, setRoomNumber] = useState('');
+  const { apiUrl } = Constants.expoConfig.extra;
 
   const formatDateOnly = (dateString) => {
     if (!dateString) return ''; // Handle null/undefined gracefully
@@ -19,7 +21,7 @@ const ViewRequest = () => {
 
   const fetchUserBookingRequests = async () => {
     try {
-      const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking');
+      const response = await fetch(`${apiUrl}/mvcapp/userbooking`);
       if (!response.ok) throw new Error('Network response was not ok');
       return await response.json();
     } catch (error) {

@@ -3,8 +3,10 @@ import React, { useEffect, useState } from 'react';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import AsyncStorage from '@react-native-async-storage/async-storage'; // Import AsyncStorage
 import { useRouter } from 'expo-router';
+import Constants from 'expo-constants';
 
 const RequestResponse = () => {
+  const { apiUrl } = Constants.expoConfig.extra;  
   const router = useRouter();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -22,7 +24,8 @@ const RequestResponse = () => {
 
           // Fetch data from the API using the userId
           console.log('Fetching requests for userId:', storedUserId);
-          const response = await fetch(`https://fc7d-202-137-112-200.ngrok-free.app/mvcapp/Requestsresponse/${storedUserId}`);
+          const response = await fetch(`${apiUrl}/mvcapp/Requestsresponse/${storedUserId}`);
+          console.log('Response Headers:', response.headers);
           console.log('Response Status:', response.status);
 
           if (!response.ok) {
@@ -44,7 +47,7 @@ const RequestResponse = () => {
     };
 
     getUserIdAndFetchRequests();
-  }, []);
+  }, [apiUrl]);
 
   const renderRequest = ({ item }) => (
     <View style={styles.requestContainer}>

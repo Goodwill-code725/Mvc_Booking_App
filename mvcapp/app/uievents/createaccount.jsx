@@ -1,17 +1,63 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { useRouter } from 'expo-router'; // Import useRouter
+import Constants from 'expo-constants';
 
 const CreateAccount = () => {
+  const { apiUrl } = Constants.expoConfig.extra;  
+  const router = useRouter(); // Initialize useRouter
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleCreateAccount = () => {
+  const validateInputs = () => {
     if (username.trim() === '' || password.trim() === '') {
       Alert.alert('Error', 'Please fill in all fields');
-      return;
+      return false;
     }
-    // Add logic for account creation (e.g., API call)
-    Alert.alert('Success', 'Account created successfully!');
+    if (password.length < 6) {
+      Alert.alert('Error', 'Password must be at least 6 characters long');
+      return false;
+    }
+    return true;
+  };
+
+  const handleCreateAccount = async () => {
+    if (!validateInputs()) return;
+
+    setIsLoading(true);
+    try {
+      // Simulate an API call
+      const response = await fetch(`${apiUrl}/mvcapp/Login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await response.json();
+      setIsLoading(false);
+
+      if (response.ok) {
+        Alert.alert('Success', 'Account created successfully!', [
+          {
+            text: 'OK',
+            onPress: () => {
+              // Clear input fields
+              setUsername('');
+              setPassword('');
+              router.push('/login');     
+            },
+          },
+        ]);
+      } else {
+        Alert.alert('Error', data.message || 'Something went wrong');
+      }
+    } catch (error) {
+      setIsLoading(false);
+      Alert.alert('Error', 'Unable to create account. Please try again later.');
+    }
   };
 
   return (
@@ -34,9 +80,18 @@ const CreateAccount = () => {
         secureTextEntry
       />
 
-      <TouchableOpacity style={styles.button} onPress={handleCreateAccount}>
-        <Text style={styles.buttonText}>Create Account</Text>
-      </TouchableOpacity>
+      {isLoading ? (
+        <ActivityIndicator size="large" color="#007bff" />
+      ) : (
+        <>
+          <TouchableOpacity style={styles.button} onPress={handleCreateAccount}>
+            <Text style={styles.buttonText}>Create Account</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.backButton} onPress={() => router.push('/')}>
+            <Text style={styles.backButtonText}>Back</Text>
+          </TouchableOpacity>
+        </>
+      )}
     </View>
   );
 };
@@ -47,12 +102,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#213a57',
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 20,
+    color: '#fff',
   },
   input: {
     width: '100%',
@@ -72,6 +128,19 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   buttonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  backButton: {
+    width: '100%',
+    padding: 15,
+    backgroundColor: '#6c757d',
+    borderRadius: 5,
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  backButtonText: {
     color: '#fff',
     fontWeight: 'bold',
     fontSize: 16,

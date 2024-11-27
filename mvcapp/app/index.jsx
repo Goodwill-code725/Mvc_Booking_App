@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image, Modal } fro
 import { useRouter } from 'expo-router';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';  // Import expo-constants
 
 export default function LoginScreen() {
   const [username, setUsername] = useState('');
@@ -16,10 +17,13 @@ export default function LoginScreen() {
   const [createError, setCreateError] = useState('');
   const router = useRouter();
 
+  // Fetch BASE_URL from expo-constants
+  const { apiUrl } = Constants.expoConfig.extra;
+
   // Function to handle user login
   const handleLogin = async () => {
     try {
-      const response = await fetch('https://9a5f-202-137-112-200.ngrok-free.app/login', {
+      const response = await fetch(`${apiUrl}/login`, { // Use apiUrl from expo-constants
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
@@ -46,7 +50,7 @@ export default function LoginScreen() {
     }
 
     try {
-      const response = await fetch('https://fc6c-202-137-112-200.ngrok-free.app/create-account', {
+      const response = await fetch(`${apiUrl}/login`, { // Use apiUrl from expo-constants
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: newUsername, password: newPassword }),
@@ -126,14 +130,13 @@ export default function LoginScreen() {
         <Text style={styles.loginButtonText}>Login</Text>
       </TouchableOpacity>
 
-     {/* Create Account Button */}
+      {/* Create Account Button */}
       <TouchableOpacity
         style={[styles.loginButton, { backgroundColor: '#28a745', marginTop: 10 }]}
         onPress={() => router.push('/uievents/createaccount')}
       >
         <Text style={styles.loginButtonText}>Create Account</Text>
       </TouchableOpacity>
-
 
       {/* Create Account Modal */}
       <Modal visible={isModalVisible} animationType="slide" transparent={true}>
@@ -178,7 +181,6 @@ export default function LoginScreen() {
     </View>
   );
 }
-
 
 
 const styles = StyleSheet.create({

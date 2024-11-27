@@ -2,16 +2,21 @@ import express from 'express';
 import { PrismaClient } from '@prisma/client';
 import dotenv from 'dotenv';
 import cors from 'cors';  
+import bcryptjs from 'bcryptjs';
+
 
 dotenv.config();
 const app = express();
 const prisma = new PrismaClient();
 
+
+app.use((req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });  
+
 // Enable CORS for all origins (this is the simplest option)
 app.use(cors());
-
-// If you want to restrict CORS to only your ngrok URL:
-  // app.use(cors({ origin: 'https://<your-ngrok-url>.ngrok.io' }));
 
 // Middleware to parse JSON requests
 app.use(express.json());
@@ -73,6 +78,33 @@ app.get('/mvcapp/Requestsresponse/:userId', async (req, res) => {
     }
 });
 
+app.post('/mvcapp/createacc', async (req, res) => {
+    const { username, password } = req.body;
+
+    if (!username || !password) {
+        return res.status(400).json({ message: 'Username and password are required' });
+    }
+
+    try {
+        const existingUser = await prisma.login.findUnique({ where: { username } });
+        if (existingUser) {
+            return res.status(409).json({ message: 'Username already exists' });
+        }
+
+        // Hash the password before saving it
+        const hashedPassword = await bcryptjs.hash(password, 10); // 10 is the salt rounds
+
+        const newUser = await prisma.login.create({
+            data: { username, password: hashedPassword },
+        });
+
+        res.status(201).json({ message: 'Account created successfully', user: newUser });
+    } catch (error) {
+        console.error('Error creating account:', error);
+        res.status(500).json({ error: 'Failed to create account' });
+    }
+});
+
 // POST route for user login
 app.post('/login', async (req, res) => {
     const { username, password } = req.body;
@@ -95,20 +127,50 @@ app.post('/login', async (req, res) => {
 
 // POST route to create a user booking
 app.post('/mvcapp/userbooking/:houseType', async (req, res) => {
-    const { firstName, lastName, checkInDate, checkOutDate, phoneNumber, amount, receiptImages, houseName, userId } = req.body;
-    const { houseType } = req.params;
+    const { firstname, lastname, checkin, checkout, phonenumber, amount, houseName, receiptImages, userId } = req.body;
+
+    // Log request body
+    console.log('Received request body:', req.body);
+
+    // Validate required fields
+    if (!firstname || !lastname || !checkin || !checkout || !phonenumber || !amount || !houseName || !receiptImages || !userId) {
+        return res.status(400).json({ error: 'Missing required fields' });
+    }
+
+    // Validate dates
+    const parsedCheckin = new Date(checkin);
+    const parsedCheckout = new Date(checkout);
+
+    if (isNaN(parsedCheckin) || isNaN(parsedCheckout)) {
+        return res.status(400).json({ error: 'Invalid check-in or check-out date' });
+    }
+
+    // Validate amount
+    const parsedAmount = parseInt(amount, 10);
+    if (isNaN(parsedAmount)) {
+        return res.status(400).json({ error: 'Amount must be a valid number' });
+    }
+
+    // Validate phone number length
+    const phoneNumberTrimmed = phonenumber.trim();  // Use 'phonenumber' instead of 'phoneNumber'
+    if (phoneNumberTrimmed.length !== 11) {
+        return res.status(400).json({ error: 'Phone number must be exactly 11 characters' });
+    }
+
+    // Log parsed data
+    console.log('Parsed data:', { firstname, lastname, parsedCheckin, parsedCheckout, phoneNumberTrimmed, parsedAmount, houseName, userId });
 
     try {
         const booking = await prisma.bookingrq.create({
             data: {
-                firstname: firstName,
-                lastname: lastName,
-                checkin: new Date(checkInDate),
-                checkout: new Date(checkOutDate),
-                phonenumber: phoneNumber,
-                amount: parseInt(amount),
+                firstname: firstname,  // 'firstname' instead of 'firstName'
+                lastname: lastname,    // 'lastname' instead of 'lastName'
+                checkin: parsedCheckin,
+                checkout: parsedCheckout,
+                phonenumber: phoneNumberTrimmed,  // Correct field name
+                amount: parsedAmount,
                 houseName,
-                user: { connect: { id: parseInt(userId) } },
+                user: { connect: { id: userId } },
                 receipts: { create: receiptImages ? receiptImages.map(uri => ({ fileUrl: uri })) : [] },
             },
         });
@@ -118,6 +180,10 @@ app.post('/mvcapp/userbooking/:houseType', async (req, res) => {
         res.status(500).json({ error: 'Error creating booking' });
     }
 });
+
+
+
+
 
 // POST route to handle booking request responses
 app.post('/mvcapp/Requestresponse', async (req, res) => {
@@ -194,41 +260,66 @@ app.post('/mvcapp/Requestresponse', async (req, res) => {
 // POST route for creating a booking in the AdminBooking table
 app.post('/mvcapp/adminbooking/create', async (req, res) => {
     const {
-        adminId,
-        firstname,
-        lastname,
-        checkInDate,
-        checkOutDate,
-        amount,
-        roomType,
-        roomNumber,
-        houseName,
-        phonenumber
+      firstname,
+      lastname,
+      checkInDate,
+      checkOutDate,
+      phonenumber,
+      amount,
+      houseName,
+      roomType,
+      roomNumber,
+      receiptImages, // Array of receipt data or IDs
+      adminId,
     } = req.body;
-
-    console.log('Received data:', req.body);  // Log the data to ensure it's correct
-
+  
     try {
-        const adminBooking = await prisma.adminBooking.create({
-            data: {
-                adminId,
-                firstname,
-                lastname,
-                checkin: new Date(checkInDate),
-                checkout: new Date(checkOutDate),
-                amount: parseFloat(amount),
-                roomType,
-                roomNumber,
-                houseName,
-                phonenumber
-            },
-        });
-        res.status(201).json(adminBooking);
+      // Validate dates
+      const checkinDate = new Date(checkInDate);
+      const checkoutDate = new Date(checkOutDate);
+      if (isNaN(checkinDate.getTime()) || isNaN(checkoutDate.getTime())) {
+        return res.status(400).json({ error: 'Invalid check-in or check-out date' });
+      }
+  
+      // Validate amount and adminId
+      if (isNaN(parseFloat(amount)) || isNaN(parseInt(adminId))) {
+        return res.status(400).json({ error: 'Invalid amount or adminId' });
+      }
+  
+      // Create booking
+      const newBooking = await prisma.adminBooking.create({
+        data: {
+          firstname,
+          lastname,
+          checkin: checkinDate,
+          checkout: checkoutDate,
+          phonenumber,
+          amount: parseFloat(amount),
+          houseName,
+          roomType,
+          roomNumber,
+          receipts: receiptImages
+            ? {
+                // Assuming receiptImages contains an array of IDs
+                connect: receiptImages.map(id => ({ id })),
+              }
+            : undefined,
+          adminId: parseInt(adminId),
+        },
+      });
+  
+      res.status(201).json({ message: 'Booking created successfully!', booking: newBooking });
     } catch (error) {
-        console.error('Error creating admin booking:', error);
-        res.status(500).json({ error: 'Error creating admin booking' });
+      console.error('Prisma Error:', error);
+      if (error.code === 'P2003') {
+        return res.status(400).json({ error: 'Invalid adminId or related data' });
+      }
+      res.status(500).json({ error: 'Failed to create booking' });
     }
-});
+  });
+  
+
+
 
 // GET route for fetching all admin bookings
 app.get('/mvcapp/adminbooking', async (req, res) => {

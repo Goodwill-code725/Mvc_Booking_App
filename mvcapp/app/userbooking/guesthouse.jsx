@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import Constants from 'expo-constants';
 
 
 const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
@@ -40,7 +40,8 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   </Modal>
   );
 
-  const Guesthouse = () => {
+  const Alumni = () => {
+    const { apiUrl } = Constants.expoConfig.extra;
     const [userId, setUserId] = useState(null);
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
@@ -90,68 +91,52 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
 
 
   const handleBookRoom = async () => {
-    // Validate form fields
     if (!firstName || !lastName || !checkInDate || !checkOutDate || !phoneNumber || !amount) {
         alert('Please fill all the fields.');
         return;
     }
 
-    console.log('Phone Number (before sending):', phoneNumber);
-
     try {
-        // Retrieve userId from AsyncStorage
         const storedUserId = await AsyncStorage.getItem('userId');
         if (!storedUserId) {
             alert('User not logged in. Please log in to book a room.');
-            return; 
+            return;
         }
 
-        const response = await fetch('https://fc7d-202-137-112-200.ngrok-free.app/userbooking/alumni', {
+        const response = await fetch(`${apiUrl}/mvcapp/userbooking/Guesthouse`, { // Dynamic houseType
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-                firstName,
-                lastName,
-                checkInDate: checkInDate.toISOString(),
-                checkOutDate: checkOutDate.toISOString(),
-                phoneNumber,
-                amount,
-                houseName: 'Guesthouse',
-                receiptImages,
-                userId: parseInt(storedUserId), // Include userId from AsyncStorage
+                firstname: firstName,
+                lastname: lastName,
+                checkin: checkInDate.toISOString(),
+                checkout: checkOutDate.toISOString(),
+                phonenumber: phoneNumber,
+                amount: amount,
+                houseName: 'Guesthouse',  // Use Guesthouse as houseName
+                receiptImages,  // Upload receipt images if any
+                userId: parseInt(storedUserId), // UserId from AsyncStorage
             }),
         });
 
-        const rawResponse = await response.text();
-        console.log('Raw response:', rawResponse);
-        
-        let data;
-        try {
-            data = JSON.parse(rawResponse);
-        } catch (error) {
-            console.error('Failed to parse JSON:', error);
-            alert('Unexpected server response format.');
-            return;
-        }
-
         if (response.ok) {
-            console.log('Booking successful', data);
-            alert('Room booked successfully!');
-            resetForm(); // Clear form after successful booking
+            const booking = await response.json();
+            // Handle successful booking (e.g., navigate to a different screen or show confirmation)
+            alert('Booking successful!');
         } else {
-            console.error('Error booking room', data);
-            alert('Failed to book room.');
+            const error = await response.json();
+            alert(error.error || 'Something went wrong.');
         }
     } catch (error) {
-        console.error('Network error', error);
-        alert('Network error occurred.');
+        console.error('Error booking room:', error);
+        alert('Error booking room. Please try again.');
     }
 };
 
-  
-  
+
+
   const handleImagePick = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (permissionResult.granted === false) {
@@ -181,7 +166,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
       colors={['#E2E4E6', '#F5F7FA']}
       style={styles.container}
     >
-      <Text style={styles.header}>Book Alumni Room</Text>
+      <Text style={styles.header}>Book Guesthouse Room</Text>
 
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.formContainer}>
@@ -438,4 +423,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Guesthouse;
+export default Alumni;

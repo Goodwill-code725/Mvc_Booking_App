@@ -2,16 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, FlatList } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import { useRouter } from 'expo-router';
+import Constants from 'expo-constants'; 
 
 const AdminDashboard = () => {
   const [pendingRequests, setPendingRequests] = useState([]);
   const router = useRouter(); // Initialize router
+  const { apiUrl } = Constants.expoConfig.extra;
 
   useEffect(() => {
     // Fetch pending requests from the server
     const fetchPendingRequests = async () => {
       try {
-          const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking'); 
+          const response = await fetch(`${apiUrl}/mvcapp/userbooking`); 
           const data = await response.json();
           setPendingRequests(data);
       } catch (error) {

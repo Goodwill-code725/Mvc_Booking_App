@@ -5,6 +5,8 @@ import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants'; 
+
 
 const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   <Modal transparent={true} visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -53,6 +55,7 @@ const CreateBooking = () => {
   const [receiptImages, setReceiptImages] = useState([]);
   const [adminId, setAdminId] = useState(null);
   const router = useRouter();
+  const { apiUrl } = Constants.expoConfig.extra;
 
   useEffect(() => {
     const fetchAdminId = async () => {
@@ -84,7 +87,7 @@ const CreateBooking = () => {
     }
   
     try {
-      const response = await fetch('https://fc7d-202-137-112-200.ngrok-free.app/create', {
+      const response = await fetch(`${apiUrl}/create'`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

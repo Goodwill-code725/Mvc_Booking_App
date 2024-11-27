@@ -10,7 +10,7 @@ const ViewHistory = () => {
   useEffect(() => {
     const fetchAdminBookings = async () => {
       try {
-        const response = await fetch('https://fc7d-202-137-112-200.ngrok-free.app/mvcapp/Requestresponse');
+        const response = await fetch('https://ed46-202-137-112-200.ngrok-free.app/mvcapp/Requestresponse');
         console.log('Response Status:', response.status);
         if (!response.ok) {
           const errorMessage = await response.text();

@@ -1,18 +1,22 @@
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
+import Constants from 'expo-constants'; 
+
 
 const Bookings = () => {
   const router = useRouter();
   const [bookingRequests, setBookingRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null); // Added error state
+  const { apiUrl } = Constants.expoConfig.extra;
+
 
   const fetchUserBookings = async () => {
     setLoading(true);
     setError(null); // Reset error state before fetching
     try {
-      const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking');
+      const response = await fetch(`${apiUrl}/mvcapp/userbooking`);
 
       if (!response.ok) {
         throw new Error('Network response was not ok');

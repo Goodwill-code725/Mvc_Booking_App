@@ -9,7 +9,7 @@ const History = () => {
 
   const fetchAdminBookings = async () => {
     try {
-      const response = await fetch('http://192.168.100.67:4000/mvcapp/userbooking');
+      const response = await fetch('https://ed46-202-137-112-200.ngrok-free.app/mvcapp/userbooking');
       console.log('Response Status:', response.status);
       if (!response.ok) {
         const errorMessage = await response.text();

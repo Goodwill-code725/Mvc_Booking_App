@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image } from 'reac
 import { useRouter } from 'expo-router';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants'; 
 
 export default function AdminLoginScreen() {
   const [username, setUsername] = useState('');
@@ -10,44 +11,49 @@ export default function AdminLoginScreen() {
   const [error, setError] = useState('');
   const router = useRouter();
 
-  // Function to handle admin login
+  const { apiUrl } = Constants.expoConfig.extra;
+
+
+  
   const handleAdminLogin = async () => {
-    try {
-      console.log("Admin logging in with:", { username, password });
-  
-      const response = await fetch('http://192.168.100.67:4000/adminlogin', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ username, password }),
-      });
-  
-      const data = await response.json();
-  
-      if (response.ok) {
-        const adminId = data.adminId; // Assume adminId is returned
-        console.log('Admin ID:', adminId);
-  
-        // Store adminId in AsyncStorage
-        await AsyncStorage.setItem('adminId', adminId.toString());
-  
-        // Log to confirm AsyncStorage has the adminId
-        console.log('Admin ID saved:', adminId); // This line for debugging
-  
-        // Navigate to the admin dashboard
-        router.push('/admintabs/admindashb');
-      } else {
-        // Check if the API sends a custom message or use a default message
-        const errorMessage = data.message || 'Admin login failed. Please try again.';
-        console.log('Login failed with message:', errorMessage); // Debugging
-        setError(errorMessage); // Set the error message to display
-      }
-    } catch (err) {
-      console.error('Login error:', err); // Detailed error log
-      setError('An error occurred. Please try again.');
+  try {
+    console.log("Admin logging in with:", { username, password });
+
+    
+    const response = await fetch(`${apiUrl}/AdminLogin`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ username, password }),
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      const adminId = data.adminId; // Assume adminId is returned
+      console.log('Admin ID:', adminId);
+
+      // Store adminId in AsyncStorage
+      await AsyncStorage.setItem('adminId', adminId.toString());
+
+      // Log to confirm AsyncStorage has the adminId
+      console.log('Admin ID saved:', adminId); // This line for debugging
+
+      // Navigate to the admin dashboard
+      router.push('/admintabs/admindashb');
+    } else {
+      // Check if the API sends a custom message or use a default message
+      const errorMessage = data.message || 'Admin login failed. Please try again.';
+      console.log('Login failed with message:', errorMessage); // Debugging
+      setError(errorMessage); // Set the error message to display
     }
-  };
+  } catch (err) {
+    console.error('Login error:', err); // Detailed error log
+    setError('An error occurred. Please try again.');
+  }
+};
+
   
   
 

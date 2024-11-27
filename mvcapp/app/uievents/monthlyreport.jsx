@@ -6,20 +6,22 @@ import moment from 'moment';
 
 const MonthlyReport = () => {
   const router = useRouter();
-  const [selectedDate, setSelectedDate] = useState(moment(new Date()).format('YYYY/DD/MM')); // Default to current date
+  const [selectedDate, setSelectedDate] = useState(moment(new Date()).format('YYYY-MM-DD')); // Default to current date (YYYY-MM-DD format)
   const [payments, setPayments] = useState([]); // State to hold payment data
   const [filteredPayments, setFilteredPayments] = useState([]); // State to hold filtered payments
   const [totalIncome, setTotalIncome] = useState(0); // State to hold total monthly income
+  const [dailyIncome, setDailyIncome] = useState(0); // State to hold total daily income
 
   useEffect(() => {
     // Fetch payments from the server
     const fetchPayments = async () => {
       try {
-        const response = await fetch('https://fc7d-202-137-112-200.ngrok-free.app/requestresponse'); // Update to your correct endpoint
+        const response = await fetch('https://ed46-202-137-112-200.ngrok-free.app/requestresponse'); // Update to your correct endpoint
         const data = await response.json();
         setPayments(data);
-        // Filter payments for the initial selected date
+        // Filter payments for the initial selected month
         filterPayments(selectedDate, data);
+        calculateDailyIncome(data, selectedDate); // Compute daily income on initial load
       } catch (error) {
         console.error('Error fetching payments:', error);
       }
@@ -28,70 +30,94 @@ const MonthlyReport = () => {
     fetchPayments();
   }, []);
 
-  // Filter payments based on the selected date and calculate the total income for the month
+  // Filter payments based on the selected month and year, and calculate total monthly income
   const filterPayments = (date, payments) => {
-    const formattedDate = moment(date, 'YYYY/DD/MM', true); // Strict parsing
+    const formattedDate = moment(date, 'YYYY-MM-DD', true); // Strict parsing
     if (formattedDate.isValid()) {
-      // Filter for the same month
+      // Filter for payments within the same month and year
       const filtered = payments.filter(item =>
-        moment(item.checkin, 'YYYY-MM-DD').isSame(formattedDate, 'month')
+        moment(item.checkin, 'YYYY-MM-DD').isSame(formattedDate, 'month') // Match payments within the selected month
       );
       setFilteredPayments(filtered);
 
-      // Calculate total income for the month
+      // Calculate total income for the selected month
       const total = filtered.reduce((sum, item) => sum + parseFloat(item.amount || 0), 0);
       setTotalIncome(total);
     }
-  };  
+  };
 
+  // Calculate daily income for the selected date
+  const calculateDailyIncome = (payments, selectedDate) => {
+    const today = moment(selectedDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
+    const daily = payments.filter(item => moment(item.checkin).isSame(today, 'day')) // Filter payments for the selected day
+      .reduce((sum, item) => sum + parseFloat(item.amount || 0), 0);
+    setDailyIncome(daily);
+  };
+
+  // Handle when the admin selects a day on the calendar
   const handleDayPress = (day) => {
-    const formattedDate = moment(day.dateString).format('YYYY/DD/MM');
+    const formattedDate = moment(day.dateString).format('YYYY-MM-DD');
     setSelectedDate(formattedDate);
-    filterPayments(formattedDate, payments); // Re-filter payments on date selection
+    filterPayments(formattedDate, payments); // Re-filter payments when a new date is selected
+    calculateDailyIncome(payments, formattedDate); // Recalculate daily income for the selected date
   };
 
-  // Handle row press in the table
-  const handleRowPress = (date) => {
-    const formattedDate = moment(date).format('YYYY/DD/MM');
-    setSelectedDate(formattedDate);
-  };
 
-  const renderHeader = () => (
-    <View>
-      <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-        <Text style={styles.backButtonText}>Back</Text>
-      </TouchableOpacity>
-      <Text style={styles.title}>Monthly Report</Text>
+  // Handle the calendar header rendering
+const renderHeader = () => (
+  <View>
+    <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+      <Text style={styles.backButtonText}>Back</Text>
+    </TouchableOpacity>
+    <Text style={styles.title}>Monthly Report</Text>
 
-      <Calendar
-        onDayPress={handleDayPress}
-        theme={{
-          backgroundColor: 'white',
-          calendarBackground: 'white',
-          textSectionTitleColor: 'black',
-          selectedDayBackgroundColor: 'blue',
-          selectedDayTextColor: 'white',
-          todayTextColor: 'red',
-          dayTextColor: 'black',
-          textDisabledColor: '#d9e1e8',
-          arrowColor: 'black',
-          monthTextColor: 'black',
-          indicatorColor: 'blue',
-        }}
-        markedDates={{
-          [moment(selectedDate, 'YYYY/DD/MM').format('YYYY-MM-DD')]: { selected: true, marked: true },
-        }}
-        style={styles.calendar}
-      />
+    <Calendar
+      onDayPress={handleDayPress}
+      theme={{
+        backgroundColor: 'white',
+        calendarBackground: 'white',
+        textSectionTitleColor: 'black',
+        selectedDayBackgroundColor: 'lightblue', // Softer blue for selected day
+        selectedDayTextColor: 'white',
+        todayTextColor: 'red',
+        dayTextColor: 'black',
+        textDisabledColor: '#d9e1e8',
+        arrowColor: 'black',
+        monthTextColor: 'black',
+        indicatorColor: 'blue',
+      }}
+      markedDates={{
+        [moment(selectedDate, 'YYYY-MM-DD').format('YYYY-MM-DD')]: { selected: true, marked: true, selectedColor: 'lightblue' }, // Softer color for selected day
+        ...filteredPayments.reduce((acc, item) => {
+          const checkinDate = moment(item.checkin).format('YYYY-MM-DD');
+          acc[checkinDate] = { selected: true, marked: true, selectedColor: '#d3d3d3' }; // Softer gray for check-in dates
+          return acc;
+        }, {}),
+      }}
+      style={styles.calendar}
+    />
 
-      <Text style={styles.selectedDateText}>
-        Selected Date: {selectedDate}
-      </Text>
+    {/* UI Box for Monthly Income */}
+    <View style={styles.infoBox}>
       <Text style={styles.totalIncomeText}>
         Total Monthly Income: P{totalIncome.toFixed(2)}
       </Text>
     </View>
-  );
+
+    {/* UI Box for Income Today */}
+    <View style={styles.infoBox}>
+      <Text style={styles.totalIncomeText}>
+        Income Today: P{dailyIncome.toFixed(2)}
+      </Text>
+    </View>
+
+    {/* Conditional Rendering for No Bookings in the Month */}
+    {filteredPayments.length === 0 && (
+      <Text style={styles.noBookingsText}>No bookings for this month</Text>
+    )}
+  </View>
+);
+
 
   const renderTableHeader = () => (
     <View style={[styles.tableRow, styles.tableHeader]}>
@@ -105,7 +131,7 @@ const MonthlyReport = () => {
     <TouchableOpacity onPress={() => handleRowPress(item.checkin)} style={styles.tableRow}>
       <Text style={styles.tableCell}>{item.firstname} {item.lastname}</Text>
       <Text style={styles.tableCell}>P{item.amount}</Text>
-      <Text style={styles.tableCell}>{moment(item.checkin).format('YYYY/DD/MM')}</Text>
+      <Text style={styles.tableCell}>{moment(item.checkin).format('YYYY-MM-DD')}</Text>
     </TouchableOpacity>
   );
 
@@ -120,6 +146,7 @@ const MonthlyReport = () => {
     />
   );
 };
+
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
@@ -146,13 +173,16 @@ const styles = StyleSheet.create({
     marginTop: 20,
     borderRadius: 10,
   },
-  selectedDateText: {
+  infoBox: {
     marginTop: 10,
-    fontSize: 16,
-    fontWeight: 'bold',
+    padding: 15,
+    backgroundColor: '#f2f2f2',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    marginBottom: 10,
   },
   totalIncomeText: {
-    marginTop: 10,
     fontSize: 18,
     fontWeight: 'bold',
     color: 'green',
@@ -174,6 +204,13 @@ const styles = StyleSheet.create({
   emptyText: {
     textAlign: 'center',
     marginTop: 20,
+  },
+  noBookingsText: {
+    textAlign: 'center',
+    fontSize: 18,
+    color: 'gray',
+    marginTop: 20,
+    fontStyle: 'italic',
   },
 });
 
