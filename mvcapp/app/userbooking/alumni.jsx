@@ -90,16 +90,12 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
 
 
   const handleBookRoom = async () => {
-    // Validate form fields
     if (!firstName || !lastName || !checkInDate || !checkOutDate || !phoneNumber || !amount) {
         alert('Please fill all the fields.');
         return;
     }
 
-    console.log('Phone Number (before sending):', phoneNumber);
-
     try {
-        // Retrieve userId from AsyncStorage
         const storedUserId = await AsyncStorage.getItem('userId');
         if (!storedUserId) {
             alert('User not logged in. Please log in to book a room.');
