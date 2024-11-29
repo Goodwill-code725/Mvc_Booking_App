@@ -117,7 +117,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
                 phonenumber: phoneNumber,
                 amount: amount,
                 houseName: 'Alumni',  // Use Guesthouse as houseName
-                receiptImages,  // Upload receipt images if any
+                pictureUrl : receiptImages,  // Upload receipt images if any
                 userId: parseInt(storedUserId), // UserId from AsyncStorage
             }),
         });

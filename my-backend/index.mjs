@@ -405,22 +405,65 @@ app.post('/adminlogin', async (req, res) => {
     }
 });
 
-app.put('/mvcapp/requestresponse/:id', async (req, res) => {
+//sample
+
+
+app.get('/mvcapp/userbooking/:id', async (req, res) => {
     const { id } = req.params;
-    const { status } = req.body;  
     try {
-        const updatedRequestResponse = await prisma.requestresponse.update({
-            where: { id: Number(id) },
-            data: { status },  // Change the status
+        const booking = await prisma.bookingrq.findUnique({
+            where: { id: parseInt(id) },
         });
-        res.status(200).json(updatedRequestResponse);
+        if (!booking) {
+            return res.status(404).json({ message: "Booking not found." });
+        }
+        res.json(booking);
     } catch (error) {
-        console.error('Error updating request response:', error);
-        res.status(500).json({ error: 'Failed to update request response' });
+        console.error('Error fetching booking request:', error);
+        res.status(500).json({ error: 'Failed to fetch booking request' });
     }
 });
 
+// Update the status of a request in Requestresponse table
+app.put('/mvcapp/requestresponse/:id', async (req, res) => {
+    const bookingId = parseInt(req.params.id, 10); // Use bookingId from the URL.
+  
+    try {
+      const updatedRecord = await prisma.requestresponse.update({
+        where: { bookingId }, // Match by bookingId instead of id.
+        data: {
+          status: req.body.status,
+          roomType: req.body.roomType,
+          roomNumber: req.body.roomNumber,
+        },
+      });
+  
+      res.json(updatedRecord);
+    } catch (error) {
+      console.error('Error updating Requestresponse:', error);
+      res.status(500).json({ error: 'Failed to update Requestresponse' });
+    }
+  });
+  
+  
 
+
+
+
+// Delete a booking request by ID
+app.delete('/mvcapp/delete-booking/:id', async (req, res) => {
+    const { id } = req.params;
+    try {
+        const deletedBooking = await prisma.bookingrq.delete({
+            where: { id: parseInt(id) },
+        });
+
+        res.json({ message: 'Booking request deleted successfully.', deletedBooking });
+    } catch (error) {
+        console.error('Error deleting booking request:', error);
+        res.status(500).json({ error: 'Failed to delete booking request' });
+    }
+});
 // Start the server
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));
