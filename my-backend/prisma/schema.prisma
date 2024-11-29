@@ -15,48 +15,42 @@ model Bookingrq {
   checkout        DateTime?
   amount          Int?
   houseName       String?
-  phonenumber     String?            @db.VarChar(11) // Set phone number to exactly 11 characters
-  receipts        Receipt[]
+  phonenumber     String?            @db.VarChar(11)
 
   userId          Int?               // Foreign key to Login
   user            Login?             @relation(fields: [userId], references: [id])
-
-  // Relation to Requestresponse (only one response per booking)
+  pictureUrl      String?      
+  // Relation to Requestresponse (one-to-one)
   requestResponse Requestresponse?   @relation("BookingRequestResponse")
 }
 
+
 model Requestresponse {
-  id              Int                @id @default(autoincrement())
-  firstname       String?
-  lastname        String?
-  checkin         DateTime?
-  checkout        DateTime?
-  amount          Int?
-  houseName       String?
-  phonenumber     String?            @db.VarChar(11) // Set phone number to exactly 11 characters
-  receipts        Receipt[]
-  status          String?            // New column for status (e.g., "Accepted" or "Declined")
-  roomType        String?            // New column for room type
-  roomNumber      String?            // New column for room number
+  id          Int        @id @default(autoincrement())
+  firstname   String?
+  lastname    String?
+  checkin     DateTime?
+  checkout    DateTime?
+  amount      Int?
+  houseName   String?
+  phonenumber String?    @db.VarChar(11)
+  status      String?
+  roomType    String?
+  roomNumber  String?
 
-  userId          Int?               // Foreign key to Login
-  user            Login?             @relation(fields: [userId], references: [id])
+  pictureUrl  String?    // New field to store the picture URL
 
-  // Link to Bookingrq (each request will have one response)
-  bookingId       Int                @unique // Make bookingId unique
-  booking         Bookingrq          @relation("BookingRequestResponse", fields: [bookingId], references: [id])
+  userId      Int?       // Foreign key to Login
+  user        Login?     @relation(fields: [userId], references: [id])
+
+  // Relation to Bookingrq
+  bookingId   Int?       @unique // One-to-one requires @unique
+  booking     Bookingrq? @relation("BookingRequestResponse", fields: [bookingId], references: [id], onDelete: SetNull)
 }
 
-model Receipt {
-  id         Int                    @id @default(autoincrement())
-  bookingId  Int                    // Required foreign key to Bookingrq
-  fileUrl    String?
-  uploadedAt DateTime?              @default(now())
 
-  booking   Bookingrq?              @relation(fields: [bookingId], references: [id])
-  requestId Int?                    // Optional foreign key to Requestresponse
-  request   Requestresponse?        @relation(fields: [requestId], references: [id])
-}
+
+
 
 model Login {
   id        Int                    @id @default(autoincrement())

@@ -55,68 +55,69 @@ const ViewRequest = () => {
     setShowAcceptModal(true);
   };
 
+
   const submitAccept = async () => {
-    Alert.alert(
-      "Confirmation",
-      "This will now be passed to the Client.",
-      [
-        {
-          text: "Keep Editing",
-          style: "cancel",
+    if (!selectedBookingId || !roomType || !roomNumber) {
+      console.error('Missing required fields');
+      return;
+    }
+  
+    try {
+      // Fetch the booking request from the API using the bookingId
+      const response = await fetch(`${apiUrl}/mvcapp/userbooking/${selectedBookingId}`);
+  
+      if (!response.ok) {
+        const errorBody = await response.text(); // Get the response body if an error occurs
+        console.error('Error response:', errorBody);
+        throw new Error('Booking request not found');
+      }
+  
+      const bookingRequest = await response.json();
+      console.log('Fetched booking request:', bookingRequest); // Log the fetched booking request
+  
+      // Update the corresponding entry in the Requestresponse table (changing status to 'Accepted')
+      const acceptedRequestResponse = await fetch(`${apiUrl}/mvcapp/requestresponse/${bookingRequest.id}`, {
+        method: 'PUT', // Use PUT to update the existing request
+        headers: {
+          'Content-Type': 'application/json',
         },
-        {
-          text: "Done",
-          onPress: async () => {
-            try {
-              const bookingResponse = await fetch(`http://192.168.100.67:4000/mvcapp/Bookingrq/${selectedBookingId}`);
-              if (!bookingResponse.ok) {
-                throw new Error('Failed to fetch booking data');
-              }
-              const bookingData = await bookingResponse.json();
-
-              const data = {
-                bookingId: selectedBookingId,
-                firstname: bookingData.firstname,
-                lastname: bookingData.lastname,
-                checkin: bookingData.checkin,
-                checkout: bookingData.checkout,
-                amount: bookingData.amount,
-                houseName: bookingData.houseName,
-                phonenumber: bookingData.phonenumber,
-                roomType,
-                roomNumber,
-                status: 'Accepted',
-                userId: bookingData.userId,
-              };
-
-              const response = await fetch('http://192.168.100.67:4000/mvcapp/Requestresponse', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data),
-              });
-
-              if (!response.ok) throw new Error('Failed to submit the accepted booking');
-
-              // Only update the list after successful submission
-              setBookingRequests((prevRequests) =>
-                prevRequests.filter((request) => request.id !== selectedBookingId)
-              );
-
-              setShowAcceptModal(false);
-              setRoomType('');
-              setRoomNumber('');
-              setSelectedBookingId(null);
-
-            } catch (error) {
-              console.error('Error submitting accepted booking:', error);
-              Alert.alert('Error', 'Failed to submit the booking. Please try again.');
-            }
-          },
-        },
-      ],
-      { cancelable: true }
-    );
+        body: JSON.stringify({
+          status: 'Accepted', // Update the status
+          roomType: roomType,
+          roomNumber: roomNumber,
+        }),
+      });
+  
+      if (!acceptedRequestResponse.ok) {
+        const errorBody = await acceptedRequestResponse.text(); // Log if error in response
+        console.error('Error updating accepted request:', errorBody);
+        throw new Error('Error updating accepted request');
+      }
+  
+      // After successfully updating the request status, delete it from the Bookingrq table
+      const deleteResponse = await fetch(`${apiUrl}/mvcapp/delete-booking/${selectedBookingId}`, {
+        method: 'DELETE',
+      });
+  
+      if (!deleteResponse.ok) {
+        const errorBody = await deleteResponse.text(); // Log if error in response
+        console.error('Error deleting booking request:', errorBody);
+        throw new Error('Error deleting booking request');
+      }
+  
+      console.log('Booking request accepted and transferred successfully');
+      setShowAcceptModal(false); // Close the modal
+    } catch (error) {
+      console.error('Error accepting booking:', error);
+      throw new Error('Error accepting booking');
+    }
   };
+  
+  
+  
+  
+  
+  
 
   const handleDecline = (id) => {
     Alert.alert(

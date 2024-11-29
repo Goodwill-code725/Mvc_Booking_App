@@ -103,7 +103,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
             return;
         }
 
-        const response = await fetch(`${apiUrl}/mvcapp/userbooking/Pioneer`, { // Dynamic houseType
+        const response = await fetch(`${apiUrl}/mvcapp/userbooking/Pioneer`, { 
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -115,7 +115,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
                 checkout: checkOutDate.toISOString(),
                 phonenumber: phoneNumber,
                 amount: amount,
-                houseName: 'Guesthouse',  // Use Guesthouse as houseName
+                houseName: 'Pioneer',  
                 receiptImages,  // Upload receipt images if any
                 userId: parseInt(storedUserId), // UserId from AsyncStorage
             }),

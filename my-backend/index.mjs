@@ -27,13 +27,22 @@ app.get('/', (req, res) => res.send('Express server is running!'));
 // GET route to fetch all user bookings, with receipts
 app.get('/mvcapp/userbooking', async (req, res) => {
     try {
-        const bookings = await prisma.bookingrq.findMany({ include: { receipts: true } });
+        // Fetch bookings, but remove the 'receipts' relation since it's not in the schema anymore
+        const bookings = await prisma.bookingrq.findMany({
+            include: {
+                // If you still want to include the Requestresponse, you can do it like this:
+                requestResponse: true,
+                user: true,  // If you want user data along with the booking
+            },
+        });
+
         res.status(200).json(bookings);
     } catch (error) {
         console.error('Error fetching bookings:', error);
         res.status(500).json({ error: 'Error fetching bookings' });
     }
 });
+
 
 // GET route to fetch all request responses (for admin view)
 app.get('/mvcapp/requestresponse', async (req, res) => {
@@ -127,13 +136,13 @@ app.post('/login', async (req, res) => {
 
 // POST route to create a user booking
 app.post('/mvcapp/userbooking/:houseType', async (req, res) => {
-    const { firstname, lastname, checkin, checkout, phonenumber, amount, houseName, receiptImages, userId } = req.body;
+    const { firstname, lastname, checkin, checkout, phonenumber, amount, houseName, userId } = req.body;
 
     // Log request body
     console.log('Received request body:', req.body);
 
     // Validate required fields
-    if (!firstname || !lastname || !checkin || !checkout || !phonenumber || !amount || !houseName || !receiptImages || !userId) {
+    if (!firstname || !lastname || !checkin || !checkout || !phonenumber || !amount || !houseName || !userId) {
         return res.status(400).json({ error: 'Missing required fields' });
     }
 
@@ -161,6 +170,7 @@ app.post('/mvcapp/userbooking/:houseType', async (req, res) => {
     console.log('Parsed data:', { firstname, lastname, parsedCheckin, parsedCheckout, phoneNumberTrimmed, parsedAmount, houseName, userId });
 
     try {
+        // Create the booking and associate it with the user
         const booking = await prisma.bookingrq.create({
             data: {
                 firstname: firstname,  // 'firstname' instead of 'firstName'
@@ -171,15 +181,37 @@ app.post('/mvcapp/userbooking/:houseType', async (req, res) => {
                 amount: parsedAmount,
                 houseName,
                 user: { connect: { id: userId } },
-                receipts: { create: receiptImages ? receiptImages.map(uri => ({ fileUrl: uri })) : [] },
+                // We removed the receipts handling
             },
         });
-        res.status(201).json(booking);
+
+        // Optionally, create a corresponding Requestresponse if you want to directly link it
+        const requestResponse = await prisma.requestresponse.create({
+            data: {
+                firstname: firstname,
+                lastname: lastname,
+                checkin: parsedCheckin,
+                checkout: parsedCheckout,
+                phonenumber: phoneNumberTrimmed,
+                amount: parsedAmount,
+                houseName,
+                userId: userId,  // Connect the user to the request response
+                bookingId: booking.id, // Link to the booking
+                status: 'Pending',  // Default status (adjust as needed)
+            },
+        });
+
+        // Optionally, you can now return both booking and request response data
+        res.status(201).json({
+            booking,
+            requestResponse
+        });
     } catch (error) {
         console.error('Error creating booking:', error);
         res.status(500).json({ error: 'Error creating booking' });
     }
 });
+
 
 
 
@@ -256,9 +288,10 @@ app.post('/mvcapp/Requestresponse', async (req, res) => {
         res.status(500).json({ error: 'Error creating Requestresponse entry' });
     }
 });
-
+//marked
 // POST route for creating a booking in the AdminBooking table
 app.post('/mvcapp/adminbooking/create', async (req, res) => {
+    console.log('Booking request received:', req.body);
     const {
       firstname,
       lastname,
@@ -371,6 +404,22 @@ app.post('/adminlogin', async (req, res) => {
         res.status(500).json({ error: 'Admin login failed' });
     }
 });
+
+app.put('/mvcapp/requestresponse/:id', async (req, res) => {
+    const { id } = req.params;
+    const { status } = req.body;  
+    try {
+        const updatedRequestResponse = await prisma.requestresponse.update({
+            where: { id: Number(id) },
+            data: { status },  // Change the status
+        });
+        res.status(200).json(updatedRequestResponse);
+    } catch (error) {
+        console.error('Error updating request response:', error);
+        res.status(500).json({ error: 'Failed to update request response' });
+    }
+});
+
 
 // Start the server
 const PORT = process.env.PORT || 4000;

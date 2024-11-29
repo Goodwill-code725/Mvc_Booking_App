@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 
 
+
 const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   <Modal transparent={true} visible={visible} animationType="slide" onRequestClose={onClose}>
     <View style={styles.modalContainer}>
@@ -40,7 +41,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   </Modal>
   );
 
-  const Alumni = () => {
+  const Guesthouse = () => {
     const { apiUrl } = Constants.expoConfig.extra;
     const [userId, setUserId] = useState(null);
     const [firstName, setFirstName] = useState('');
@@ -94,7 +95,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
     if (!firstName || !lastName || !checkInDate || !checkOutDate || !phoneNumber || !amount) {
         alert('Please fill all the fields.');
         return;
-    }
+    } 
 
     try {
         const storedUserId = await AsyncStorage.getItem('userId');
@@ -423,4 +424,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Alumni;
+export default Guesthouse;

@@ -1,15 +1,17 @@
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
+import Constants from 'expo-constants'; 
 
 const History = () => {
+  const { apiUrl } = Constants.expoConfig.extra;
   const router = useRouter();
   const [bookingRequests, setBookingRequests] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const fetchAdminBookings = async () => {
     try {
-      const response = await fetch('https://ed46-202-137-112-200.ngrok-free.app/mvcapp/userbooking');
+      const response = await fetch(`${apiUrl}/mvcapp/userbooking`);
       console.log('Response Status:', response.status);
       if (!response.ok) {
         const errorMessage = await response.text();

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, FlatList } from 'react-native
 import { useRouter } from 'expo-router';
 import { Calendar } from 'react-native-calendars';
 import moment from 'moment';
+import Constants from 'expo-constants';
 
 const MonthlyReport = () => {
   const router = useRouter();
@@ -11,12 +12,13 @@ const MonthlyReport = () => {
   const [filteredPayments, setFilteredPayments] = useState([]); // State to hold filtered payments
   const [totalIncome, setTotalIncome] = useState(0); // State to hold total monthly income
   const [dailyIncome, setDailyIncome] = useState(0); // State to hold total daily income
-
+  const { apiUrl } = Constants.expoConfig.extra;
+  
   useEffect(() => {
     // Fetch payments from the server
     const fetchPayments = async () => {
       try {
-        const response = await fetch('https://ed46-202-137-112-200.ngrok-free.app/requestresponse'); // Update to your correct endpoint
+        const response = await fetch(`${apiUrl}/mvcapp/requestresponse`); // Update to your correct endpoint
         const data = await response.json();
         setPayments(data);
         // Filter payments for the initial selected month
