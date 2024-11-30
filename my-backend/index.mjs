@@ -451,19 +451,19 @@ app.put('/mvcapp/requestresponse/:id', async (req, res) => {
 
 
 // Delete a booking request by ID
-app.delete('/mvcapp/delete-booking/:id', async (req, res) => {
-    const { id } = req.params;
-    try {
-        const deletedBooking = await prisma.bookingrq.delete({
-            where: { id: parseInt(id) },
-        });
-
-        res.json({ message: 'Booking request deleted successfully.', deletedBooking });
-    } catch (error) {
-        console.error('Error deleting booking request:', error);
-        res.status(500).json({ error: 'Failed to delete booking request' });
-    }
+app.delete('/mvcapp/userbooking/:id', async (req, res) => {
+  const id = parseInt(req.params.id);
+  try {
+    await prisma.bookingrq.delete({
+      where: { id },
+    });
+    res.status(204).send(); // No content on successful deletion
+  } catch (error) {
+    console.error('Error deleting Bookingrq:', error);
+    res.status(500).json({ error: 'Failed to delete Bookingrq' });
+  }
 });
+
 // Start the server
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));
