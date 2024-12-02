@@ -11,7 +11,7 @@ const History = () => {
 
   const fetchAdminBookings = async () => {
     try {
-      const response = await fetch(`${apiUrl}/mvcapp/userbooking`);
+      const response = await fetch(`${apiUrl}/mvcapp/Requestresponse`);
       console.log('Response Status:', response.status);
       if (!response.ok) {
         const errorMessage = await response.text();

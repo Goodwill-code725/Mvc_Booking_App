@@ -19,7 +19,8 @@ model Bookingrq {
 
   userId          Int?               // Foreign key to Login
   user            Login?             @relation(fields: [userId], references: [id])
-  pictureUrl      String?      
+  pictureUrls     String[]            
+    
   // Relation to Requestresponse (one-to-one)
   requestResponse Requestresponse?   @relation("BookingRequestResponse")
 }
@@ -38,7 +39,8 @@ model Requestresponse {
   roomType    String?
   roomNumber  String?
 
-  pictureUrl  String?    // New field to store the picture URL
+  pictureUrls String[] // Array of strings
+
 
   userId      Int?       // Foreign key to Login
   user        Login?     @relation(fields: [userId], references: [id])

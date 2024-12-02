@@ -101,9 +101,6 @@
     };
     
 
-
-    
-
     const handleDecline = (id) => {
       Alert.alert(
         'Decline Booking',

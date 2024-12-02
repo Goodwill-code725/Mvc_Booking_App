@@ -6,6 +6,42 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
+import * as FileSystem from 'expo-file-system';  // Import FileSystem
+
+
+const handleImagePick = async () => {
+  const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (permissionResult.granted === false) {
+    alert("Permission to access camera roll is required!");
+    return;
+  }
+
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ImagePicker.MediaTypeOptions.Images,
+    allowsEditing: true,
+    aspect: [4, 3],
+    quality: 1,
+    selectionLimit: 0, // Set to 0 to allow multiple selections
+  });
+
+  if (!result.canceled) {
+    try {
+      const base64Images = await Promise.all(
+        result.assets.map(async (asset) => {
+          const base64 = await FileSystem.readAsStringAsync(asset.uri, {
+            encoding: FileSystem.EncodingType.Base64,
+          });
+          return base64;
+        })
+      );
+      setReceiptImages((prevImages) => [...prevImages, ...base64Images]);
+    } catch (error) {
+      console.error("Error converting images to Base64:", error);
+      alert("An error occurred while processing the images. Please try again.");
+    }
+  }
+};
+
 
 
 
@@ -93,48 +129,65 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
 
   const handleBookRoom = async () => {
     if (!firstName || !lastName || !checkInDate || !checkOutDate || !phoneNumber || !amount) {
-        alert('Please fill all the fields.');
-        return;
-    } 
-
-    try {
-        const storedUserId = await AsyncStorage.getItem('userId');
-        if (!storedUserId) {
-            alert('User not logged in. Please log in to book a room.');
-            return;
-        }
-
-        const response = await fetch(`${apiUrl}/mvcapp/userbooking/Guesthouse`, { // Dynamic houseType
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                firstname: firstName,
-                lastname: lastName,
-                checkin: checkInDate.toISOString(),
-                checkout: checkOutDate.toISOString(),
-                phonenumber: phoneNumber,
-                amount: amount,
-                houseName: 'Alumni',  // Use Guesthouse as houseName
-                pictureUrl : receiptImages,  // Upload receipt images if any
-                userId: parseInt(storedUserId), // UserId from AsyncStorage
-            }),
-        });
-
-        if (response.ok) {
-            const booking = await response.json();
-            // Handle successful booking (e.g., navigate to a different screen or show confirmation)
-            alert('Booking successful!');
-        } else {
-            const error = await response.json();
-            alert(error.error || 'Something went wrong.');
-        }
-    } catch (error) {
-        console.error('Error booking room:', error);
-        alert('Error booking room. Please try again.');
+      alert('Please fill all the fields.');
+      return;
     }
-};
+  
+    try {
+      const storedUserId = await AsyncStorage.getItem('userId');
+      if (!storedUserId) {
+        alert('User not logged in. Please log in to book a room.');
+        return;
+      }
+  
+      // Prepare FormData for sending the request
+      const formData = new FormData();
+      formData.append('firstname', firstName);
+      formData.append('lastname', lastName);
+      formData.append('checkin', checkInDate.toISOString());
+      formData.append('checkout', checkOutDate.toISOString());
+      formData.append('phonenumber', phoneNumber);
+      formData.append('amount', amount);
+      formData.append('houseName', 'Alumni');  // Use 'Alumni' as houseName
+      formData.append('userId', storedUserId);
+  
+      // Append each image in receiptImages to the FormData
+      receiptImages.forEach((uri, index) => {
+        const file = {
+          uri: uri,
+          name: `receipt-${index}.jpg`,  // Give the file a name
+          type: 'image/jpeg',  // Assuming the image is a jpeg. Adjust based on actual image format
+        };
+        formData.append('receiptImages', file);
+      });
+  
+      // Send the FormData to the backend
+      const response = await fetch(`${apiUrl}/mvcapp/userbooking/Guesthouse`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        body: formData,
+      });
+  
+      if (response.ok) {
+        const booking = await response.json();
+        alert('Booking successful!');
+        resetForm();
+      } else {
+        const error = await response.json();
+        alert(error.error || 'Something went wrong.');
+      }
+    } catch (error) {
+      console.error('Error booking room:', error);
+      alert('Error booking room. Please try again.');
+    }
+  };
+  
+  
+  
+  
+  
 
 
 

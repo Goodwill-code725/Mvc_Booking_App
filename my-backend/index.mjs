@@ -3,12 +3,29 @@ import { PrismaClient } from '@prisma/client';
 import dotenv from 'dotenv';
 import cors from 'cors';  
 import bcryptjs from 'bcryptjs';
+import multer from 'multer';
+import path from 'path';
 
 
 dotenv.config();
 const app = express();
 const prisma = new PrismaClient();
 
+
+
+
+// Set up Multer storage
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+      cb(null, 'imageUpload/'); // Directory where images will be saved
+    },
+    filename: function (req, file, cb) {
+      cb(null, Date.now() + path.extname(file.originalname)); // Name the file based on the current timestamp
+    },
+  });
+
+// Create the Multer instance
+const upload = multer({ storage: storage });
 
 app.use((req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -135,84 +152,53 @@ app.post('/login', async (req, res) => {
 });
 
 // POST route to create a user booking
-app.post('/mvcapp/userbooking/:houseType', async (req, res) => {
+app.post('/mvcapp/userbooking/:houseType', upload.array('receiptImages', 10), async (req, res) => {
+    // Handle the incoming request
     const { firstname, lastname, checkin, checkout, phonenumber, amount, houseName, userId } = req.body;
-
-    // Log request body
-    console.log('Received request body:', req.body);
-
-    // Validate required fields
-    if (!firstname || !lastname || !checkin || !checkout || !phonenumber || !amount || !houseName || !userId) {
-        return res.status(400).json({ error: 'Missing required fields' });
-    }
-
-    // Validate dates
-    const parsedCheckin = new Date(checkin);
-    const parsedCheckout = new Date(checkout);
-
-    if (isNaN(parsedCheckin) || isNaN(parsedCheckout)) {
-        return res.status(400).json({ error: 'Invalid check-in or check-out date' });
-    }
-
-    // Validate amount
-    const parsedAmount = parseInt(amount, 10);
-    if (isNaN(parsedAmount)) {
-        return res.status(400).json({ error: 'Amount must be a valid number' });
-    }
-
-    // Validate phone number length
-    const phoneNumberTrimmed = phonenumber.trim();  // Use 'phonenumber' instead of 'phoneNumber'
-    if (phoneNumberTrimmed.length !== 11) {
-        return res.status(400).json({ error: 'Phone number must be exactly 11 characters' });
-    }
-
-    // Log parsed data
-    console.log('Parsed data:', { firstname, lastname, parsedCheckin, parsedCheckout, phoneNumberTrimmed, parsedAmount, houseName, userId });
-
+    const pictureUrls = req.files.map(file => file.path); // Multer will store the file paths in req.files
+  
     try {
-        // Create the booking and associate it with the user
         const booking = await prisma.bookingrq.create({
             data: {
-                firstname: firstname,  // 'firstname' instead of 'firstName'
-                lastname: lastname,    // 'lastname' instead of 'lastName'
-                checkin: parsedCheckin,
-                checkout: parsedCheckout,
-                phonenumber: phoneNumberTrimmed,  // Correct field name
-                amount: parsedAmount,
-                houseName,
-                user: { connect: { id: userId } },
-                // We removed the receipts handling
+              firstname,
+              lastname,
+              checkin: new Date(checkin),
+              checkout: new Date(checkout),
+              phonenumber: phonenumber.trim(),
+              amount: parseInt(amount, 10),
+              houseName,
+              user: {
+                connect: {
+                  id: parseInt(userId, 10), // Ensure the ID is an integer
+                },
+              },
+              pictureUrls: pictureUrls, // Ensure this matches your schema if it's an array
             },
-        });
-
-        // Optionally, create a corresponding Requestresponse if you want to directly link it
-        const requestResponse = await prisma.requestresponse.create({
-            data: {
-                firstname: firstname,
-                lastname: lastname,
-                checkin: parsedCheckin,
-                checkout: parsedCheckout,
-                phonenumber: phoneNumberTrimmed,
-                amount: parsedAmount,
-                houseName,
-                userId: userId,  // Connect the user to the request response
-                bookingId: booking.id, // Link to the booking
-                status: 'Pending',  // Default status (adjust as needed)
-            },
-        });
-
-        // Optionally, you can now return both booking and request response data
-        res.status(201).json({
-            booking,
-            requestResponse
-        });
+          });
+          
+  
+      const requestResponse = await prisma.requestresponse.create({
+        data: {
+          firstname: firstname,
+          lastname: lastname,
+          checkin: new Date(checkin),
+          checkout: new Date(checkout),
+          phonenumber: phonenumber.trim(),
+          amount: parseInt(amount),
+          houseName,
+          userId: parseInt(userId, 10),
+          bookingId: booking.id,
+          status: 'Pending',
+          pictureUrls, // Store file paths here as well
+        },
+      });
+  
+      res.status(201).json({ booking, requestResponse });
     } catch (error) {
-        console.error('Error creating booking:', error);
-        res.status(500).json({ error: 'Error creating booking' });
+      console.error('Error creating booking:', error);
+      res.status(500).json({ error: 'Error creating booking' });
     }
-});
-
-
+  });
 
 
 
@@ -356,14 +342,17 @@ app.post('/mvcapp/adminbooking/create', async (req, res) => {
 
 // GET route for fetching all admin bookings
 app.get('/mvcapp/adminbooking', async (req, res) => {
+    console.log('GET /mvcapp/adminbooking called');
     try {
-        const adminBookings = await prisma.adminBooking.findMany();
-        res.status(200).json(adminBookings);
+      const adminBookings = await prisma.adminBooking.findMany();
+      res.status(200).json(adminBookings);
     } catch (error) {
-        console.error('Error fetching admin bookings:', error);
-        res.status(500).json({ error: 'Failed to fetch admin bookings' });
+      console.error('Error fetching admin bookings:', error);
+      res.status(500).json({ error: 'Failed to fetch admin bookings' });
     }
-});
+  });
+  
+
 
 app.get('/user/:id', async (req, res) => {
     const { id } = req.params;
