@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
-import * as FileSystem from 'expo-file-system';  // Import FileSystem
+import * as FileSystem from 'expo-file-system';  
 
 
 const handleImagePick = async () => {
@@ -41,9 +41,6 @@ const handleImagePick = async () => {
     }
   }
 };
-
-
-
 
 const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   <Modal transparent={true} visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -183,12 +180,6 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
       alert('Error booking room. Please try again.');
     }
   };
-  
-  
-  
-  
-  
-
 
 
   const handleImagePick = async () => {

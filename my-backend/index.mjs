@@ -6,26 +6,28 @@ import bcryptjs from 'bcryptjs';
 import multer from 'multer';
 import path from 'path';
 
-
 dotenv.config();
 const app = express();
 const prisma = new PrismaClient();
 
-
-
+// Get the directory name of the current module (fix for ES module)
+const __dirname = path.dirname(new URL(import.meta.url).pathname);
 
 // Set up Multer storage
 const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-      cb(null, 'imageUpload/'); // Directory where images will be saved
-    },
-    filename: function (req, file, cb) {
-      cb(null, Date.now() + path.extname(file.originalname)); // Name the file based on the current timestamp
-    },
-  });
+  destination: function (req, file, cb) {
+    cb(null, 'imageUpload/'); // Directory where images will be saved
+  },
+  filename: function (req, file, cb) {
+    cb(null, Date.now() + path.extname(file.originalname)); 
+  },
+});
 
 // Create the Multer instance
 const upload = multer({ storage: storage });
+
+// Serve static files from the imageUpload directory
+app.use('/uploads', express.static('imageUpload'));
 
 app.use((req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -75,7 +77,7 @@ app.get('/mvcapp/requestresponse', async (req, res) => {
 });
 
 // Single route for fetching specific booking by ID
-app.get('/mvcapp/Bookingrq/:id', async (req, res) => {
+  ('/mvcapp/Bookingrq/:id', async (req, res) => {
     const { id } = req.params;
     try {
         const booking = await prisma.bookingrq.findUnique({ where: { id: parseInt(id) } });

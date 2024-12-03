@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity, ActivityIndicator, FlatList } from 'react-native';
+import { View, Text, Image, TouchableOpacity, ActivityIndicator, FlatList, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 
@@ -25,7 +25,7 @@ const ViewHistory = () => {
         console.error('Error fetching user bookings:', error);
       }
     };
-  
+
     const fetchAdminBookings = async () => {
       try {
         const response = await fetch(`${apiUrl}/mvcapp/adminbooking`); // Singular form
@@ -40,7 +40,7 @@ const ViewHistory = () => {
         console.error('Error fetching admin bookings:', error);
       }
     };
-    
+
     const fetchData = async () => {
       setLoading(true);
       try {
@@ -51,12 +51,18 @@ const ViewHistory = () => {
         setLoading(false);
       }
     };
-  
+
     fetchData();
   }, [apiUrl]);
 
   const handleBack = () => {
     router.push('/admintabs/history');
+  };
+
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+    return date.toLocaleDateString(undefined, options); // Format to 'MM/DD/YYYY'
   };
 
   if (loading) {
@@ -96,11 +102,11 @@ const ViewHistory = () => {
       </View>
       <View style={styles.row}>
         <Text style={styles.label}>Check-In Date:</Text>
-        <Text style={styles.infoText}>{item.checkin}</Text>
+        <Text style={styles.infoText}>{formatDate(item.checkin)}</Text> {/* Use the formatDate function */}
       </View>
       <View style={styles.row}>
         <Text style={styles.label}>Check-Out Date:</Text>
-        <Text style={styles.infoText}>{item.checkout}</Text>
+        <Text style={styles.infoText}>{formatDate(item.checkout)}</Text> {/* Use the formatDate function */}
       </View>
       <View style={styles.row}>
         <Text style={styles.label}>Status:</Text>
@@ -109,12 +115,17 @@ const ViewHistory = () => {
         </Text>
       </View>
 
-      <View style={styles.receiptContainer}>
-        <Text style={styles.label}>Uploaded Receipt:</Text>
-        {item.receipts && item.receipts.length > 0 ? (
-          <Image source={{ uri: item.receipts[0].fileUrl }} style={styles.receiptImage} />
+      <View style={styles.row}>
+        <Text style={styles.label}>Receipt:</Text>
+        {item.pictureUrls && item.pictureUrls.length > 0 ? (
+          <View style={styles.imageContainer}>
+            <Image 
+              source={{ uri: `${apiUrl}/uploads/${item.pictureUrls[0].replace(/^imageUpload\\/g, '')}` }} 
+              style={styles.receiptImage} 
+            />
+          </View>
         ) : (
-          <Text>No receipt uploaded</Text>
+          <Text>No receipt image available</Text>
         )}
       </View>
     </View>
@@ -196,19 +207,15 @@ const styles = StyleSheet.create({
   declined: {
     color: 'red',
   },
-  receiptContainer: {
-    marginTop: 10,
-    marginBottom: 10,
+  imageContainer: {
+    alignItems: 'center',   // Center the image horizontally within the container
+    marginTop: 10,          // Add space between the text and the image
   },
   receiptImage: {
-    width: '100%',
-    height: 200,
-    resizeMode: 'contain',
-    borderRadius: 4,
-    borderColor: '#ddd',
-    borderWidth: 1,
+    width: 200,            // You can adjust the width as needed
+    height: 200,           // Set a fixed height or adjust according to your needs
+    resizeMode: 'contain', // Ensure the image maintains its aspect ratio
   },
 });
 
 export default ViewHistory;
-  

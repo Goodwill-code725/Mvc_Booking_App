@@ -28,6 +28,10 @@ const AdminDashboard = () => {
     router.push('/uievents/monthlyreport');
   };
 
+  const handleSampleImage = () => {
+    router.push('/uievents/sampleimage');
+  };
+
   const renderTableHeader = () => (
     <View style={styles.tableHeader}>
       <Text style={styles.tableHeaderText}>Name</Text>
@@ -42,12 +46,14 @@ const AdminDashboard = () => {
     </View>
 );
 
-
   return (
     <View style={styles.container}>
       <Calendar style={styles.calendar} />
       <TouchableOpacity onPress={handleViewReport} style={styles.button}>
         <Text style={styles.buttonText}>View Report</Text>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={handleSampleImage} style={styles.buttonSecondary}>
+        <Text style={styles.buttonText}>Sample Image</Text>
       </TouchableOpacity>
       <Text style={styles.title}>Pending Requests</Text>
       <View style={styles.tableFlexContainer}>
@@ -76,6 +82,14 @@ const styles = StyleSheet.create({
   },
   button: {
     backgroundColor: '#007bff',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 10,
+    alignSelf: 'center',
+    marginBottom: 10,
+  },
+  buttonSecondary: {
+    backgroundColor: '#28a745',
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 10,

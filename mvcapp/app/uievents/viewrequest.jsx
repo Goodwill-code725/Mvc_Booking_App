@@ -1,230 +1,232 @@
-  import { View, Text, Image, StyleSheet, TouchableOpacity, Alert, ScrollView, Modal, TextInput } from 'react-native';
-  import React, { useEffect, useState } from 'react';
-  import { useRouter } from 'expo-router';
-  import Constants from 'expo-constants'; 
+import { View, Text, Image, StyleSheet, TouchableOpacity, Alert, ScrollView, Modal, TextInput } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'expo-router';
+import Constants from 'expo-constants';
 
-  const ViewRequest = () => {
-    const router = useRouter();
-    const [bookingRequests, setBookingRequests] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [showAcceptModal, setShowAcceptModal] = useState(false);
-    const [selectedBookingId, setSelectedBookingId] = useState(null);
-    const [roomType, setRoomType] = useState('');
-    const [roomNumber, setRoomNumber] = useState('');
-    const { apiUrl } = Constants.expoConfig.extra;
+const ViewRequest = () => {
+  const router = useRouter();
+  const [bookingRequests, setBookingRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showAcceptModal, setShowAcceptModal] = useState(false);
+  const [selectedBookingId, setSelectedBookingId] = useState(null);
+  const [roomType, setRoomType] = useState('');
+  const [roomNumber, setRoomNumber] = useState('');
+  const { apiUrl } = Constants.expoConfig.extra;
 
-    const formatDateOnly = (dateString) => {
-      if (!dateString) return ''; // Handle null/undefined gracefully
-      return dateString.split('T')[0]; // Extract the 'YYYY-MM-DD' part from ISO format
-    };
-    
+  const formatDateOnly = (dateString) => {
+    if (!dateString) return '';
+    return dateString.split('T')[0];
+  };
 
-    const fetchUserBookingRequests = async () => {
-      try {
-        const response = await fetch(`${apiUrl}/mvcapp/userbooking`);
-        if (!response.ok) throw new Error('Network response was not ok');
-        return await response.json();
-      } catch (error) {
-        console.error('Error fetching user booking requests:', error);
-        return [];
-      }
-    };
+  const fetchUserBookingRequests = async () => {
+    try {
+      const response = await fetch(`${apiUrl}/mvcapp/userbooking`);
+      if (!response.ok) throw new Error('Failed to fetch booking requests');
+      const data = await response.json();
+      
+      // Log the data to see if pictureUrls is included
+      console.log('Fetched booking requests:', data);
+      
+      return data;
+    } catch (error) {
+      console.error('Error fetching user booking requests:', error);
+      return [];
+    }
+  };
 
-    const fetchCombinedBookings = async () => {
-      setLoading(true);
-      try {
-        const userBookings = await fetchUserBookingRequests();
-        setBookingRequests(userBookings);
-      } catch (error) {
-        console.error('Error fetching user bookings:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchCombinedBookings = async () => {
+    setLoading(true);
+    try {
+      const userBookings = await fetchUserBookingRequests();
+      setBookingRequests(userBookings);
+    } catch (error) {
+      console.error('Error fetching combined bookings:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    useEffect(() => {
+  useEffect(() => {
+    fetchCombinedBookings();
+  }, []);
+
+  const handleBack = () => {
+    router.push('/admintabs/bookings');
+  };
+
+  const handleAccept = (id) => {
+    setSelectedBookingId(id);
+    setShowAcceptModal(true);
+  };
+
+  const submitAccept = async () => {
+    if (!roomType || !roomNumber) {
+      Alert.alert('Error', 'Room Type and Room Number are required.');
+      return;
+    }
+
+    try {
+      const response = await fetch(`${apiUrl}/mvcapp/requestresponse/${selectedBookingId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          status: 'Accepted',
+          roomType,
+          roomNumber,
+        }),
+      });
+
+      if (!response.ok) throw new Error('Failed to update Requestresponse');
+
+      const deleteResponse = await fetch(`${apiUrl}/mvcapp/userbooking/${selectedBookingId}`, {
+        method: 'DELETE',
+      });
+
+      if (!deleteResponse.ok) throw new Error('Failed to delete Bookingrq entry');
+
+      console.log('Booking accepted and deleted successfully');
+      setShowAcceptModal(false);
       fetchCombinedBookings();
-    }, []);
-
-    const handleBack = () => {
-      router.push('/admintabs/bookings');
-    };
-
-    const handleAccept = (id) => {
-      setSelectedBookingId(id);
-      setShowAcceptModal(true);
-    };
-
-
-    const submitAccept = async () => {
-      if (!roomType || !roomNumber) {
-        console.error('Missing required fields');
-        return;
-      }
-    
-      try {
-        // Update Requestresponse
-        const response = await fetch(`${apiUrl}/mvcapp/requestresponse/${selectedBookingId}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            status: 'Accepted',
-            roomType: roomType,
-            roomNumber: roomNumber,
-          }),
-        });
-    
-        if (!response.ok) {
-          throw new Error('Failed to update Requestresponse entry');
-        }
-    
-        // Delete the booking request from Bookingrq
-        const deleteResponse = await fetch(`${apiUrl}/mvcapp/userbooking/${selectedBookingId}`, {
-          method: 'DELETE',
-        });
-    
-        if (!deleteResponse.ok) {
-          throw new Error('Failed to delete Bookingrq entry');
-        }
-    
-        console.log('Booking request accepted and deleted successfully');
-        setShowAcceptModal(false); // Close the modal
-    
-        // Fetch the updated bookings
-        fetchCombinedBookings(); // This triggers the re-fetch and state update
-    
-      } catch (error) {
-        console.error('Error accepting booking:', error);
-      }
-    };
-    
-
-    const handleDecline = (id) => {
-      Alert.alert(
-        'Decline Booking',
-        'Are you sure you want to decline this request?',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Yes',
-            onPress: () => {
-              console.log(`Declined booking with ID: ${id}`);
-              setBookingRequests((prevRequests) =>
-                prevRequests.filter((request) => request.id !== id)
-              );
-            },
-          },
-        ],
-        { cancelable: true }
-      );
-    };
-
-    if (loading) {
-      return <Text>Loading...</Text>;
+    } catch (error) {
+      console.error('Error accepting booking:', error);
     }
+  };
 
-    if (bookingRequests.length === 0) {
-      return (
-        <View style={styles.centeredContainer}>
-          <Text>No booking requests found.</Text>
-          <TouchableOpacity onPress={handleBack} style={styles.returnButton}>
-            <Text style={styles.returnButtonText}>Return Home</Text>
-          </TouchableOpacity>
-        </View>
-      );
-    }
+  const handleDecline = (id) => {
+    Alert.alert('Decline Booking', 'Are you sure you want to decline this request?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Yes',
+        onPress: () => {
+          console.log(`Declined booking with ID: ${id}`);
+          setBookingRequests((prevRequests) =>
+            prevRequests.filter((request) => request.id !== id)
+          );
+        },
+      },
+    ]);
+  };
 
+  if (loading) {
+    return <Text>Loading...</Text>;
+  }
+
+  if (bookingRequests.length === 0) {
     return (
-      <View style={styles.container}>
-        <ScrollView contentContainerStyle={styles.scrollContainer}>
-          <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-            <Text style={styles.backButtonText}>Back</Text>
-          </TouchableOpacity>
-
-          {bookingRequests.map((userData) => (
-              <View key={userData.id} style={styles.bookingContainer}>
-                <Text style={styles.header}>User Profile Information</Text>
-                <View style={styles.row}>
-                  <Text style={styles.label}>Name:</Text>
-                  <Text style={styles.infoText}>{userData.firstname} {userData.lastname}</Text>
-                </View>
-                <View style={styles.row}>
-                  <Text style={styles.label}>Cell Number:</Text>
-                  <Text style={styles.infoText}>{userData.phonenumber}</Text>
-                </View>
-                <View style={styles.row}>
-                  <Text style={styles.label}>Location:</Text>
-                  <Text style={styles.infoText}>{userData.houseName}</Text>
-                </View>
-                <View style={styles.row}>
-                  <Text style={styles.label}>Room Type:</Text>
-                  <Text style={styles.infoText}>{userData.roomType}</Text>
-                </View>
-                <View style={styles.row}>
-                  <Text style={styles.label}>Room Number:</Text>
-                  <Text style={styles.infoText}>{userData.roomNumber}</Text>
-                </View>
-                <View style={styles.row}>
-                  <Text style={styles.label}>Check-In Date:</Text>
-                  <Text style={styles.infoText}>{formatDateOnly(userData.checkin)}</Text>
-                </View>
-                <View style={styles.row}>
-                  <Text style={styles.label}>Check-Out Date:</Text>
-                  <Text style={styles.infoText}>{formatDateOnly(userData.checkout)}</Text>
-                </View>
-
-                <View style={styles.receiptContainer}>
-                  <Text style={styles.label}>Uploaded Receipt:</Text>
-                  <Image source={{ uri: userData.receiptUrl }} style={styles.receiptImage} />
-                </View>
-                <View style={styles.buttonsContainer}>
-                  <TouchableOpacity style={styles.acceptButton} onPress={() => handleAccept(userData.id)}>
-                    <Text style={styles.buttonText}>Accept</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.declineButton} onPress={() => handleDecline(userData.id)}>
-                    <Text style={styles.buttonText}>Decline</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            ))}
-
-
-          <Modal visible={showAcceptModal} transparent animationType="slide">
-            <View style={styles.modalContainer}>
-              <View style={styles.modalContent}>
-                <Text style={styles.modalTitle}>Enter Room Details</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Room Type"
-                  placeholderTextColor="#b0b0b0"
-                  value={roomType}
-                  onChangeText={setRoomType}
-                />
-                <TextInput
-                  style={styles.input}
-                  placeholder="Room Number"
-                  placeholderTextColor="#b0b0b0"
-                  value={roomNumber}
-                  onChangeText={setRoomNumber}
-                  keyboardType="numeric"
-                />
-                <View style={styles.modalButtons}>
-                  <TouchableOpacity onPress={submitAccept} style={styles.modalAcceptButton}>
-                    <Text style={styles.buttonText}>Submit</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => setShowAcceptModal(false)} style={styles.modalCancelButton}>
-                    <Text style={styles.buttonText}>Cancel</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
-          </Modal>
-        </ScrollView>
+      <View style={styles.centeredContainer}>
+        <Text>No booking requests found.</Text>
+        <TouchableOpacity onPress={handleBack} style={styles.returnButton}>
+          <Text style={styles.returnButtonText}>Return Home</Text>
+        </TouchableOpacity>
       </View>
     );
-  };
+  }
+
+  return (
+    <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scrollContainer}>
+        <TouchableOpacity onPress={handleBack} style={styles.backButton}>
+          <Text style={styles.backButtonText}>Back</Text>
+        </TouchableOpacity>
+
+        {bookingRequests.map((userData) => (
+          <View key={userData.id} style={styles.bookingContainer}>
+            <Text style={styles.header}>User Profile Information</Text>
+            <View style={styles.row}>
+              <Text style={styles.label}>Name:</Text>
+              <Text style={styles.infoText}>{userData.firstname} {userData.lastname}</Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Cell Number:</Text>
+              <Text style={styles.infoText}>{userData.phonenumber}</Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Location:</Text>
+              <Text style={styles.infoText}>{userData.houseName}</Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Room Type:</Text>
+              <Text style={styles.infoText}>{userData.roomType}</Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Room Number:</Text>
+              <Text style={styles.infoText}>{userData.roomNumber}</Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Check-In Date:</Text>
+              <Text style={styles.infoText}>{formatDateOnly(userData.checkin)}</Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Check-Out Date:</Text>
+              <Text style={styles.infoText}>{formatDateOnly(userData.checkout)}</Text>
+            </View>
+
+            <View style={styles.receiptContainer}>
+            <Text style={styles.label}>Uploaded Receipt:</Text>
+            {/* Conditionally render the image only if the URL is valid */}
+            {userData.pictureUrls && userData.pictureUrls[0] ? (
+              <Image 
+                source={{ uri: `${apiUrl}/uploads/${userData.pictureUrls[0].replace(/^imageUpload\\/g, '')}` }} 
+                style={styles.receiptImage} 
+              />
+            ) : (
+              <Text>No receipt image available</Text>
+            )}
+          </View>
+            <View style={styles.buttonsContainer}>
+              <TouchableOpacity
+                style={styles.acceptButton}
+                onPress={() => handleAccept(userData.id)}
+              >
+                <Text style={styles.buttonText}>Accept</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.declineButton}
+                onPress={() => handleDecline(userData.id)}
+              >
+                <Text style={styles.buttonText}>Decline</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        ))}
+
+        <Modal visible={showAcceptModal} transparent animationType="slide">
+          <View style={styles.modalContainer}>
+            <View style={styles.modalContent}>
+              <Text style={styles.modalTitle}>Enter Room Details</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Room Type"
+                placeholderTextColor="#b0b0b0"
+                value={roomType}
+                onChangeText={setRoomType}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="Room Number"
+                placeholderTextColor="#b0b0b0"
+                value={roomNumber}
+                onChangeText={setRoomNumber}
+                keyboardType="numeric"
+              />
+              <View style={styles.modalButtons}>
+                <TouchableOpacity onPress={submitAccept} style={styles.modalAcceptButton}>
+                  <Text style={styles.buttonText}>Submit</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setShowAcceptModal(false)}
+                  style={styles.modalCancelButton}
+                >
+                  <Text style={styles.buttonText}>Cancel</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      </ScrollView>
+    </View>
+  );
+};
 
   const styles = StyleSheet.create({
     container: {
