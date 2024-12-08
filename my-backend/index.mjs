@@ -106,7 +106,7 @@ app.get('/mvcapp/Requestsresponse/:userId', async (req, res) => {
     }
 });
 
-app.post('/mvcapp/createacc', async (req, res) => {
+app.post('/createacc', async (req, res) => {
     const { username, password } = req.body;
 
     if (!username || !password) {

@@ -12,6 +12,18 @@ const ViewRequest = () => {
   const [roomType, setRoomType] = useState('');
   const [roomNumber, setRoomNumber] = useState('');
   const { apiUrl } = Constants.expoConfig.extra;
+  const [showImageModal, setShowImageModal] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
+
+  const handleImagePress = (imageUrl) => {
+    setSelectedImage(imageUrl);
+    setShowImageModal(true);
+  };
+
+  const closeImageModal = () => {
+    setShowImageModal(false);
+    setSelectedImage(null);  // Clear the selected image once the modal closes
+  };
 
   const formatDateOnly = (dateString) => {
     if (!dateString) return '';
@@ -23,10 +35,6 @@ const ViewRequest = () => {
       const response = await fetch(`${apiUrl}/mvcapp/userbooking`);
       if (!response.ok) throw new Error('Failed to fetch booking requests');
       const data = await response.json();
-      
-      // Log the data to see if pictureUrls is included
-      console.log('Fetched booking requests:', data);
-      
       return data;
     } catch (error) {
       console.error('Error fetching user booking requests:', error);
@@ -92,20 +100,44 @@ const ViewRequest = () => {
     }
   };
 
-  const handleDecline = (id) => {
-    Alert.alert('Decline Booking', 'Are you sure you want to decline this request?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Yes',
-        onPress: () => {
-          console.log(`Declined booking with ID: ${id}`);
-          setBookingRequests((prevRequests) =>
-            prevRequests.filter((request) => request.id !== id)
-          );
-        },
+  const handleDecline = async (id) => {
+  Alert.alert('Decline Booking', 'Are you sure you want to decline this request?', [
+    { text: 'Cancel', style: 'cancel' },
+    {
+      text: 'Yes',
+      onPress: async () => {
+        console.log(`Declined booking with ID: ${id}`);
+
+        try {
+          // Update the booking status to "Declined"
+          const response = await fetch(`${apiUrl}/mvcapp/requestresponse/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              status: 'Declined',
+            }),
+          });
+
+          if (!response.ok) throw new Error('Failed to update Requestresponse');
+
+          // Delete the booking from the Bookingrq table
+          const deleteResponse = await fetch(`${apiUrl}/mvcapp/userbooking/${id}`, {
+            method: 'DELETE',
+          });
+
+          if (!deleteResponse.ok) throw new Error('Failed to delete Bookingrq entry');
+
+          console.log('Booking declined and deleted successfully');
+          fetchCombinedBookings(); // Refresh the list of bookings after declining
+
+        } catch (error) {
+          console.error('Error declining booking:', error);
+        }
       },
-    ]);
-  };
+    },
+  ]);
+};
+
 
   if (loading) {
     return <Text>Loading...</Text>;
@@ -162,17 +194,27 @@ const ViewRequest = () => {
             </View>
 
             <View style={styles.receiptContainer}>
-            <Text style={styles.label}>Uploaded Receipt:</Text>
-            {/* Conditionally render the image only if the URL is valid */}
-            {userData.pictureUrls && userData.pictureUrls[0] ? (
-              <Image 
-                source={{ uri: `${apiUrl}/uploads/${userData.pictureUrls[0].replace(/^imageUpload\\/g, '')}` }} 
-                style={styles.receiptImage} 
-              />
-            ) : (
-              <Text>No receipt image available</Text>
-            )}
-          </View>
+              <Text style={styles.label}>Uploaded Receipt:</Text>
+              {userData.pictureUrls && userData.pictureUrls[0] ? (
+                <TouchableOpacity
+                  onPress={() =>
+                    handleImagePress(
+                      `${apiUrl}/uploads/${userData.pictureUrls[0].replace(/^imageUpload\\/, '')}`
+                    )
+                  }
+                >
+                  <Image
+                    source={{
+                      uri: `${apiUrl}/uploads/${userData.pictureUrls[0].replace(/^imageUpload\\/, '')}`,
+                    }}
+                    style={styles.receiptImage} 
+                  />
+                </TouchableOpacity>
+              ) : (
+                <Text>No receipt image available</Text>
+              )}
+            </View>
+
             <View style={styles.buttonsContainer}>
               <TouchableOpacity
                 style={styles.acceptButton}
@@ -189,6 +231,20 @@ const ViewRequest = () => {
             </View>
           </View>
         ))}
+
+        <Modal visible={showImageModal} transparent={true} animationType="none">
+          <TouchableOpacity
+            style={styles.modalContainer}
+            onPress={closeImageModal} // Close modal on outside press
+            activeOpacity={1}
+          >
+            <View style={[styles.modalContent, { pointerEvents: 'box-none' }]}>
+              {selectedImage && (
+                <Image source={{ uri: selectedImage }} style={styles.fullImage} />
+              )}
+            </View>
+          </TouchableOpacity>
+        </Modal>
 
         <Modal visible={showAcceptModal} transparent animationType="slide">
           <View style={styles.modalContainer}>
@@ -228,114 +284,128 @@ const ViewRequest = () => {
   );
 };
 
-  const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: '#f5f5f5',
-    },
-    scrollContainer: {
-      padding: 16,
-      flexGrow: 1,
-    },
-    backButton: {
-      padding: 10,
-      alignSelf: 'flex-start',
-    },
-    backButtonText: {
-      fontSize: 16,
-      color: '#007bff',
-    },
-    bookingContainer: {
-      backgroundColor: '#fff',
-      padding: 16,
-      marginBottom: 20,
-      borderRadius: 8,
-      elevation: 2,
-    },
-    header: {
-      fontSize: 18,
-      fontWeight: 'bold',
-      marginBottom: 10,
-    },
-    row: {
-      flexDirection: 'row',
-      marginBottom: 8,
-    },
-    label: {
-      fontWeight: 'bold',
-      flex: 1,
-    },
-    infoText: {
-      flex: 2,
-    },
-    receiptContainer: {
-      marginBottom: 16,
-    },
-    receiptImage: {
-      width: 200,
-      height: 200,
-      resizeMode: 'contain',
-      borderRadius: 8,
-    },
-    buttonsContainer: {
-      flexDirection: 'row',
-      justifyContent: 'center',  // Align the buttons in the center
-      gap: 10,  // Optional for spacing
-    },
-    acceptButton: {
-      backgroundColor: '#28a745',
-      padding: 12,
-      borderRadius: 8,
-    },
-    declineButton: {
-      backgroundColor: '#dc3545',
-      padding: 12,
-      borderRadius: 8,
-    },
-    buttonText: {
-      color: '#fff',
-      textAlign: 'center',
-      fontWeight: 'bold',
-    },
-    modalContainer: {
-      flex: 1,
-      justifyContent: 'center',
-      alignItems: 'center',
-      backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    },
-    modalContent: {
-      backgroundColor: '#fff',
-      padding: 20,
-      width: 300,
-      borderRadius: 8,
-      elevation: 2,
-    },
-    modalTitle: {
-      fontSize: 18,
-      fontWeight: 'bold',
-      marginBottom: 10,
-    },
-    input: {
-      borderBottomWidth: 1,
-      borderColor: '#ccc',
-      padding: 10,
-      marginBottom: 20,
-    },
-    modalButtons: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-    },
-    modalAcceptButton: {
-      backgroundColor: '#007bff',
-      padding: 12,
-      borderRadius: 8,
-    },
-    modalCancelButton: {
-      backgroundColor: '#ccc',
-      padding: 12,
-      borderRadius: 8,
-    },
-  });
+const styles = StyleSheet.create({
+  fullImageModalContainer: {
+    flex: 1,  // Ensure the container fills the screen
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',  // Dark background for the modal
+    padding: 10,
+  },
+  // Adjusted full image style for proper fit
+  fullImage: {
+    width: '100%',  
+    height: '80%', 
+    resizeMode: 'contain',  
+  },       
+  container: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+  },
+  scrollContainer: {
+    padding: 16,
+    flexGrow: 1,
+  },
+  backButton: {
+    padding: 10,
+    alignSelf: 'flex-start',
+  },
+  backButtonText: {
+    fontSize: 16,
+    color: '#007bff',
+  },
+  bookingContainer: {
+    backgroundColor: '#fff',
+    padding: 16,
+    marginBottom: 20,
+    borderRadius: 8,
+    elevation: 2,
+  },
+  header: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  row: {
+    flexDirection: 'row',
+    marginBottom: 8,
+  },
+  label: {
+    fontWeight: 'bold',
+    flex: 1,
+  },
+  infoText: {
+    flex: 2,
+  },
+  receiptContainer: {
+    marginBottom: 16,
+  },
+  receiptImage: {
+    width: 200,
+    height: 200,
+    resizeMode: 'contain',
+    borderRadius: 8,
+  },
+  buttonsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',  // Align the buttons in the center
+    gap: 10,  // Optional for spacing
+  },
+  acceptButton: {
+    backgroundColor: '#28a745',
+    padding: 12,
+    borderRadius: 8,
+  },
+  declineButton: {
+    backgroundColor: '#dc3545',
+    padding: 12,
+    borderRadius: 8,
+  },
+  buttonText: {
+    color: '#fff',
+    textAlign: 'center',
+    fontWeight: 'bold',
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    padding: 20,
+    width: 300,
+    borderRadius: 8,
+    elevation: 2,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  input: {
+    borderBottomWidth: 1,
+    borderColor: '#ccc',
+    padding: 10,
+    marginBottom: 20,
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  modalAcceptButton: {
+    backgroundColor: '#007bff',
+    padding: 12,
+    borderRadius: 8,
+  },
+  modalCancelButton: {
+    backgroundColor: '#ccc',
+    padding: 12,
+    borderRadius: 8,
+  },
+});
 
-  export default ViewRequest;
+export default ViewRequest;
+
 

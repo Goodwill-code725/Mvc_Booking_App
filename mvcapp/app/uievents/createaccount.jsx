@@ -28,7 +28,7 @@ const CreateAccount = () => {
     setIsLoading(true);
     try {
       // Simulate an API call
-      const response = await fetch(`${apiUrl}/mvcapp/Login`, {
+      const response = await fetch(`${apiUrl}/createacc`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -47,7 +47,7 @@ const CreateAccount = () => {
               // Clear input fields
               setUsername('');
               setPassword('');
-              router.push('/login');     
+              router.push('/');     
             },
           },
         ]);
