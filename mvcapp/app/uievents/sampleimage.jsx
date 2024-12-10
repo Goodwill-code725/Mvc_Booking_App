@@ -1,73 +1,35 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, Image, FlatList, StyleSheet } from 'react-native';
-import Constants from 'expo-constants';
+import { View, Text } from 'react-native'
+import React from 'react'
 
-const SampleImageScreen = () => {
-  const [imageUrls, setImageUrls] = useState([]);
-  const { apiUrl } = Constants.expoConfig.extra; // Assuming you store the base API URL in Constants
+const sampleimage = () => {
+  const handleImagePick = async () => {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (permissionResult.granted === false) {
+      alert("Permission to access camera roll is required!");
+      return;
+    }
 
-  useEffect(() => {
-    const fetchImages = async () => {
-      try {
-        const response = await fetch(`${apiUrl}/api/images`); // Replace with your endpoint
-        const data = await response.json();
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+      selectionLimit: 0, // Set to 0 to allow multiple selections
+    });
 
-        // Process image paths into full URLs
-        const formattedData = data.map((item) => ({
-          ...item,
-          url: `${apiUrl}/${item.path.replace(/\\/g, '/')}`, // Replace backslashes
-        }));
+    if (!result.canceled) {
+      setPictureUrl((prevImages) => [...prevImages, ...result.assets.map(asset => asset.uri)]);
+    }
+  };
 
-        setImageUrls(formattedData);
-      } catch (error) {
-        console.error('Error fetching image URLs:', error);
-      }
-    };
-
-    fetchImages();
-  }, []);
-
-  const renderImage = ({ item }) => (
-    <View style={styles.imageContainer}>
-      <Image source={{ uri: item.url }} style={styles.image} />
-    </View>
-  );
-
+  const removeImage = (uri) => {
+    setPictureUrl(receiptImages.filter(image => image !== uri));
+  };
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Image Gallery</Text>
-      <FlatList
-        data={imageUrls}
-        renderItem={renderImage}
-        keyExtractor={(item) => item.id.toString()}
-        numColumns={2}
-      />
+    <View>
+     
     </View>
-  );
-};
+  )
+}
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 10,
-    backgroundColor: '#f9f9f9',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    textAlign: 'center',
-  },
-  imageContainer: {
-    flex: 1,
-    margin: 5,
-    alignItems: 'center',
-  },
-  image: {
-    width: 150,
-    height: 150,
-    borderRadius: 10,
-  },
-});
-
-export default SampleImageScreen;
+export default sampleimage

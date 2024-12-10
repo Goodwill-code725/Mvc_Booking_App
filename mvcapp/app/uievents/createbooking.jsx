@@ -6,6 +6,42 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants'; 
+import * as FileSystem from 'expo-file-system';
+
+
+
+const handleImagePick = async () => {
+  const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  if (permissionResult.granted === false) {
+    alert("Permission to access camera roll is required!");
+    return;
+  }
+
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ImagePicker.MediaTypeOptions.Images,
+    allowsEditing: true,
+    aspect: [4, 3],
+    quality: 1,
+    selectionLimit: 0, // Set to 0 to allow multiple selections
+  });
+
+  if (!result.canceled) {
+    try {
+      const base64Images = await Promise.all(
+        result.assets.map(async (asset) => {
+          const base64 = await FileSystem.readAsStringAsync(asset.uri, {
+            encoding: FileSystem.EncodingType.Base64,
+          });
+          return base64;
+        })
+      );
+      setPictureUrl((prevImages) => [...prevImages, ...base64Images]);
+    } catch (error) {
+      console.error("Error converting images to Base64:", error);
+      alert("An error occurred while processing the images. Please try again.");
+    }
+  }
+};
 
 
 const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
@@ -52,11 +88,10 @@ const CreateBooking = () => {
   const [roomNumber, setRoomNumber] = useState('');
   const [showCheckInPicker, setShowCheckInPicker] = useState(false);
   const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
-  const [receiptImages, setReceiptImages] = useState([]);
+  const [pictureUrl, setPictureUrl] = useState([]); // Changed to pictureUrl
   const [adminId, setAdminId] = useState(null);
   const router = useRouter();
   const { apiUrl } = Constants.expoConfig.extra;
-
   useEffect(() => {
     const fetchAdminId = async () => {
       try {
@@ -72,7 +107,6 @@ const CreateBooking = () => {
       }
     };
     
-    
     fetchAdminId();
   }, []);
 
@@ -86,23 +120,41 @@ const CreateBooking = () => {
       return;
     }
   
+    const formData = new FormData();
+    formData.append('firstname', firstName);
+    formData.append('lastname', lastName);
+    formData.append('checkInDate', checkInDate);
+    formData.append('checkOutDate', checkOutDate);
+    formData.append('phonenumber', phoneNumber);
+    formData.append('amount', amount);
+    formData.append('houseName', houseName);
+    formData.append('roomType', roomType);
+    formData.append('roomNumber', roomNumber);
+    formData.append('adminId', adminId);
+  
+    // Remove the base64 conversion part and directly append the file objects
+    if (pictureUrl && pictureUrl.length > 0) {
+      try {
+        for (let i = 0; i < pictureUrl.length; i++) {
+          const imageUri = pictureUrl[i];
+          const imageFile = {
+            uri: imageUri,
+            type: 'image/png', // Set the correct MIME type based on your image format
+            name: `image_${i}.png`, // Dynamically name the file
+          };
+          formData.append('receiptImages', imageFile); // Append the image as a file object
+        }
+      } catch (error) {
+        console.error("Error appending image files to FormData:", error);
+        alert("An error occurred while processing the images.");
+        return;
+      }
+    }
+  
     try {
       const response = await fetch(`${apiUrl}/mvcapp/adminbooking/create`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          firstname: firstName,  
-          lastname: lastName,    
-          checkInDate,
-          checkOutDate,
-          phonenumber: phoneNumber,  
-          amount,
-          houseName,
-          roomType,
-          roomNumber,
-          receiptImages,
-          adminId,
-        }),
+        body: formData,
       });
   
       if (response.ok) {
@@ -116,45 +168,54 @@ const CreateBooking = () => {
         setHouseName('');
         setRoomType('');
         setRoomNumber('');
-        setReceiptImages([]);
+        setPictureUrl([]); // Reset image array
       } else {
         alert('Failed to book room.');
+        console.error('Booking failed with status:', response.status);
       }
     } catch (error) {
-      alert('Network error occurred.');
+      console.error('Network error occurred during room booking:', error);
+      alert('Network error occurred. Please try again.');
     }
   };
   
+  
+
+
 
   const handleImagePick = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permissionResult.granted) {
+    if (permissionResult.granted === false) {
       alert("Permission to access camera roll is required!");
       return;
     }
-
+  
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [4, 3],
       quality: 1,
+      selectionLimit: 0, // Set to 0 to allow multiple selections
     });
-
+  
     if (!result.canceled) {
-      setReceiptImages((prevImages) => [...prevImages, ...result.assets.map(asset => asset.uri)]);
+      // Store image URIs directly
+      setPictureUrl((prevImages) => [...prevImages, ...result.assets.map(asset => asset.uri)]);
     }
   };
-
+  
   const removeImage = (uri) => {
-    setReceiptImages(receiptImages.filter(image => image !== uri));
+    setPictureUrl(pictureUrl.filter(image => image !== uri));
   };
+
+  
 
   return (
     <LinearGradient colors={['#E2E4E6', '#F5F7FA']} style={styles.container}>
       <Text style={styles.header}>Admin Booking</Text>
 
-      <ScrollView contentContainerStyle={styles.scrollContainer}>
-        <View style={styles.formContainer}>
+      <ScrollView contentContainerStyle={styles.scrollContainer}>       
+         <View style={styles.formContainer}>
           <TextInput
             style={styles.input}
             placeholder="First Name"
@@ -187,6 +248,7 @@ const CreateBooking = () => {
             style={styles.input}
             placeholder="Room Number"
             placeholderTextColor="#b0b0b0"
+            keyboardType="numeric"
             value={roomNumber}
             onChangeText={setRoomNumber}
           />
@@ -248,7 +310,7 @@ const CreateBooking = () => {
             <Text style={styles.uploadButtonText}>Upload Receipt</Text>
           </Pressable>
           <View style={styles.imageContainer}>
-            {receiptImages.map((uri, index) => (
+            {pictureUrl.map((uri, index) => (
               <View key={index} style={styles.imageWrapper}>
                 <Image source={{ uri }} style={styles.image} />
                 <Pressable style={styles.removeButton} onPress={() => removeImage(uri)}>

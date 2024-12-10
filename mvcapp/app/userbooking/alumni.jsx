@@ -145,7 +145,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
       formData.append('checkout', checkOutDate.toISOString());
       formData.append('phonenumber', phoneNumber);
       formData.append('amount', amount);
-      formData.append('houseName', 'Alumni');  // Use 'Alumni' as houseName
+      formData.append('houseName', 'Alumni');  // Alumni' as houseName
       formData.append('userId', storedUserId);
   
       // Append each image in receiptImages to the FormData
@@ -159,7 +159,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
       });
   
       // Send the FormData to the backend
-      const response = await fetch(`${apiUrl}/mvcapp/userbooking/Guesthouse`, {
+      const response = await fetch(`${apiUrl}/mvcapp/userbooking/Alumni`, {
         method: 'POST',
         headers: {
           'Content-Type': 'multipart/form-data',
@@ -283,10 +283,15 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
             placeholderTextColor="#b0b0b0"
             keyboardType="numeric"
             value={phoneNumber}
-            onChangeText={setPhoneNumber}
+            onChangeText={(text) => {
+              if (text.length <= 11) {
+                setPhoneNumber(text);
+              }
+            }}
             returnKeyType="done"
             onSubmitEditing={() => Keyboard.dismiss()}
           />
+
 
           <TextInput
             style={styles.input}

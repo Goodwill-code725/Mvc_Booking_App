@@ -3,8 +3,9 @@ import { PrismaClient } from '@prisma/client';
 import dotenv from 'dotenv';
 import cors from 'cors';  
 import bcryptjs from 'bcryptjs';
-import multer from 'multer';
 import path from 'path';
+import multer from 'multer';
+
 
 dotenv.config();
 const app = express();
@@ -65,6 +66,7 @@ app.get('/mvcapp/userbooking', async (req, res) => {
 
 // GET route to fetch all request responses (for admin view)
 app.get('/mvcapp/requestresponse', async (req, res) => {
+  
     try {
         const responses = await prisma.requestresponse.findMany({
             include: { user: true }, // Including user details if needed
@@ -77,7 +79,7 @@ app.get('/mvcapp/requestresponse', async (req, res) => {
 });
 
 // Single route for fetching specific booking by ID
-  ('/mvcapp/Bookingrq/:id', async (req, res) => {
+  app.get('/mvcapp/Bookingrq/:id', async (req, res) => {
     const { id } = req.params;
     try {
         const booking = await prisma.bookingrq.findUnique({ where: { id: parseInt(id) } });
@@ -123,7 +125,7 @@ app.post('/createacc', async (req, res) => {
         const hashedPassword = await bcryptjs.hash(password, 10); // 10 is the salt rounds
 
         const newUser = await prisma.login.create({
-            data: { username, password: hashedPassword },
+            data: { username, password },
         });
 
         res.status(201).json({ message: 'Account created successfully', user: newUser });
@@ -155,54 +157,52 @@ app.post('/login', async (req, res) => {
 
 // POST route to create a user booking
 app.post('/mvcapp/userbooking/:houseType', upload.array('receiptImages', 10), async (req, res) => {
-    // Handle the incoming request
-    const { firstname, lastname, checkin, checkout, phonenumber, amount, houseName, userId } = req.body;
-    const pictureUrls = req.files.map(file => file.path); // Multer will store the file paths in req.files
-  
-    try {
-        const booking = await prisma.bookingrq.create({
-            data: {
-              firstname,
-              lastname,
-              checkin: new Date(checkin),
-              checkout: new Date(checkout),
-              phonenumber: phonenumber.trim(),
-              amount: parseInt(amount, 10),
-              houseName,
-              user: {
-                connect: {
-                  id: parseInt(userId, 10), // Ensure the ID is an integer
-                },
+  // Handle the incoming request
+  const { firstname, lastname, checkin, checkout, phonenumber, amount, houseName, userId } = req.body;
+  const pictureUrls = req.files.map(file => file.path); // Multer will store the file paths in req.files
+
+  try {
+      const booking = await prisma.bookingrq.create({
+          data: {
+            firstname,
+            lastname,
+            checkin: new Date(checkin),
+            checkout: new Date(checkout),
+            phonenumber: phonenumber.trim(),
+            amount: parseInt(amount, 10),
+            houseName,
+            user: {
+              connect: {
+                id: parseInt(userId, 10), // Ensure the ID is an integer
               },
-              pictureUrls: pictureUrls, // Ensure this matches your schema if it's an array
             },
-          });
-          
-  
-      const requestResponse = await prisma.requestresponse.create({
-        data: {
-          firstname: firstname,
-          lastname: lastname,
-          checkin: new Date(checkin),
-          checkout: new Date(checkout),
-          phonenumber: phonenumber.trim(),
-          amount: parseInt(amount),
-          houseName,
-          userId: parseInt(userId, 10),
-          bookingId: booking.id,
-          status: 'Pending',
-          pictureUrls, // Store file paths here as well
-        },
-      });
-  
-      res.status(201).json({ booking, requestResponse });
-    } catch (error) {
-      console.error('Error creating booking:', error);
-      res.status(500).json({ error: 'Error creating booking' });
-    }
-  });
+            pictureUrls: pictureUrls, // Ensure this matches your schema if it's an array
+          },
+        });
+        
 
+    const requestResponse = await prisma.requestresponse.create({
+      data: {
+        firstname: firstname,
+        lastname: lastname,
+        checkin: new Date(checkin),
+        checkout: new Date(checkout),
+        phonenumber: phonenumber.trim(),
+        amount: parseInt(amount),
+        houseName,
+        userId: parseInt(userId, 10),
+        bookingId: booking.id,
+        status: 'Pending',
+        pictureUrls, // Store file paths here as well
+      },
+    });
 
+    res.status(201).json({ booking, requestResponse });
+  } catch (error) {
+    console.error('Error creating booking:', error);
+    res.status(500).json({ error: 'Error creating booking' });
+  }
+});
 
 
 // POST route to handle booking request responses
@@ -276,68 +276,54 @@ app.post('/mvcapp/Requestresponse', async (req, res) => {
         res.status(500).json({ error: 'Error creating Requestresponse entry' });
     }
 });
-//marked
+
+
+
+
+
+
 // POST route for creating a booking in the AdminBooking table
-app.post('/mvcapp/adminbooking/create', async (req, res) => {
-    console.log('Booking request received:', req.body);
-    const {
-      firstname,
-      lastname,
-      checkInDate,
-      checkOutDate,
-      phonenumber,
-      amount,
-      houseName,
-      roomType,
-      roomNumber,
-      receiptImages, // Array of receipt data or IDs
-      adminId,
-    } = req.body;
+app.post('/mvcapp/adminbooking/create', upload.array('receiptImages', 10), async (req, res) => {
+  const { firstname, lastname, checkInDate, checkOutDate, phonenumber, amount, houseName, roomType, roomNumber, adminId } = req.body;
+   const amountInt = parseInt(amount, 10);
+  console.log('Files uploaded:', req.files); // Log the uploaded files
   
-    try {
-      // Validate dates
-      const checkinDate = new Date(checkInDate);
-      const checkoutDate = new Date(checkOutDate);
-      if (isNaN(checkinDate.getTime()) || isNaN(checkoutDate.getTime())) {
-        return res.status(400).json({ error: 'Invalid check-in or check-out date' });
-      }
-  
-      // Validate amount and adminId
-      if (isNaN(parseFloat(amount)) || isNaN(parseInt(adminId))) {
-        return res.status(400).json({ error: 'Invalid amount or adminId' });
-      }
-  
-      // Create booking
-      const newBooking = await prisma.adminBooking.create({
-        data: {
-          firstname,
-          lastname,
-          checkin: checkinDate,
-          checkout: checkoutDate,
-          phonenumber,
-          amount: parseFloat(amount),
-          houseName,
-          roomType,
-          roomNumber,
-          receipts: receiptImages
-            ? {
-                // Assuming receiptImages contains an array of IDs
-                connect: receiptImages.map(id => ({ id })),
-              }
-            : undefined,
-          adminId: parseInt(adminId),
-        },
-      });
-  
-      res.status(201).json({ message: 'Booking created successfully!', booking: newBooking });
-    } catch (error) {
-      console.error('Prisma Error:', error);
-      if (error.code === 'P2003') {
-        return res.status(400).json({ error: 'Invalid adminId or related data' });
-      }
-      res.status(500).json({ error: 'Failed to create booking' });
-    }
-  });
+  // If no files uploaded, return an error
+  if (!req.files || req.files.length === 0) {
+    return res.status(400).json({ error: 'No files uploaded' });
+  }
+
+  // Extract the file paths
+  const pictureUrls = req.files.map(file => file.path);
+
+  try {
+    // Create the booking
+    const newBooking = await prisma.adminBooking.create({
+      data: {
+        firstname,
+        lastname,
+        checkin: new Date(checkInDate),
+        checkout: new Date(checkOutDate),
+        phonenumber,
+        amount: amountInt,
+        houseName,
+        roomType,
+        roomNumber,
+        adminId: parseInt(adminId),
+        pictureUrl: pictureUrls, // Store the URLs of uploaded images
+      },
+    });
+
+    res.status(201).json({ message: 'Booking created successfully', booking: newBooking });
+  } catch (error) {
+    console.error('Error during booking creation:', error);
+    res.status(500).json({ error: 'Failed to create booking' });
+  }
+});
+
+
+
+
   
 
 

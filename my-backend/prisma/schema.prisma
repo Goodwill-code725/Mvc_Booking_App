@@ -73,27 +73,19 @@ model AdminLogin {
 }
 
 model AdminBooking {
-  id           Int                @id @default(autoincrement())
+  id           Int       @id @default(autoincrement())
   firstname    String?
   lastname     String?
   checkin      DateTime?
   checkout     DateTime?
   amount       Int?
-  houseName    String?            // Optional house name
-  phonenumber  String?            @db.VarChar(11) // Set phone number to exactly 11 characters
-  roomType     String?            // Optional room type
-  roomNumber   String?           
-  receipts     AdminReceipt[]     // Relation to AdminReceipt
-  adminId      Int                // Foreign key to AdminLogin
-  admin        AdminLogin         @relation(fields: [adminId], references: [id])
+  houseName    String?   // Optional house name
+  phonenumber  String?   @db.VarChar(11) // Set phone number to exactly 11 characters
+  roomType     String?   // Optional room type
+  roomNumber   String?
+  pictureUrl   String[]  // Array of URLs for uploaded pictures
+  adminId      Int       // Foreign key to AdminLogin
+  admin        AdminLogin @relation(fields: [adminId], references: [id])
 }
 
 
-model AdminReceipt {
-  id           Int                @id @default(autoincrement())
-  adminBookingId Int              // Required foreign key to AdminBooking
-  fileUrl      String?
-  uploadedAt   DateTime?          @default(now())
-
-  adminBooking AdminBooking       @relation(fields: [adminBookingId], references: [id])
-}

@@ -277,16 +277,20 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
             />
           )}
 
-          <TextInput
+            <TextInput
             style={styles.input}
             placeholder="Phone Number"
             placeholderTextColor="#b0b0b0"
             keyboardType="numeric"
             value={phoneNumber}
-            onChangeText={setPhoneNumber}
+            onChangeText={(text) => {
+              if (text.length <= 11) {
+                setPhoneNumber(text);
+              }
+            }}
             returnKeyType="done"
             onSubmitEditing={() => Keyboard.dismiss()}
-          />
+            />
 
           <TextInput
             style={styles.input}

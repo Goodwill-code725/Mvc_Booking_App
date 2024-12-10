@@ -114,22 +114,38 @@ const ViewHistory = () => {
           {item.status}
         </Text>
       </View>
-
+  
       <View style={styles.row}>
+        
         <Text style={styles.label}>Receipt:</Text>
-        {item.pictureUrls && item.pictureUrls.length > 0 ? (
-          <View style={styles.imageContainer}>
-            <Image 
-              source={{ uri: `${apiUrl}/uploads/${item.pictureUrls[0].replace(/^imageUpload\\/g, '')}` }} 
-              style={styles.receiptImage} 
-            />
-          </View>
-        ) : (
-          <Text>No receipt image available</Text>
-        )}
+        {/* Check for item.pictureUrl (admin bookings) */}
+        {item.pictureUrl && typeof item.pictureUrl === 'string' && item.pictureUrl.length > 0 ? (
+                <View style={styles.imageContainer}>
+                  <Image 
+                    source={{ uri: `${apiUrl}/uploads/${item.pictureUrl.replace(/^imageUpload\\/, '')}` }} 
+                    style={styles.receiptImage} 
+                  />
+                </View>
+              ) : 
+              item.pictureUrls && Array.isArray(item.pictureUrls) && item.pictureUrls.length > 0 ? (
+                <View style={styles.imageContainer}>
+                  <Image 
+                    source={{ uri: `${apiUrl}/uploads/${item.pictureUrls[0].replace(/^imageUpload\\/, '')}` }} 
+                    style={styles.receiptImage} 
+                  />
+                </View>
+              ) : (
+                <View style={styles.imageContainer}>
+                  <Text>No receipt image available</Text>
+                </View>
+              )}
+
       </View>
+      
     </View>
   );
+  
+  
 
   return (
     <View style={styles.container}>
