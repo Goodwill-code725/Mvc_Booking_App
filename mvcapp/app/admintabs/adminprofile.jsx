@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, Image, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router'; // Import useRouter hook
 
 const AdminProfile = () => {
@@ -21,68 +21,73 @@ const AdminProfile = () => {
   };
 
   return (
-    <View style={styles.container}>
-      {/* Profile Header */}
-      <View style={styles.header}>
-        <View style={styles.profileImageContainer}>
-          {/* Placeholder for Profile Picture */}
-          <Image
-            source={{ uri: 'https://via.placeholder.com/100' }} // Placeholder image URI
-            style={styles.profileImage}
+    <ScrollView contentContainerStyle={styles.scrollContainer}>
+      <View style={styles.container}>
+        {/* Profile Header */}
+        <View style={styles.header}>
+          <View style={styles.profileImageContainer}>
+            {/* Placeholder for Profile Picture */}
+            <Image
+              source={{ uri: 'https://via.placeholder.com/100' }} // Placeholder image URI
+              style={styles.profileImage}
+            />
+          </View>
+          <Text style={styles.profileName}>{firstName} {lastName}</Text>
+        </View>
+
+        {/* Profile Details */}
+        <View style={styles.detailsContainer}>
+          <Text style={styles.label}>First Name:</Text>
+          <TextInput
+            style={[styles.input, !isEditing && styles.inputReadonly]}
+            value={firstName}
+            onChangeText={setFirstName}
+            editable={isEditing}
+          />
+
+          <Text style={styles.label}>Last Name:</Text>
+          <TextInput
+            style={[styles.input, !isEditing && styles.inputReadonly]}
+            value={lastName}
+            onChangeText={setLastName}
+            editable={isEditing}
+          />
+
+          <Text style={styles.label}>Contact Number:</Text>
+          <TextInput
+            style={[styles.input, !isEditing && styles.inputReadonly]}
+            value={contactNumber}
+            onChangeText={setContactNumber}
+            editable={isEditing}
+          />
+
+          <Text style={styles.label}>Email:</Text>
+          <TextInput
+            style={[styles.input, !isEditing && styles.inputReadonly]}
+            value={email}
+            onChangeText={setEmail}
+            editable={isEditing}
           />
         </View>
-        <Text style={styles.profileName}>{firstName} {lastName}</Text>
+
+        {/* Edit Button */}
+        <TouchableOpacity style={styles.editButton} onPress={handleEdit}>
+          <Text style={styles.editButtonText}>{isEditing ? 'Save' : 'Edit'}</Text>
+        </TouchableOpacity>
+
+        {/* Logout Button */}
+        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+          <Text style={styles.logoutButtonText}>Logout</Text>
+        </TouchableOpacity>
       </View>
-
-      {/* Profile Details */}
-      <View style={styles.detailsContainer}>
-        <Text style={styles.label}>First Name:</Text>
-        <TextInput
-          style={[styles.input, !isEditing && styles.inputReadonly]}
-          value={firstName}
-          onChangeText={setFirstName}
-          editable={isEditing}
-        />
-
-        <Text style={styles.label}>Last Name:</Text>
-        <TextInput
-          style={[styles.input, !isEditing && styles.inputReadonly]}
-          value={lastName}
-          onChangeText={setLastName}
-          editable={isEditing}
-        />
-
-        <Text style={styles.label}>Contact Number:</Text>
-        <TextInput
-          style={[styles.input, !isEditing && styles.inputReadonly]}
-          value={contactNumber}
-          onChangeText={setContactNumber}
-          editable={isEditing}
-        />
-
-        <Text style={styles.label}>Email:</Text>
-        <TextInput
-          style={[styles.input, !isEditing && styles.inputReadonly]}
-          value={email}
-          onChangeText={setEmail}
-          editable={isEditing}
-        />
-      </View>
-
-      {/* Edit Button */}
-      <TouchableOpacity style={styles.editButton} onPress={handleEdit}>
-        <Text style={styles.editButtonText}>{isEditing ? 'Save' : 'Edit'}</Text>
-      </TouchableOpacity>
-
-      {/* Logout Button */}
-      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-        <Text style={styles.logoutButtonText}>Logout</Text>
-      </TouchableOpacity>
-    </View>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
+  scrollContainer: {
+    flexGrow: 1,
+  },
   container: {
     flex: 1,
     backgroundColor: '#f0f2f5',

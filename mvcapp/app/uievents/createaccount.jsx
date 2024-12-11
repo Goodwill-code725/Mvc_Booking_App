@@ -8,15 +8,20 @@ const CreateAccount = () => {
   const router = useRouter(); // Initialize useRouter
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const validateInputs = () => {
-    if (username.trim() === '' || password.trim() === '') {
+    if (username.trim() === '' || password.trim() === '' || confirmPassword.trim() === '') {
       Alert.alert('Error', 'Please fill in all fields');
       return false;
     }
     if (password.length < 6) {
       Alert.alert('Error', 'Password must be at least 6 characters long');
+      return false;
+    }
+    if (password !== confirmPassword) {
+      Alert.alert('Error', 'Passwords do not match');
       return false;
     }
     return true;
@@ -47,6 +52,7 @@ const CreateAccount = () => {
               // Clear input fields
               setUsername('');
               setPassword('');
+              setConfirmPassword('');
               router.push('/');     
             },
           },
@@ -62,11 +68,11 @@ const CreateAccount = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Create Account</Text>
+      <Text style={styles.title}>Register Your Gmail</Text>
 
       <TextInput
         style={styles.input}
-        placeholder="Username"
+        placeholder="Gmail"
         value={username}
         onChangeText={setUsername}
         autoCapitalize="none"
@@ -79,6 +85,16 @@ const CreateAccount = () => {
         onChangeText={setPassword}
         secureTextEntry
       />
+
+      <TextInput
+        style={styles.input}
+        placeholder="Confirm Password"
+        placeholderTextColor="#999" // Set placeholder text color
+        value={confirmPassword}
+        onChangeText={setConfirmPassword}
+        secureTextEntry
+      />
+
 
       {isLoading ? (
         <ActivityIndicator size="large" color="#007bff" />
