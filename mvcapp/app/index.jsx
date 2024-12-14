@@ -31,7 +31,7 @@ export default function LoginScreen() {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.message || 'Login failed. Please try again.');
+        throw new Error(errorData.message || 'Email not register yet?');
       }
 
       const data = await response.json();

@@ -26,12 +26,10 @@ const Home = () => {
           const response = await fetch(`${apiUrl}/mvcapp/Requestsresponse/${storedUserId}`);
           console.log('Response Status:', response.status); // Log the status
 
-          if (!response.ok) {
-            throw new Error('Failed to fetch requests');
-          }
+       
 
           const data = await response.json();
-          console.log('Fetched Data:', data); // Log the fetched data
+          console.log('No Request has been made', data); // Log the fetched data
 
           setRequests(data); // Set requests in state
         } else {

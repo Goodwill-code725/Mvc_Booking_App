@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, ScrollView } from 'react-native';
 import { Calendar } from 'react-native-calendars';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants'; 
@@ -13,13 +13,13 @@ const AdminDashboard = () => {
     // Fetch pending requests from the server
     const fetchPendingRequests = async () => {
       try {
-          const response = await fetch(`${apiUrl}/mvcapp/userbooking`); 
-          const data = await response.json();
-          setPendingRequests(data);
+        const response = await fetch(`${apiUrl}/mvcapp/userbooking`); 
+        const data = await response.json();
+        setPendingRequests(data);
       } catch (error) {
-          console.error('Error fetching bookings:', error);
+        console.error('Error fetching bookings:', error);
       }
-  };
+    };
   
     fetchPendingRequests();
   }, []);
@@ -29,7 +29,7 @@ const AdminDashboard = () => {
   };
 
   const handleSampleImage = () => {
-    router.push('/uievents/sampleimage');
+    router.push('/uievents/accrecovery');
   };
 
   const renderTableHeader = () => (
@@ -41,37 +41,43 @@ const AdminDashboard = () => {
 
   const renderTableRow = ({ item }) => (
     <View style={styles.tableRow}>
-        <Text style={styles.tableCell}>{`${item.firstname} ${item.lastname}`}</Text>
-        <Text style={styles.tableCell}>{item.houseName}</Text>
+      <Text style={styles.tableCell}>{`${item.firstname} ${item.lastname}`}</Text>
+      <Text style={styles.tableCell}>{item.houseName}</Text>
     </View>
-);
+  );
 
   return (
-    <View style={styles.container}>
-      <Calendar style={styles.calendar} />
-      <TouchableOpacity onPress={handleViewReport} style={styles.button}>
-        <Text style={styles.buttonText}>View Report</Text>
-      </TouchableOpacity>
-      <TouchableOpacity onPress={handleSampleImage} style={styles.buttonSecondary}>
-        <Text style={styles.buttonText}>Sample Image</Text>
-      </TouchableOpacity>
-      <Text style={styles.title}>Pending Requests</Text>
-      <View style={styles.tableFlexContainer}>
-        <View style={styles.tableContainer}>
-          {renderTableHeader()}
-          <FlatList
-            data={pendingRequests}
-            renderItem={renderTableRow}
-            keyExtractor={(item) => item.id.toString()}
-            style={styles.tableBody}
-          />
+    <ScrollView contentContainerStyle={styles.scrollContainer}>
+      <View style={styles.container}>
+        <Calendar style={styles.calendar} />
+        <TouchableOpacity onPress={handleViewReport} style={styles.button}>
+          <Text style={styles.buttonText}>View Report</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={handleSampleImage} style={styles.buttonSecondary}>
+          <Text style={styles.buttonText}>Account Recovery Requests</Text>
+        </TouchableOpacity>
+        <Text style={styles.title}>Pending Requests</Text>
+        <View style={styles.tableFlexContainer}>
+          <View style={styles.tableContainer}>
+            {renderTableHeader()}
+            <FlatList
+              data={pendingRequests}
+              renderItem={renderTableRow}
+              keyExtractor={(item) => item.id.toString()}
+              style={styles.tableBody}
+              nestedScrollEnabled // Allow FlatList to scroll inside ScrollView
+            />
+          </View>
         </View>
       </View>
-    </View>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
+  scrollContainer: {
+    flexGrow: 1,
+  },
   container: {
     flex: 1,
     padding: 20,

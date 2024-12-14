@@ -68,7 +68,7 @@ const MonthlyReport = () => {
   // Handle the calendar header rendering
 const renderHeader = () => (
   <View>
-    <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+    <TouchableOpacity onPress={() => router.push("/admintabs/admindashb")} style={styles.backButton}>
       <Text style={styles.backButtonText}>Back</Text>
     </TouchableOpacity>
     <Text style={styles.title}>Monthly Report</Text>
