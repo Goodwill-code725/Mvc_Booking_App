@@ -2,6 +2,8 @@ import { View, Text, Image, StyleSheet, TouchableOpacity, Alert, ScrollView, Mod
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
+import Icon from 'react-native-vector-icons/FontAwesome';
+
 
 const ViewRequest = () => {
   const router = useRouter();
@@ -14,6 +16,13 @@ const ViewRequest = () => {
   const { apiUrl } = Constants.expoConfig.extra;
   const [showImageModal, setShowImageModal] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredBookings = bookingRequests.filter((request) => {
+    const fullName = `${request.firstname} ${request.lastname}`;
+    return fullName.toLowerCase().includes(searchQuery.toLowerCase());
+  });
+  
 
   const handleImagePress = (imageUrl) => {
     setSelectedImage(imageUrl);
@@ -156,135 +165,176 @@ const ViewRequest = () => {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContainer}>
-        <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-          <Text style={styles.backButtonText}>Back</Text>
-        </TouchableOpacity>
+      <View style={styles.headerContainer}>
+      <TouchableOpacity
+        style={styles.backButton}
+        onPress={() => router.push('/admintabs/admindashb')}
+      >
+        <Icon name="arrow-left" size={20} color="#00004d" />
+      </TouchableOpacity>
+      
+      <Icon name="search" size={20} color="#888" style={styles.searchIcon} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search Request"
+          placeholderTextColor="#aaa"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+        />
+      </View>
+            <ScrollView contentContainerStyle={styles.scrollContainer}>
 
-        {bookingRequests.map((userData) => (
-          <View key={userData.id} style={styles.bookingContainer}>
-            <Text style={styles.header}>User Profile Information</Text>
-            <View style={styles.row}>
-              <Text style={styles.label}>Name:</Text>
-              <Text style={styles.infoText}>{userData.firstname} {userData.lastname}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Cell Number:</Text>
-              <Text style={styles.infoText}>{userData.phonenumber}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Location:</Text>
-              <Text style={styles.infoText}>{userData.houseName}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Room Type:</Text>
-              <Text style={styles.infoText}>{userData.roomType}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Room Number:</Text>
-              <Text style={styles.infoText}>{userData.roomNumber}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Check-In Date:</Text>
-              <Text style={styles.infoText}>{formatDateOnly(userData.checkin)}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Check-Out Date:</Text>
-              <Text style={styles.infoText}>{formatDateOnly(userData.checkout)}</Text>
-            </View>
+                    {filteredBookings.map((userData) => (
+                      <View key={userData.id} style={styles.bookingContainer}>
+                        <Text style={styles.header}>User Profile Information</Text>
+                        <View style={styles.row}>
+                          <Text style={styles.label}>Name:</Text>
+                          <Text style={styles.infoText}>{userData.firstname} {userData.lastname}</Text>
+                        </View>
+                        <View style={styles.row}>
+                          <Text style={styles.label}>Cell Number:</Text>
+                          <Text style={styles.infoText}>{userData.phonenumber}</Text>
+                        </View>
+                        <View style={styles.row}>
+                          <Text style={styles.label}>Location:</Text>
+                          <Text style={styles.infoText}>{userData.houseName}</Text>
+                        </View>
+                        <View style={styles.row}>
+                          <Text style={styles.label}>Room Type:</Text>
+                          <Text style={styles.infoText}>{userData.roomType}</Text>
+                        </View>
+                        <View style={styles.row}>
+                          <Text style={styles.label}>Room Number:</Text>
+                          <Text style={styles.infoText}>{userData.roomNumber}</Text>
+                        </View>
+                        <View style={styles.row}>
+                          <Text style={styles.label}>Check-In Date:</Text>
+                          <Text style={styles.infoText}>{formatDateOnly(userData.checkin)}</Text>
+                        </View>
+                        <View style={styles.row}>
+                          <Text style={styles.label}>Check-Out Date:</Text>
+                          <Text style={styles.infoText}>{formatDateOnly(userData.checkout)}</Text>
+                        </View>
 
-            <View style={styles.receiptContainer}>
-              <Text style={styles.label}>Uploaded Receipt:</Text>
-              {userData.pictureUrls && userData.pictureUrls[0] ? (
-                <TouchableOpacity
-                  onPress={() =>
-                    handleImagePress(
-                      `${apiUrl}/uploads/${userData.pictureUrls[0].replace(/^imageUpload\\/, '')}`
-                    )
-                  }
-                >
-                  <Image
-                    source={{
-                      uri: `${apiUrl}/uploads/${userData.pictureUrls[0].replace(/^imageUpload\\/, '')}`,
-                    }}
-                    style={styles.receiptImage} 
-                  />
-                </TouchableOpacity>
-              ) : (
-                <Text>No receipt image available</Text>
-              )}
-            </View>
+                        <View style={styles.receiptContainer}>
+                          <Text style={styles.label}>Uploaded Receipt:</Text>
+                          {userData.pictureUrls && userData.pictureUrls[0] ? (
+                            <TouchableOpacity
+                              onPress={() =>
+                                handleImagePress(
+                                  `${apiUrl}/uploads/${userData.pictureUrls[0].replace(/^imageUpload\\/, '')}`
+                                )
+                              }
+                            >
+                              <Image
+                                source={{
+                                  uri: `${apiUrl}/uploads/${userData.pictureUrls[0].replace(/^imageUpload\\/, '')}`,
+                                }}
+                                style={styles.receiptImage} 
+                              />
+                            </TouchableOpacity>
+                          ) : (
+                            <Text>No receipt image available</Text>
+                          )}
+                        </View>
 
-            <View style={styles.buttonsContainer}>
-              <TouchableOpacity
-                style={styles.acceptButton}
-                onPress={() => handleAccept(userData.id)}
-              >
-                <Text style={styles.buttonText}>Accept</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.declineButton}
-                onPress={() => handleDecline(userData.id)}
-              >
-                <Text style={styles.buttonText}>Decline</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        ))}
+                        <View style={styles.buttonsContainer}>
+                          <TouchableOpacity
+                            style={styles.acceptButton}
+                            onPress={() => handleAccept(userData.id)}
+                          >
+                            <Text style={styles.buttonText}>Accept</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            style={styles.declineButton}
+                            onPress={() => handleDecline(userData.id)}
+                          >
+                            <Text style={styles.buttonText}>Decline</Text>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    ))}
 
-        <Modal visible={showImageModal} transparent={true} animationType="none">
-          <TouchableOpacity
-            style={styles.modalContainer}
-            onPress={closeImageModal} // Close modal on outside press
-            activeOpacity={1}
-          >
-            <View style={[styles.modalContent, { pointerEvents: 'box-none' }]}>
-              {selectedImage && (
-                <Image source={{ uri: selectedImage }} style={styles.fullImage} />
-              )}
-            </View>
-          </TouchableOpacity>
-        </Modal>
+                    <Modal visible={showImageModal} transparent={true} animationType="none">
+                      <TouchableOpacity
+                        style={styles.modalContainer}
+                        onPress={closeImageModal} // Close modal on outside press
+                        activeOpacity={1}
+                      >
+                        <View style={[styles.modalContent, { pointerEvents: 'box-none' }]}>
+                          {selectedImage && (
+                            <Image source={{ uri: selectedImage }} style={styles.fullImage} />
+                          )}
+                        </View>
+                      </TouchableOpacity>
+                    </Modal>
 
-        <Modal visible={showAcceptModal} transparent animationType="slide">
-          <View style={styles.modalContainer}>
-            <View style={styles.modalContent}>
-              <Text style={styles.modalTitle}>Enter Room Details</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Room Type"
-                placeholderTextColor="#b0b0b0"
-                value={roomType}
-                onChangeText={setRoomType}
-              />
-              <TextInput
-                style={styles.input}
-                placeholder="Room Number"
-                placeholderTextColor="#b0b0b0"
-                value={roomNumber}
-                onChangeText={setRoomNumber}
-                keyboardType="numeric"
-              />
-              <View style={styles.modalButtons}>
-                <TouchableOpacity onPress={submitAccept} style={styles.modalAcceptButton}>
-                  <Text style={styles.buttonText}>Submit</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => setShowAcceptModal(false)}
-                  style={styles.modalCancelButton}
-                >
-                  <Text style={styles.buttonText}>Cancel</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        </Modal>
-      </ScrollView>
+                    <Modal visible={showAcceptModal} transparent animationType="slide">
+                      <View style={styles.modalContainer}>
+                        <View style={styles.modalContent}>
+                          <Text style={styles.modalTitle}>Enter Room Details</Text>
+                          <TextInput
+                            style={styles.input}
+                            placeholder="Room Type"
+                            placeholderTextColor="#b0b0b0"
+                            value={roomType}
+                            onChangeText={setRoomType}
+                          />
+                          <TextInput
+                            style={styles.input}
+                            placeholder="Room Number"
+                            placeholderTextColor="#b0b0b0"
+                            value={roomNumber}
+                            onChangeText={setRoomNumber}
+                            keyboardType="numeric"
+                          />
+                          <View style={styles.modalButtons}>
+                            <TouchableOpacity onPress={submitAccept} style={styles.modalAcceptButton}>
+                              <Text style={styles.buttonText}>Submit</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                              onPress={() => setShowAcceptModal(false)}
+                              style={styles.modalCancelButton}
+                            >
+                              <Text style={styles.buttonText}>Cancel</Text>
+                            </TouchableOpacity>
+                          </View>
+                        </View>
+                      </View>
+                    </Modal>
+            </ScrollView>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  headerContainer: {
+  flexDirection: 'row', // Place items horizontally
+  alignItems: 'center', // Center items vertically
+  justifyContent: 'space-between', // Distribute space
+  paddingHorizontal: 10, // Add padding
+  marginBottom: 10, // Space below the header
+  marginTop: 20,
+},
+searchContainer: {
+  flex: 1, // Make search take remaining space
+  flexDirection: 'row',
+  alignItems: 'center',
+  borderWidth: 1,
+  borderColor: '#ccc',
+  borderRadius: 8,
+  paddingHorizontal: 10,
+  paddingVertical: 5,
+  marginLeft: 10, // Space between back button and search bar
+},
+searchIcon: {
+  marginRight: 10,
+},
+searchInput: {
+  flex: 1,
+  fontSize: 20,
+  color: '#333',
+  },
   fullImageModalContainer: {
     flex: 1,  // Ensure the container fills the screen
     justifyContent: 'center',
@@ -301,6 +351,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
+    
   },
   scrollContainer: {
     padding: 16,

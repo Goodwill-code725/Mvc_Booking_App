@@ -108,6 +108,41 @@ app.get('/mvcapp/Requestsresponse/:userId', async (req, res) => {
     }
 });
 
+
+//./User/profile
+app.get('/profile/:userId', async (req, res) => {
+  const { userId } = req.params;
+
+  try {
+      const user = await prisma.login.findUnique({
+          where: { id: parseInt(userId) },
+          select: {
+              id: true,
+              username: true,
+              password: true, // Include the password field
+              createdAt: true,
+          },
+      });
+
+      if (!user) {
+          return res.status(404).json({ message: 'User not found' });
+      }
+
+      res.status(200).json(user);
+  } catch (error) {
+      console.error('Error fetching user profile:', error);
+      res.status(500).json({ error: 'Failed to fetch user profile' });
+  }
+});
+
+
+
+
+
+
+
+
+
 app.post('/createacc', async (req, res) => {
     const { username, password } = req.body;
 
@@ -422,9 +457,35 @@ app.put('/mvcapp/requestresponse/:id', async (req, res) => {
     }
   });
   
+  app.put('/update-password/:id', async (req, res) => {
+    const { id } = req.params; // Get the user ID from the URL parameter
+    const { password } = req.body; // Get the new password from the request body
   
-
-
+    try {
+      // Find the user by their ID
+      const user = await prisma.login.findUnique({
+        where: { id: parseInt(id) },
+      });
+  
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+  
+      // Update the user's password
+      const updatedUser = await prisma.login.update({
+        where: { id: parseInt(id) },
+        data: {
+          password: password, // Update the password
+        },
+      });
+  
+      res.status(200).json({ message: 'Password updated successfully', user: updatedUser });
+    } catch (error) {
+      console.error('Error updating password:', error);
+      res.status(500).json({ message: 'Error updating password' });
+    }
+  });
+  
 
 
 // Delete a booking request by ID
