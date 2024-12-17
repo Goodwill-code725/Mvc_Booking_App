@@ -121,6 +121,9 @@ const renderHeader = () => (
     {filteredPayments.length === 0 && (
       <Text style={styles.noBookingsText}>No bookings for this month</Text>
     )}
+    <TouchableOpacity style={styles.generateReportButton} onPress={() => handleGenerateReport()}>
+  <Text style={styles.generateReportButtonText}>Generate Report</Text>
+    </TouchableOpacity>
   </View>
 );
 
@@ -195,14 +198,18 @@ const styles = StyleSheet.create({
   },
   tableRow: {
     flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderWidth: 1, // Add this to make the borders visible
+    borderColor: '#ccc', // Choose a visible border color (e.g., gray)
     paddingVertical: 10,
     alignItems: 'center',
+    backgroundColor: '#fff', // Optional: gives a cleaner look to the table rows
   },
   tableCell: {
     flex: 1,
     textAlign: 'center',
+    borderRightWidth: 1, // Add vertical lines between cells
+    borderColor: '#ccc', // Same border color as row
+    paddingHorizontal: 5, // Adds some space inside cells
   },
   headerText: {
     fontWeight: 'bold',
@@ -217,6 +224,20 @@ const styles = StyleSheet.create({
     color: 'gray',
     marginTop: 20,
     fontStyle: 'italic',
+  },
+  generateReportButton: {
+    marginTop: 10,
+    marginBottom: 20,
+    padding: 10,
+    backgroundColor: '#28a745',  // Green button
+    borderRadius: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  generateReportButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });
 
