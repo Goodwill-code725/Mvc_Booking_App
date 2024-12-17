@@ -13,7 +13,7 @@ const MonthlyReport = () => {
   const [totalIncome, setTotalIncome] = useState(0); // State to hold total monthly income
   const [dailyIncome, setDailyIncome] = useState(0); // State to hold total daily income
   const { apiUrl } = Constants.expoConfig.extra;
-  
+
   useEffect(() => {
     // Fetch payments from the server
     const fetchPayments = async () => {
@@ -31,6 +31,64 @@ const MonthlyReport = () => {
 
     fetchPayments();
   }, []);
+
+  const handleGenerateReport = async () => {
+    try {
+      const response = await fetch(`${apiUrl}/mvcapp/requestresponse`);
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error('Failed to fetch booking data');
+      }
+  
+      const filteredPayments = data.filter(item => item.status === 'Accepted');
+      const csvData = createCSV(filteredPayments);
+  
+      // Debug: Log the CSV data
+      console.log(csvData);  // Check if this outputs a valid CSV string
+  
+      const emailResponse = await fetch(`${apiUrl}/send-email`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          to: 'a.amparogamers@gmail.com',
+          subject: 'Monthly Report',
+          text: 'Please find the attached monthly report.',
+          attachment: csvData,  // Send the CSV content
+        }),
+      });
+  
+      const emailResult = await emailResponse.json();
+      if (emailResponse.ok) {
+        alert('Report sent successfully!');
+      } else {
+        alert('Failed to send report: ' + emailResult.error);
+      }
+    } catch (error) {
+      console.error('Error generating or sending the report:', error);
+      alert('Error generating the report.');
+    }
+  };
+  
+  
+  // Function to generate CSV from filtered payments
+  const createCSV = (payments) => {
+    const header = ['Name', 'Payment', 'Check-in'];
+    const rows = payments.map(item => [
+      `${item.firstname} ${item.lastname}`,
+      `P${item.amount}`,
+      moment(item.checkin).format('YYYY-MM-DD'),
+    ]);
+  
+    // Combine header and rows into CSV format
+    const csvRows = [header, ...rows].map(row => row.join(',')).join('\n');
+    return csvRows;
+  };
+  
+  
+
+
 
   // Filter payments based on the selected month and year, and calculate total monthly income
   const filterPayments = (date, payments) => {
@@ -121,9 +179,10 @@ const renderHeader = () => (
     {filteredPayments.length === 0 && (
       <Text style={styles.noBookingsText}>No bookings for this month</Text>
     )}
-    <TouchableOpacity style={styles.generateReportButton} onPress={() => handleGenerateReport()}>
+   <TouchableOpacity style={styles.generateReportButton} onPress={handleGenerateReport}>
   <Text style={styles.generateReportButtonText}>Generate Report</Text>
     </TouchableOpacity>
+
   </View>
 );
 

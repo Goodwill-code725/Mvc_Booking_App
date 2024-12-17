@@ -9,6 +9,8 @@ npm-debug.*
 *.mobileprovision
 *.orig.*
 web-build/
+# Ignore environment variables
+.env
 
 # macOS
 .DS_Store

@@ -5,6 +5,7 @@ import cors from 'cors';
 import bcryptjs from 'bcryptjs';
 import path from 'path';
 import multer from 'multer';
+import nodemailer from 'nodemailer';// Import nodemailer
 
 
 dotenv.config();
@@ -24,8 +25,11 @@ const storage = multer.diskStorage({
   },
 });
 
+
+
 // Create the Multer instance
 const upload = multer({ storage: storage });
+
 
 // Serve static files from the imageUpload directory
 app.use('/uploads', express.static('imageUpload'));
@@ -40,6 +44,7 @@ app.use(cors());
 
 // Middleware to parse JSON requests
 app.use(express.json());
+
 
 // Basic route to confirm the server is running
 app.get('/', (req, res) => res.send('Express server is running!'));
@@ -135,7 +140,40 @@ app.get('/profile/:userId', async (req, res) => {
   }
 });
 
+//generate report
+app.post('/send-email', async (req, res) => {
+  console.log(req.body); // Log the request body to debug
 
+  const { subject, text, attachment } = req.body;
+
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: process.env.EMAIL_USER, 
+      pass: process.env.EMAIL_PASS,
+    },
+  });
+
+  try {
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,  // Sender's email
+      to: process.env.EMAIL_USER,    // Recipient's email (could be different)
+      subject: 'Monthly Report',
+      text,
+      attachments: [
+        {
+          filename: 'MonthlyReport.csv',
+          content: attachment,  // The CSV content passed from frontend
+        },
+      ],
+    });
+
+    res.status(200).json({ message: 'Email sent successfully!' });
+  } catch (error) {
+    console.error('Error sending email:', error);
+    res.status(500).json({ error: 'Failed to send email.' });
+  }
+});
 
 
 
