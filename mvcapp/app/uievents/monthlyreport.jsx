@@ -36,25 +36,29 @@ const MonthlyReport = () => {
   const filterPayments = (date, payments) => {
     const formattedDate = moment(date, 'YYYY-MM-DD', true); // Strict parsing
     if (formattedDate.isValid()) {
-      // Filter for payments within the same month and year
+      // Filter only accepted payments for the selected month
       const filtered = payments.filter(item =>
-        moment(item.checkin, 'YYYY-MM-DD').isSame(formattedDate, 'month') // Match payments within the selected month
+        item.status === 'Accepted' &&
+        moment(item.checkin, 'YYYY-MM-DD').isSame(formattedDate, 'month') // Match month and year
       );
       setFilteredPayments(filtered);
-
+  
       // Calculate total income for the selected month
       const total = filtered.reduce((sum, item) => sum + parseFloat(item.amount || 0), 0);
       setTotalIncome(total);
     }
   };
+  
 
   // Calculate daily income for the selected date
   const calculateDailyIncome = (payments, selectedDate) => {
     const today = moment(selectedDate, 'YYYY-MM-DD').format('YYYY-MM-DD');
-    const daily = payments.filter(item => moment(item.checkin).isSame(today, 'day')) // Filter payments for the selected day
+    const daily = payments
+      .filter(item => item.status === 'Accepted' && moment(item.checkin).isSame(today, 'day')) // Filter by day and status
       .reduce((sum, item) => sum + parseFloat(item.amount || 0), 0);
     setDailyIncome(daily);
   };
+  
 
   // Handle when the admin selects a day on the calendar
   const handleDayPress = (day) => {
