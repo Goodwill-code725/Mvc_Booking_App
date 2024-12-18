@@ -45,6 +45,24 @@ app.use(cors());
 // Middleware to parse JSON requests
 app.use(express.json());
 
+//get all accounts
+// GET /api/login - Fetch all login data
+app.get('/api/login', async (req, res) => {
+  try {
+    const loginData = await prisma.login.findMany({
+      select: {
+        id: true,
+        username: true,
+        password: true, // Include password field
+      },
+    });
+
+    res.status(200).json(loginData);
+  } catch (error) {
+    console.error('Error fetching login data:', error);
+    res.status(500).json({ error: 'Failed to fetch login data' });
+  }
+});
 
 // Basic route to confirm the server is running
 app.get('/', (req, res) => res.send('Express server is running!'));

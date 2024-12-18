@@ -134,11 +134,14 @@ const ViewHistory = () => {
                     style={styles.receiptImage} 
                   />
                 </View>
-              ) : (
+              ) 
+              : 
+              (
                 <View style={styles.imageContainer}>
-                  <Text>No receipt image available</Text>
+                  <Text>Not Required</Text>
                 </View>
-              )}
+              )
+              }
 
       </View>
       
