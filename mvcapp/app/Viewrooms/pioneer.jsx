@@ -1,18 +1,49 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image } from 'react-native';
-import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Modal } from 'react-native';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import FontAwesome from 'react-native-vector-icons/FontAwesome'; // Import FontAwesome
 import { LinearGradient } from 'expo-linear-gradient'; // Import LinearGradient
+import Constants from 'expo-constants';
 
 const Pioneer = () => {
   const router = useRouter();
+  const { apiUrl } = Constants.expoConfig.extra; // Replace with your API URL from app.json
+  
+  // State for the modal visibility and room data
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [roomData, setRoomData] = useState(null); // Room data state to display in modal
 
+  // Handle navigation back to home screen
   const handleBack = () => {
-    router.push('/home'); // Navigates to the home screen
+    router.push('/home');
   };
 
+  // Handle booking navigation
   const handleBookNow = () => {
-    router.push('/userbooking/pioneer'); // Adjust the path based on your routes
+    router.push('/userbooking/pioneer');
+  };
+
+  // Open Modal
+  const openModal = async () => {
+    try {
+      setIsModalVisible(true);
+      const response = await fetch(`${apiUrl}/rooms/4`); // Fetching room data by ID
+      const data = await response.json();
+      
+      if (response.ok) {
+        setRoomData(data); // Set the room data in state if successful
+      } else {
+        console.error('Failed to fetch room data:', data.message);
+      }
+    } catch (error) {
+      console.error('Error fetching room data:', error);
+    }
+  };
+
+  // Close Modal
+  const closeModal = () => {
+    setIsModalVisible(false);
+    setRoomData(null); // Reset room data when closing modal
   };
 
   return (
@@ -57,6 +88,11 @@ const Pioneer = () => {
           <TouchableOpacity style={styles.bookNowButton} onPress={handleBookNow}>
             <Text style={styles.bookNowButtonText}>Book Now</Text>
           </TouchableOpacity>
+          
+          {/* Room Availability Button */}
+          <TouchableOpacity style={styles.checkAvailabilityButton} onPress={openModal}>
+            <Text style={styles.checkAvailabilityButtonText}>Room Availability</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Contact Information */}
@@ -67,6 +103,41 @@ const Pioneer = () => {
           <Text style={styles.phoneNumber}>Globe: +63 917 987 6543</Text>
         </View>
       </ScrollView>
+
+      {/* Modal for Room Availability */}
+      <Modal
+        visible={isModalVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={closeModal}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            <Text style={styles.modalTitle}>Room Availability</Text>
+            {roomData ? (
+              <View style={styles.modalContent}>
+                <Text style={styles.modalLabel}>Room Type:</Text>
+                <Text style={styles.modalValue}>{roomData.roomType}</Text>
+
+                <Text style={styles.modalLabel}>Room Number:</Text>
+                <Text style={styles.modalValue}>{roomData.roomNumber}</Text>
+
+                <Text style={styles.modalLabel}>Status:</Text>
+                <Text style={styles.modalValue}>{roomData.status}</Text>
+
+                <Text style={styles.modalLabel}>Location:</Text>
+                <Text style={styles.modalValue}>{roomData.location}</Text>
+
+                <TouchableOpacity style={styles.modalCloseButton} onPress={closeModal}>
+                  <Text style={styles.modalCloseButtonText}>Close</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <Text style={styles.modalValue}>Loading room data...</Text>
+            )}
+          </View>
+        </View>
+      </Modal>
     </LinearGradient>
   );
 };
@@ -134,6 +205,21 @@ const styles = StyleSheet.create({
     color: '#555',
     marginBottom: 5,
   },
+  checkAvailabilityButton: {
+    backgroundColor: '#28a745',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 50,
+    marginTop: 15,
+    alignItems: 'center',
+    width: 200,
+    alignSelf: 'center',
+  },
+  checkAvailabilityButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
   contactContainer: {
     marginTop: 20,
     padding: 15,
@@ -160,13 +246,60 @@ const styles = StyleSheet.create({
     backgroundColor: '#007bff',
     paddingVertical: 10,
     paddingHorizontal: 20,
-    borderRadius: 50, // Increased to make it more circular
+    borderRadius: 50,
     marginTop: 15,
     alignItems: 'center',
-    width: 200, // Optionally set a width for consistency
-    alignSelf: 'center', // Center the button horizontally
+    width: 200,
+    alignSelf: 'center',
   },
   bookNowButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  
+  // Modal styles
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  modalContainer: {
+    backgroundColor: 'white',
+    padding: 20,
+    borderRadius: 10,
+    width: 300,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 15,
+    textAlign: 'center',
+  },
+  modalContent: {
+    marginBottom: 20,
+  },
+  modalLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginTop: 10,
+  },
+  modalValue: {
+    fontSize: 16,
+    color: '#555',
+    marginBottom: 5,
+  },
+  modalCloseButton: {
+    backgroundColor: '#007bff',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 50,
+    alignItems: 'center',
+    width: 150,
+    alignSelf: 'center',
+  },
+  modalCloseButtonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',

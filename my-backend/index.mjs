@@ -559,7 +559,7 @@ app.delete('/mvcapp/userbooking/:id', async (req, res) => {
 });
 
 
-
+// get all rooms for editing
 app.get('/api/rooms', async (req, res) => {
   try {
     const rooms = await prisma.roomAvailability.findMany();  // Fetch all rooms
@@ -569,6 +569,35 @@ app.get('/api/rooms', async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch rooms' });  // Handle errors
   }
 });
+
+
+// GET Request to Retrieve Room by ID
+app.get('/rooms/:id', async (req, res) => {
+  const roomId = parseInt(req.params.id); // Get the room ID from the URL
+
+  try {
+    // Fetch the room data from the database
+    const room = await prisma.roomAvailability.findUnique({
+      where: { id: roomId },
+    });
+
+    if (room) {
+      // If the room is found, return it as a response
+      res.status(200).json(room);
+    } else {
+      // If the room is not found, send a 404 error
+      res.status(404).json({ message: 'Room not found' });
+    }
+  } catch (error) {
+    // Catch any errors during database query
+    console.error(error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+
+
+
 
 
 // Update room status

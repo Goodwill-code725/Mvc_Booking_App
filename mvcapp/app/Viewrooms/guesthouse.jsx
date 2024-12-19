@@ -3,28 +3,26 @@ import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import { LinearGradient } from 'expo-linear-gradient';
+import Constants from 'expo-constants';
 
 const Guesthouse = () => {
   const router = useRouter();
 
-  const [isModalVisible, setModalVisible] = useState(false);
+  const { apiUrl } = Constants.expoConfig.extra;
 
-  const guesthouseInfo = {
-    ratePerNight: '₱2,000',
-    view: 'Mountain View',
-    inclusions: [
-      'Free Wi-Fi',
-      'Complimentary breakfast',
-      'Air conditioning',
-      'Private bathroom',
-      'Hot and cold shower',
-    ],
-    roomDetails: {
-      roomType: 'Deluxe',
-      roomNumber: 'A101',
-      status: 'Available',
-      location: '1st Floor, Guesthouse',
-    },
+  const [modalVisible, setModalVisible] = useState(false);
+  const [roomDetails, setRoomDetails] = useState({});
+
+  // Function to fetch room details based on room ID
+  const fetchRoomDetails = async (roomId) => {
+    try {
+      const response = await fetch(`${apiUrl}/rooms/${roomId}`);
+      const data = await response.json();
+      setRoomDetails(data);
+      setModalVisible(true);
+    } catch (error) {
+      console.error('Error fetching room details:', error);
+    }
   };
 
   const handleBack = () => {
@@ -35,8 +33,17 @@ const Guesthouse = () => {
     router.push('/userbooking/guesthouse');
   };
 
-  const toggleModal = () => {
-    setModalVisible(!isModalVisible);
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'Available':
+        return 'green';
+      case 'Not Available':
+        return 'red';
+      case 'Fully Booked':
+        return 'red';
+      default:
+        return 'black';
+    }
   };
 
   return (
@@ -61,22 +68,26 @@ const Guesthouse = () => {
 
         <View style={styles.roomInfoContainer}>
           <Text style={styles.label}>Rate per Night:</Text>
-          <Text style={styles.value}>{guesthouseInfo.ratePerNight}</Text>
+          <Text style={styles.value}>₱2,000</Text>
 
           <Text style={styles.label}>View:</Text>
-          <Text style={styles.value}>{guesthouseInfo.view}</Text>
+          <Text style={styles.value}>Mountain View</Text>
 
           <Text style={styles.label}>Inclusions:</Text>
-          {guesthouseInfo.inclusions.map((item, index) => (
-            <Text key={index} style={styles.inclusionItem}>- {item}</Text>
-          ))}
+          <Text style={styles.inclusionItem}>- Free Wi-Fi</Text>
+          <Text style={styles.inclusionItem}>- Complimentary breakfast</Text>
+          <Text style={styles.inclusionItem}>- Air conditioning</Text>
+          <Text style={styles.inclusionItem}>- Private bathroom</Text>
+          <Text style={styles.inclusionItem}>- Hot and cold shower</Text>
 
           <TouchableOpacity style={styles.bookNowButton} onPress={handleBookNow}>
             <Text style={styles.bookNowButtonText}>Book Now</Text>
           </TouchableOpacity>
 
-          {/* New Button to Show Modal */}
-          <TouchableOpacity style={styles.detailsButton} onPress={toggleModal}>
+          <TouchableOpacity
+            style={styles.detailsButton}
+            onPress={() => fetchRoomDetails(3)} // ID 3 for Guesthouse room details
+          >
             <Text style={styles.detailsButtonText}>View Room Details</Text>
           </TouchableOpacity>
         </View>
@@ -84,20 +95,37 @@ const Guesthouse = () => {
 
       {/* Modal for Room Details */}
       <Modal
-        transparent={true}
-        visible={isModalVisible}
+        visible={modalVisible}
         animationType="slide"
-        onRequestClose={toggleModal}
+        transparent={true}
+        onRequestClose={() => setModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Room Details</Text>
-            <Text style={styles.modalText}>Room Type: {guesthouseInfo.roomDetails.roomType}</Text>
-            <Text style={styles.modalText}>Room Number: {guesthouseInfo.roomDetails.roomNumber}</Text>
-            <Text style={styles.modalText}>Status: {guesthouseInfo.roomDetails.status}</Text>
-            <Text style={styles.modalText}>Location: {guesthouseInfo.roomDetails.location}</Text>
-            <TouchableOpacity style={styles.closeButton} onPress={toggleModal}>
-              <Text style={styles.closeButtonText}>Close</Text>
+          <View style={styles.modalContainer}>
+            <Text style={styles.modalTitle}>Room Availability</Text>
+
+            {/* Room Type, Number of Rooms, and Location */}
+            <View style={styles.modalContent}>
+              <Text style={styles.modalLabel}>Room Type:</Text>
+              <Text style={styles.modalValue}>{roomDetails.roomType}</Text>
+
+              <Text style={styles.modalLabel}>Number of Rooms:</Text>
+              <Text style={styles.modalValue}>{roomDetails.roomNumber}</Text>
+
+              {/* Status with conditional color */}
+              <Text style={[styles.modalLabel, { color: getStatusColor(roomDetails.status) }]}>
+                Status:
+              </Text>
+              <Text style={[styles.modalValue, { color: getStatusColor(roomDetails.status) }]}>
+                {roomDetails.status}
+              </Text>
+
+              <Text style={styles.modalLabel}>Location:</Text>
+              <Text style={styles.modalValue}>{roomDetails.location}</Text>
+            </View>
+
+            <TouchableOpacity style={styles.modalCloseButton} onPress={() => setModalVisible(false)}>
+              <Text style={styles.modalCloseButtonText}>Close</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -202,34 +230,45 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background for modal
   },
-  modalContent: {
-    backgroundColor: '#fff',
+  modalContainer: {
+    backgroundColor: 'white', // White background for modal
     padding: 20,
     borderRadius: 10,
-    width: '80%',
-    alignItems: 'center',
+    width: 300, // Fixed width for the modal
   },
   modalTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    marginBottom: 10,
+    marginBottom: 15,
+    textAlign: 'center', // Center the title text
   },
-  modalText: {
+  modalContent: {
+    marginBottom: 20, // Space below content
+  },
+  modalLabel: {
     fontSize: 16,
-    marginBottom: 5,
+    fontWeight: '600',
+    marginTop: 10, // Top margin for labels
   },
-  closeButton: {
-    backgroundColor: '#dc3545',
+  modalValue: {
+    fontSize: 16,
+    color: '#555', // Default color for values
+    marginBottom: 5, // Space between value items
+  },
+  modalCloseButton: {
+    backgroundColor: '#007bff', // Blue background for close button
     paddingVertical: 10,
     paddingHorizontal: 20,
-    borderRadius: 25,
-    marginTop: 15,
+    borderRadius: 50,
+    alignItems: 'center',
+    width: 150, // Fixed width for close button
+    alignSelf: 'center', // Center the button
   },
-  closeButtonText: {
+  modalCloseButtonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
