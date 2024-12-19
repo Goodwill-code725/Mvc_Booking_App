@@ -46,6 +46,19 @@ const Pioneer = () => {
     setRoomData(null); // Reset room data when closing modal
   };
 
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'Available':
+        return 'green';
+      case 'Not Available':
+        return 'red';
+      case 'Fully Booked':
+        return 'red';
+      default:
+        return 'black';
+    }
+  };
+
   return (
     <LinearGradient
       colors={['#e0f7fa', '#ffffff']} // Gradient colors
@@ -122,8 +135,13 @@ const Pioneer = () => {
                 <Text style={styles.modalLabel}>Room Number:</Text>
                 <Text style={styles.modalValue}>{roomData.roomNumber}</Text>
 
-                <Text style={styles.modalLabel}>Status:</Text>
-                <Text style={styles.modalValue}>{roomData.status}</Text>
+                 {/* Status with conditional color */}
+                              <Text style={[styles.modalLabel, { color: getStatusColor(roomData.status) }]}>
+                                Status:
+                              </Text>
+                              <Text style={[styles.modalValue, { color: getStatusColor(roomData.status) }]}>
+                                {roomData.status}
+                              </Text>
 
                 <Text style={styles.modalLabel}>Location:</Text>
                 <Text style={styles.modalValue}>{roomData.location}</Text>
