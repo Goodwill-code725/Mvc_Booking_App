@@ -1,5 +1,5 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image } from 'react-native';
-import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Modal } from 'react-native';
+import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
 import FontAwesome from 'react-native-vector-icons/FontAwesome'; // Import FontAwesome
 import { LinearGradient } from 'expo-linear-gradient'; // Import LinearGradient
@@ -32,12 +32,25 @@ const Alumni = () => {
     ],
   };
 
+  // Modal state
+  const [modalVisible, setModalVisible] = useState(false);
+  const [roomDetails, setRoomDetails] = useState({});
+
   const handleBack = () => {
     router.replace('/(tabs)/home'); // Navigates to the home screen
   };
 
   const handleBookNow = () => {
     router.push('/userbooking/alumni'); // Adjust the path based on your routes
+  };
+
+  const showRoomAvailability = (room) => {
+    setRoomDetails(room);
+    setModalVisible(true);
+  };
+
+  const closeModal = () => {
+    setModalVisible(false);
   };
 
   return (
@@ -56,7 +69,7 @@ const Alumni = () => {
       {/* Scrollable Content */}
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Room 1 Title */}
-        <Text style={styles.roomTitle}>Room 1</Text>
+        <Text style={styles.roomTitle}>Standard Room</Text>
 
         {/* Room 1 Image */}
         <Image
@@ -81,10 +94,20 @@ const Alumni = () => {
           <TouchableOpacity style={styles.bookNowButton} onPress={handleBookNow}>
             <Text style={styles.bookNowButtonText}>Book Now</Text>
           </TouchableOpacity>
+
+          {/* Room Availability Button */}
+          <TouchableOpacity style={styles.bookNowButton} onPress={() => showRoomAvailability({
+            type: "Standard Room",
+            number: "101",
+            status: "Available",
+            location: "1st Floor"
+          })}>
+            <Text style={styles.bookNowButtonText}>Room Availability</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Room 2 Title */}
-        <Text style={styles.roomTitle}>Room 2</Text>
+        <Text style={styles.roomTitle}>Deluxe</Text>
 
         {/* Room 2 Image */}
         <Image
@@ -109,6 +132,16 @@ const Alumni = () => {
           <TouchableOpacity style={styles.bookNowButton} onPress={handleBookNow}>
             <Text style={styles.bookNowButtonText}>Book Now</Text>
           </TouchableOpacity>
+
+          {/* Room Availability Button */}
+          <TouchableOpacity style={styles.bookNowButton} onPress={() => showRoomAvailability({
+            type: "Deluxe Room",
+            number: "102",
+            status: "Booked",
+            location: "2nd Floor"
+          })}>
+            <Text style={styles.bookNowButtonText}>Room Availability</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Contact Us Section */}
@@ -119,6 +152,28 @@ const Alumni = () => {
           <Text style={styles.phoneNumber}>Globe +63 917 987 6543</Text>
         </View>
       </ScrollView>
+
+      {/* Modal for Room Availability */}
+      <Modal
+        visible={modalVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={closeModal}
+      >
+        <View style={styles.modalBackground}>
+          <View style={styles.modalContainer}>
+            <Text style={styles.modalTitle}>Room Availability</Text>
+            <Text style={styles.modalContent}>Room Type: {roomDetails.type}</Text>
+            <Text style={styles.modalContent}>Room Number: {roomDetails.number}</Text>
+            <Text style={styles.modalContent}>Status: {roomDetails.status}</Text>
+            <Text style={styles.modalContent}>Location: {roomDetails.location}</Text>
+
+            <TouchableOpacity style={styles.closeModalButton} onPress={closeModal}>
+              <Text style={styles.closeModalButtonText}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </LinearGradient>
   );
 };
@@ -228,7 +283,40 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     // Removed color to prevent highlighting
   },
+  modalBackground: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  modalContainer: {
+    backgroundColor: '#fff',
+    padding: 20,
+    borderRadius: 10,
+    width: '80%',
+    alignItems: 'center',
+  },
+  modalTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    marginBottom: 15,
+  },
+  modalContent: {
+    fontSize: 18,
+    marginBottom: 10,
+  },
+  closeModalButton: {
+    backgroundColor: '#007bff',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 50,
+    marginTop: 15,
+  },
+  closeModalButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
 });
 
 export default Alumni;
-

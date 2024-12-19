@@ -64,13 +64,24 @@ model Login {
 }
 
 model AdminLogin {
-  id        Int                    @id @default(autoincrement())
-  username  String                 @unique
-  password  String
-  createdAt DateTime               @default(now())
-  updatedAt DateTime               @updatedAt
-  adminBookings AdminBooking[]     // Relation to AdminBooking
+  id                Int                    @id @default(autoincrement())
+  username          String                 @unique
+  password          String
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  adminBookings     AdminBooking[]         // Relation to AdminBooking
+  
 }
+
+model RoomAvailability {
+  id          Int      @id @default(autoincrement())
+  roomNumber  String   // Store multiple room numbers as a comma-separated string (e.g., "23,25,36")
+  status      String   // Store room status (Available, Booked, etc.)
+  roomType    String   // Store the type of room (Single, Double, Suite, etc.)
+  location    String   // Store the location of the room
+}
+
+
 
 model AdminBooking {
   id           Int       @id @default(autoincrement())

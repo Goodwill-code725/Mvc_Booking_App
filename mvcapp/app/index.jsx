@@ -138,6 +138,13 @@ export default function LoginScreen() {
         <Text style={styles.loginButtonText}>Create Account</Text>
       </TouchableOpacity>
 
+
+
+      {/* Can't Sign-in? Button */}
+          <TouchableOpacity onPress={() => console.log("Can't sign-in clicked!")}>
+            <Text style={styles.cantSignInText}>Can't Sign-in?</Text>
+          </TouchableOpacity>
+
       {/* Create Account Modal */}
       <Modal visible={isModalVisible} animationType="slide" transparent={true}>
         <View style={styles.modalContainer}>
@@ -184,6 +191,14 @@ export default function LoginScreen() {
 
 
 const styles = StyleSheet.create({
+  cantSignInText: {
+    color: '#007BFF', // Blue color for emphasis
+    fontSize: 16, // Adjust font size
+    textAlign: 'center', // Center the text
+    marginTop: 10, // Add spacing
+    textDecorationLine: 'underline', // Underline the text for emphasis
+  },
+  
   container: {
     flex: 1,
     justifyContent: 'center',

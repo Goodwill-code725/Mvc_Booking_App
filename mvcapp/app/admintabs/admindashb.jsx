@@ -32,6 +32,10 @@ const AdminDashboard = () => {
     router.push('/uievents/accrecovery');
   };
 
+  const handleRoomStatus = () => {
+    router.push('/uievents/roomstatus'); // Replace with your actual route for room status
+  };
+
   const renderTableHeader = () => (
     <View style={styles.tableHeader}>
       <Text style={styles.tableHeaderText}>Name</Text>
@@ -55,6 +59,9 @@ const AdminDashboard = () => {
         </TouchableOpacity>
         <TouchableOpacity onPress={handleSampleImage} style={styles.buttonSecondary}>
           <Text style={styles.buttonText}>Account Recovery Requests</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={handleRoomStatus} style={styles.buttonSecondary}>
+          <Text style={styles.buttonText}>Room Status</Text>
         </TouchableOpacity>
         <Text style={styles.title}>Pending Requests</Text>
         <View style={styles.tableFlexContainer}>

@@ -30,7 +30,7 @@ const Pioneer = () => {
 
       {/* Scrollable Content */}
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.roomTitle}>Available Rooms</Text>
+        <Text style={styles.roomTitle}>Pioneer Room</Text>
         
         {/* Guesthouse Image */}
         <Image

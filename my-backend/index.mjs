@@ -558,6 +558,56 @@ app.delete('/mvcapp/userbooking/:id', async (req, res) => {
   }
 });
 
+
+
+app.get('/api/rooms', async (req, res) => {
+  try {
+    const rooms = await prisma.roomAvailability.findMany();  // Fetch all rooms
+    res.json(rooms);  // Send the rooms data as JSON
+  } catch (error) {
+    console.error('Error fetching rooms:', error);
+    res.status(500).json({ error: 'Failed to fetch rooms' });  // Handle errors
+  }
+});
+
+
+// Update room status
+app.put('/api/rooms/:id', async (req, res) => {
+  const { id } = req.params;
+  const { status, roomType, roomNumber } = req.body;  // Now handling more fields
+
+  console.log(`Received PUT request to update room with ID: ${id}`);
+  console.log(`Request body: `, { status, roomType, roomNumber });
+
+  try {
+    const updatedRoom = await prisma.roomAvailability.update({ // Correct casing here
+      where: { id: parseInt(id) },
+      data: { status, roomType, roomNumber },  // Update more fields
+    });
+    console.log(`Room updated successfully: `, updatedRoom); // Log the updated room details
+    res.json(updatedRoom);
+  } catch (error) {
+    console.error(`Error updating room with ID: ${id}`, error); // Log the error
+    res.status(500).send('Error updating room details');
+  }
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Start the server
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));

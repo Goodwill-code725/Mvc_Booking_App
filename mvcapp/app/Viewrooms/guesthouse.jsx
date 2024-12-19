@@ -1,11 +1,13 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image } from 'react-native';
-import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Modal } from 'react-native';
+import React, { useState } from 'react';
 import { useRouter } from 'expo-router';
-import FontAwesome from 'react-native-vector-icons/FontAwesome'; // Import FontAwesome
-import { LinearGradient } from 'expo-linear-gradient'; // Import LinearGradient
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const Guesthouse = () => {
   const router = useRouter();
+
+  const [isModalVisible, setModalVisible] = useState(false);
 
   const guesthouseInfo = {
     ratePerNight: '₱2,000',
@@ -17,22 +19,31 @@ const Guesthouse = () => {
       'Private bathroom',
       'Hot and cold shower',
     ],
+    roomDetails: {
+      roomType: 'Deluxe',
+      roomNumber: 'A101',
+      status: 'Available',
+      location: '1st Floor, Guesthouse',
+    },
   };
 
   const handleBack = () => {
-    router.replace('/(tabs)/home'); // Navigates to the home screen
+    router.replace('/(tabs)/home');
   };
 
   const handleBookNow = () => {
-    router.push('/userbooking/guesthouse'); // Adjust the path based on your routes
+    router.push('/userbooking/guesthouse');
+  };
+
+  const toggleModal = () => {
+    setModalVisible(!isModalVisible);
   };
 
   return (
     <LinearGradient
-      colors={['#e0f7fa', '#ffffff']} // Gradient colors
+      colors={['#e0f7fa', '#ffffff']}
       style={styles.container}
     >
-      {/* Fixed Header with Back Button */}
       <View style={styles.header}>
         <TouchableOpacity onPress={handleBack} style={styles.backButton}>
           <FontAwesome name="arrow-left" size={24} color="#007bff" />
@@ -40,18 +51,14 @@ const Guesthouse = () => {
         <Text style={styles.headerTitle}>Guesthouse</Text>
       </View>
 
-      {/* Scrollable Content */}
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Guesthouse Title */}
-        <Text style={styles.roomTitle}>Mountain View Guesthouse</Text>
+        <Text style={styles.roomTitle}>Mountain View College Guesthouse</Text>
 
-        {/* Guesthouse Image */}
         <Image
           source={require('../pictures/dining.jpg')}
           style={styles.roomImage}
         />
 
-        {/* Guesthouse Information Container */}
         <View style={styles.roomInfoContainer}>
           <Text style={styles.label}>Rate per Night:</Text>
           <Text style={styles.value}>{guesthouseInfo.ratePerNight}</Text>
@@ -64,20 +71,37 @@ const Guesthouse = () => {
             <Text key={index} style={styles.inclusionItem}>- {item}</Text>
           ))}
 
-          {/* Book Now Button */}
           <TouchableOpacity style={styles.bookNowButton} onPress={handleBookNow}>
             <Text style={styles.bookNowButtonText}>Book Now</Text>
           </TouchableOpacity>
-        </View>
 
-        {/* Contact Us Section */}
-        <View style={styles.contactContainer}>
-          <Text style={styles.contactTitle}>Contact Us</Text>
-          <Text style={styles.contactInfo}>For inquiries or reservations, please contact us at:</Text>
-          <Text style={styles.phoneNumber}>Smart +63 917 123 4567</Text>
-          <Text style={styles.phoneNumber}>Globe +63 917 987 6543</Text>
+          {/* New Button to Show Modal */}
+          <TouchableOpacity style={styles.detailsButton} onPress={toggleModal}>
+            <Text style={styles.detailsButtonText}>View Room Details</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
+
+      {/* Modal for Room Details */}
+      <Modal
+        transparent={true}
+        visible={isModalVisible}
+        animationType="slide"
+        onRequestClose={toggleModal}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Room Details</Text>
+            <Text style={styles.modalText}>Room Type: {guesthouseInfo.roomDetails.roomType}</Text>
+            <Text style={styles.modalText}>Room Number: {guesthouseInfo.roomDetails.roomNumber}</Text>
+            <Text style={styles.modalText}>Status: {guesthouseInfo.roomDetails.status}</Text>
+            <Text style={styles.modalText}>Location: {guesthouseInfo.roomDetails.location}</Text>
+            <TouchableOpacity style={styles.closeButton} onPress={toggleModal}>
+              <Text style={styles.closeButtonText}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </LinearGradient>
   );
 };
@@ -129,7 +153,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#f9f9f9',
     marginTop: 20,
-    marginBottom: 20,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
@@ -153,38 +176,63 @@ const styles = StyleSheet.create({
     backgroundColor: '#007bff',
     paddingVertical: 10,
     paddingHorizontal: 20,
-    borderRadius: 50, // Increased to make it more circular
+    borderRadius: 25,
     marginTop: 15,
     alignItems: 'center',
-    width: 200, // Optionally set a width for consistency
-    alignSelf: 'center', // Center the button horizontally
+    alignSelf: 'center',
   },
   bookNowButtonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
   },
-  contactContainer: {
-    marginTop: 30,
-    padding: 15,
-    backgroundColor: '#F1F1F1',
-    borderRadius: 10,
-    marginBottom: 50, // Added marginBottom for extra space
+  detailsButton: {
+    backgroundColor: '#28a745',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 25,
+    marginTop: 15,
+    alignItems: 'center',
+    alignSelf: 'center',
   },
-  contactTitle: {
-    fontSize: 22,
+  detailsButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    padding: 20,
+    borderRadius: 10,
+    width: '80%',
+    alignItems: 'center',
+  },
+  modalTitle: {
+    fontSize: 20,
     fontWeight: 'bold',
     marginBottom: 10,
-    textAlign: 'center',
   },
-  contactInfo: {
+  modalText: {
     fontSize: 16,
     marginBottom: 5,
-    textAlign: 'center',
   },
-  phoneNumber: {
+  closeButton: {
+    backgroundColor: '#dc3545',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 25,
+    marginTop: 15,
+  },
+  closeButtonText: {
+    color: '#fff',
     fontSize: 16,
-    textAlign: 'center',
+    fontWeight: 'bold',
   },
 });
 
