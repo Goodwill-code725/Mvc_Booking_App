@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Modal } from 'react-native';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -7,11 +7,39 @@ import Constants from 'expo-constants';
 
 const Alumni = () => {
   const router = useRouter();
-
-
   const { apiUrl } = Constants.expoConfig.extra;
   const [modalVisible, setModalVisible] = useState(false);
   const [roomDetails, setRoomDetails] = useState({});
+  const [allRoomsData, setAllRoomsData] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchRoomData = async () => {
+      try {
+        setIsLoading(true);
+  
+        // Fetch Room 1 details
+        const response1 = await fetch(`${apiUrl}/rooms/1`);
+        const data1 = await response1.json();
+  
+        // Fetch Room 2 details
+        const response2 = await fetch(`${apiUrl}/rooms/2`);
+        const data2 = await response2.json();
+  
+        if (response1.ok && response2.ok) {
+          setAllRoomsData([data1, data2]); // Assuming API returns data for each room
+        } else {
+          console.error('Failed to fetch rooms:', data1.message, data2.message);
+        }
+      } catch (error) {
+        console.error('Error fetching rooms:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+  
+    fetchRoomData();
+  }, []);
   
 
 
@@ -43,10 +71,21 @@ const Alumni = () => {
     router.replace('/(tabs)/home'); // Navigates to the home screen
   };
 
-  const handleBookNow = () => {
-    router.push('/userbooking/alumni'); // Adjust the path based on your routes
+  const handleBookNow = (roomId) => {
+    const room = allRoomsData.find((r) => r.id === roomId);
+    if (!room) {
+      alert('Room information is unavailable. Please try again later.');
+      return;
+    }
+  
+    if (room.status === 'Not Available' || room.status === 'Fully Booked') {
+      alert('The room is not available. Please try again later.');
+    } else {
+      router.push(`/userbooking/alumni`); // Adjust the path based on your routes
+    }
   };
-
+  
+  
   return (
     <LinearGradient
       colors={['#e0f7fa', '#ffffff']} // Gradient colors
@@ -87,7 +126,14 @@ const Alumni = () => {
           <Text style={styles.inclusionItem}>- Hot and cold shower</Text>
           
           {/* Book Now Button */}
-          <TouchableOpacity style={styles.bookNowButton} onPress={handleBookNow}>
+          <TouchableOpacity
+            style={[
+              styles.bookNowButton,
+              (isLoading || allRoomsData.find((r) => r.id === 1)?.status !== 'Available') && { backgroundColor: '#ccc' },
+            ]}
+            onPress={() => handleBookNow(1)}
+            disabled={isLoading || allRoomsData.find((r) => r.id === 1)?.status !== 'Available'}
+          >
             <Text style={styles.bookNowButtonText}>Book Now</Text>
           </TouchableOpacity>
 
@@ -123,7 +169,14 @@ const Alumni = () => {
           <Text style={styles.inclusionItem}>- Mini-bar</Text>
           
           {/* Book Now Button */}
-          <TouchableOpacity style={styles.bookNowButton} onPress={handleBookNow}>
+          <TouchableOpacity
+            style={[
+              styles.bookNowButton,
+              (isLoading || allRoomsData.find((r) => r.id === 2)?.status !== 'Available') && { backgroundColor: '#ccc' },
+            ]}
+            onPress={() => handleBookNow(2)}
+            disabled={isLoading || allRoomsData.find((r) => r.id === 2)?.status !== 'Available'}
+          >
             <Text style={styles.bookNowButtonText}>Book Now</Text>
           </TouchableOpacity>
 
@@ -158,19 +211,24 @@ const Alumni = () => {
         <Text style={styles.modalLabel}>Room Type:</Text>
         <Text style={styles.modalValue}>{roomDetails.roomType}</Text>
 
-        <Text style={styles.modalLabel}>Rooms:</Text>
+        <Text style={styles.modalLabel}>Room(s):</Text>
         <Text style={styles.modalValue}>{roomDetails.roomNumber}</Text>
 
-        {/* Status with conditional color */}
+       
+
+        <Text style={styles.modalLabel}>Location:</Text>
+        <Text style={styles.modalValue}>{roomDetails.location}</Text>
+        
+        <Text style={styles.modalLabel}>Will be available on:</Text>
+        <Text style={styles.modalValue}>{new Date(roomDetails.date).toDateString()}</Text>
+
+         {/* Status with conditional color */}
         <Text style={[styles.modalLabel, { color: getStatusColor(roomDetails.status) }]}>
           Status:
         </Text>
         <Text style={[styles.modalValue, { color: getStatusColor(roomDetails.status) }]}>
           {roomDetails.status}
         </Text>
-
-        <Text style={styles.modalLabel}>Location:</Text>
-        <Text style={styles.modalValue}>{roomDetails.location}</Text>
       </View>
 
       {/* Close Button */}

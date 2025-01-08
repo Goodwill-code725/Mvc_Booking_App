@@ -373,7 +373,7 @@ const handleDateChange = (event, selectedDate) => {
 
 
             {/* Date Picker */}
-            <Text style={styles.label}>Select Date</Text>
+            <Text style={styles.label}>Select Date Availability</Text>
                         <DateTimePicker
                           value={updatedRoomDetails.date}
                           mode="date"

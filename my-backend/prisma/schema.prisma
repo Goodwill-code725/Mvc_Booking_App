@@ -78,15 +78,13 @@ model AdminLogin {
 
 model RoomAvailability {
   id          Int      @id @default(autoincrement())
-  roomNumber  String   // Store multiple room numbers as a comma-separated string (e.g., "23,25,36")
-  status      String   // Store room status (Available, Booked, etc.)
-  roomType    String   // Store the type of room (Single, Double, Suite, etc.)
+  roomNumber  String   // Store multiple room numbers as a comma-separated string 
+  status      String   // Store room status 
+  roomType    String   // Store the type of room 
   location    String   // Store the location of the room
   date        DateTime? // Optional field
 
 }
-
-  
 
 
 model AdminBooking {

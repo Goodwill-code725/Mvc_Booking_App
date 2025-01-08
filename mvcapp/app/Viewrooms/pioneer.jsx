@@ -5,13 +5,72 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome'; // Import FontA
 import { LinearGradient } from 'expo-linear-gradient'; // Import LinearGradient
 import Constants from 'expo-constants';
 
+
+useEffect(() => {
+  const fetchRoomData = async () => {
+    try {
+      const response = await fetch(`${apiUrl}/rooms/4`); // Fetch room data on mount
+      const data = await response.json();
+
+      if (response.ok) {
+        setRoomData(data); // Update room data
+      } else {
+        console.error('Failed to fetch room data:', data.message);
+      }
+    } catch (error) {
+      console.error('Error fetching room data:', error);
+    }
+  };
+
+  fetchRoomData();
+}, []);
+
 const Pioneer = () => {
   const router = useRouter();
   const { apiUrl } = Constants.expoConfig.extra; // Replace with your API URL from app.json
-  
-  // State for the modal visibility and room data
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const [roomData, setRoomData] = useState(null); // Room data state to display in modal
+  const [roomData, setRoomData] = useState({roomType: '',
+    roomNumber: '',
+    location: '',
+    status: '',
+    date: '',}); // Room data state to display in modal
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+      const fetchRoomData = async () => {
+        try {
+          setIsLoading(true);
+          const response = await fetch(`${apiUrl}/rooms/4`);
+          const data = await response.json();
+    
+          if (response.ok) {
+            setRoomData(data);
+          } else {
+            console.error('Failed to fetch room data:', data.message);
+          }
+        } catch (error) {
+          console.error('Error fetching room data:', error);
+        } finally {
+          setIsLoading(false); // Mark loading as complete
+        }
+      };
+    
+      fetchRoomData();
+    }, []);
+    
+    const handleBookNow = () => {
+      if (isLoading) {
+        alert('Checking room availability. Please wait...');
+        return;
+      }
+    
+      if (!roomData || roomData.status === 'Not Available' || roomData.status === 'Fully Booked') {
+        alert('The room is not available. Please try again later.');
+      } else {
+        router.push('/userbooking/pioneer');
+      }
+    };
+    
 
   // Handle navigation back to home screen
   const handleBack = () => {
@@ -19,9 +78,9 @@ const Pioneer = () => {
   };
 
   // Handle booking navigation
-  const handleBookNow = () => {
-    router.push('/userbooking/pioneer');
-  };
+ 
+  
+  
 
   // Open Modal
   const openModal = async () => {
@@ -132,8 +191,10 @@ const Pioneer = () => {
                 <Text style={styles.modalLabel}>Room Type:</Text>
                 <Text style={styles.modalValue}>{roomData.roomType}</Text>
 
-                <Text style={styles.modalLabel}>Room Number:</Text>
+                <Text style={styles.modalLabel}>Room(s):</Text>
                 <Text style={styles.modalValue}>{roomData.roomNumber}</Text>
+                <Text style={styles.modalLabel}>Location:</Text>
+                <Text style={styles.modalValue}>{roomData.location}</Text>
 
                  {/* Status with conditional color */}
                               <Text style={[styles.modalLabel, { color: getStatusColor(roomData.status) }]}>
@@ -142,9 +203,9 @@ const Pioneer = () => {
                               <Text style={[styles.modalValue, { color: getStatusColor(roomData.status) }]}>
                                 {roomData.status}
                               </Text>
-
-                <Text style={styles.modalLabel}>Location:</Text>
-                <Text style={styles.modalValue}>{roomData.location}</Text>
+                <Text style={styles.modalLabel}>Will be available on:</Text>
+                <Text style={styles.modalValue}>{new Date(roomData.date).toDateString()}</Text>
+                
 
                 <TouchableOpacity style={styles.modalCloseButton} onPress={closeModal}>
                   <Text style={styles.modalCloseButtonText}>Close</Text>

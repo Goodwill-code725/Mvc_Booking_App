@@ -29,7 +29,10 @@ const Guesthouse = () => {
     router.replace('/(tabs)/home');
   };
 
-  const handleBookNow = () => {
+  const handleBookNow = () => { 
+    if (roomDetails.status === 'Not Available' || roomDetails.status === 'Fully Booked') {
+    alert('Try again later');
+  } else
     router.push('/userbooking/guesthouse');
   };
 
@@ -109,19 +112,21 @@ const Guesthouse = () => {
               <Text style={styles.modalLabel}>Room Type:</Text>
               <Text style={styles.modalValue}>{roomDetails.roomType}</Text>
 
-              <Text style={styles.modalLabel}>Number of Rooms:</Text>
+              <Text style={styles.modalLabel}>Room(s):</Text>
               <Text style={styles.modalValue}>{roomDetails.roomNumber}</Text>
-
-              {/* Status with conditional color */}
-              <Text style={[styles.modalLabel, { color: getStatusColor(roomDetails.status) }]}>
-                Status:
-              </Text>
-              <Text style={[styles.modalValue, { color: getStatusColor(roomDetails.status) }]}>
-                {roomDetails.status}
-              </Text>
-
               <Text style={styles.modalLabel}>Location:</Text>
-              <Text style={styles.modalValue}>{roomDetails.location}</Text>
+               <Text style={styles.modalValue}>{roomDetails.location}</Text>
+               
+               <Text style={styles.modalLabel}>Will be available on:</Text>
+                      <Text style={styles.modalValue}>{new Date(roomDetails.date).toDateString()}</Text>
+                  {/* Status with conditional color */}
+                                <Text style={[styles.modalLabel, { color: getStatusColor(roomDetails.status) }]}>
+                                  Status:
+                                </Text>
+                                <Text style={[styles.modalValue, { color: getStatusColor(roomDetails.status) }]}>
+                                  {roomDetails.status}
+                                </Text>
+             
             </View>
 
             <TouchableOpacity style={styles.modalCloseButton} onPress={() => setModalVisible(false)}>
