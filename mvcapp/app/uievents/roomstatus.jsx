@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { SelectList } from 'react-native-dropdown-select-list';
 import Constants from 'expo-constants';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 const RoomStatus = () => {
   const router = useRouter();
@@ -16,12 +17,13 @@ const RoomStatus = () => {
   const [guestHouseModalVisible, setGuestHouseModalVisible] = useState(false);
   const [pioneerModalVisible, setPioneerModalVisible] = useState(false);
   const [selectedRoomId, setSelectedRoomId] = useState(null);
-
+  
   // States for holding the updated room details
   const [updatedRoomDetails, setUpdatedRoomDetails] = useState({
     roomType: '',
     roomNumber: '',
     status: '',
+    date: new Date(), 
   });
 
   const { apiUrl } = Constants.expoConfig.extra;
@@ -62,6 +64,7 @@ const RoomStatus = () => {
       roomType: room.roomType,
       roomNumber: room.roomNumber,
       status: room.status,
+      date: new Date(),
     });
     setSelectedRoomId(room.id);  // Store the room ID here
     setModalVisible(true);  // Open modal
@@ -72,6 +75,7 @@ const RoomStatus = () => {
       roomType: room.roomType,
       roomNumber: room.roomNumber,
       status: room.status,
+      date: new Date(),
     });
     setSelectedRoomId(room.id);  // Store the room ID here
     setGuestHouseModalVisible(true);
@@ -82,6 +86,7 @@ const RoomStatus = () => {
       roomType: room.roomType,
       roomNumber: room.roomNumber,
       status: room.status,
+      date: new Date(),  
     });
     setSelectedRoomId(room.id);  // Store the room ID here
     setPioneerModalVisible(true);
@@ -115,6 +120,14 @@ const RoomStatus = () => {
     }
   };
   
+//new
+
+const handleDateChange = (event, selectedDate) => {
+  const currentDate = selectedDate || updatedRoomDetails.date;
+  // Remove the time portion by setting the time to 00:00:00
+  const cleanedDate = new Date(currentDate.setHours(0, 0, 0, 0));  // Setting time to 00:00:00
+  setUpdatedRoomDetails({ ...updatedRoomDetails, date: cleanedDate });
+};
 
 
 
@@ -132,7 +145,7 @@ const RoomStatus = () => {
               <Text style={styles.roomDetail}>Room Number: {room.roomNumber}</Text>
               <Text style={styles.roomDetail}>Status: {room.status}</Text>
               <Text style={styles.roomDetail}>Location: {room.location}</Text>
-
+              <Text style={styles.roomDetail}>Date: {new Date(room.date).toDateString()}</Text>
               <Button
                 title="Edit Room"
                 onPress={() => handleRoomEdit(room)}
@@ -178,13 +191,35 @@ const RoomStatus = () => {
               style={styles.input}
             />
 
+
+
+            {/* Date Picker */}
+                        <Text style={styles.label}>Select Date</Text>
+                        <DateTimePicker
+                          value={updatedRoomDetails.date}
+                          mode="date"
+                          display="default"
+                          onChange={handleDateChange}
+                          style={styles.input}
+                        />
+
+              {/* Display selected date in TextInput */}
+                <TextInput
+                  placeholder="Selected Date"
+                  value={updatedRoomDetails.date.toDateString()}  // Show date in a readable format
+                  style={styles.input}
+                  editable={false}  // Make the TextInput read-only
+               />
+
+
+
               <Button
                 title="Save Changes"
                 onPress={handleUpdateRoomStatus}  // No need to pass room.id now
                 color="green"
               />
 
-
+             
 
 
             <Button title="Close" onPress={() => setModalVisible(false)} color="red" />
@@ -202,6 +237,7 @@ const RoomStatus = () => {
               <Text style={styles.roomDetail}>Room Number: {room.roomNumber}</Text>
               <Text style={styles.roomDetail}>Status: {room.status}</Text>
               <Text style={styles.roomDetail}>Location: {room.location}</Text>
+              <Text style={styles.roomDetail}>Date: {new Date(room.date).toDateString()}</Text>
 
               <Button
                 title="Edit Room"
@@ -248,6 +284,24 @@ const RoomStatus = () => {
               style={styles.input}
             />
 
+            {/* Date Picker */}
+            <Text style={styles.label}>Select Date</Text>
+                        <DateTimePicker
+                          value={updatedRoomDetails.date}
+                          mode="date"
+                          display="default"
+                          onChange={handleDateChange}
+                          style={styles.input}
+                        />
+
+              {/* Display selected date in TextInput */}
+                <TextInput
+                  placeholder="Selected Date"
+                  value={updatedRoomDetails.date.toDateString()}  // Show date in a readable format
+                  style={styles.input}
+                  editable={false}  // Make the TextInput read-only
+               />
+
             <Button
               title="Save Changes"
               onPress={handleUpdateRoomStatus}  // No need to pass room.id now
@@ -270,6 +324,7 @@ const RoomStatus = () => {
               <Text style={styles.roomDetail}>Room Number: {room.roomNumber}</Text>
               <Text style={styles.roomDetail}>Status: {room.status}</Text>
               <Text style={styles.roomDetail}>Location: {room.location}</Text>
+              <Text style={styles.roomDetail}>Date: {new Date(room.date).toDateString()}</Text>
 
               <Button
                 title="Edit Room"
@@ -315,6 +370,25 @@ const RoomStatus = () => {
               value={updatedRoomDetails.status}
               style={styles.input}
             />
+
+
+            {/* Date Picker */}
+            <Text style={styles.label}>Select Date</Text>
+                        <DateTimePicker
+                          value={updatedRoomDetails.date}
+                          mode="date"
+                          display="default"
+                          onChange={handleDateChange}
+                          style={styles.input}
+                        />
+
+              {/* Display selected date in TextInput */}
+                <TextInput
+                  placeholder="Selected Date"
+                  value={updatedRoomDetails.date.toDateString()}  // Show date in a readable format
+                  style={styles.input}
+                  editable={false}  // Make the TextInput read-only
+               />
 
                 <Button
                   title="Save Changes"

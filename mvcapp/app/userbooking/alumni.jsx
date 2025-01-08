@@ -86,6 +86,9 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
     const [showCheckInPicker, setShowCheckInPicker] = useState(false);
     const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
     const [receiptImages, setReceiptImages] = useState([]);
+    const [roomType, setRoomType] = useState('');
+    const [roomNumber, setRoomNumber] = useState('');
+
     const router = useRouter();
 
     useEffect(() => {
@@ -120,12 +123,15 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
     setCheckOutDate(null);
     setPhoneNumber('');
     setAmount('');
-    setReceiptImages([]); // Clear uploaded receipt images
+    setRoomType('');
+    setRoomNumber('');
+    setReceiptImages([]);
   };
+  
 
 
   const handleBookRoom = async () => {
-    if (!firstName || !lastName || !checkInDate || !checkOutDate || !phoneNumber || !amount) {
+    if (!firstName || !lastName || !checkInDate || !checkOutDate || !phoneNumber || !amount || !roomType || !roomNumber) {
       alert('Please fill all the fields.');
       return;
     }
@@ -137,7 +143,6 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
         return;
       }
   
-      // Prepare FormData for sending the request
       const formData = new FormData();
       formData.append('firstname', firstName);
       formData.append('lastname', lastName);
@@ -145,20 +150,20 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
       formData.append('checkout', checkOutDate.toISOString());
       formData.append('phonenumber', phoneNumber);
       formData.append('amount', amount);
-      formData.append('houseName', 'Alumni');  // Alumni' as houseName
+      formData.append('houseName', 'Alumni');
+      formData.append('roomType', roomType); // Add roomType
+      formData.append('roomNumber', roomNumber); // Add roomNumber
       formData.append('userId', storedUserId);
   
-      // Append each image in receiptImages to the FormData
       receiptImages.forEach((uri, index) => {
         const file = {
           uri: uri,
-          name: `receipt-${index}.jpg`,  // Give the file a name
-          type: 'image/jpeg',  // Assuming the image is a jpeg. Adjust based on actual image format
+          name: `receipt-${index}.jpg`,
+          type: 'image/jpeg',
         };
         formData.append('receiptImages', file);
       });
   
-      // Send the FormData to the backend
       const response = await fetch(`${apiUrl}/mvcapp/userbooking/Alumni`, {
         method: 'POST',
         headers: {
@@ -180,6 +185,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
       alert('Error booking room. Please try again.');
     }
   };
+  
 
 
   const handleImagePick = async () => {
@@ -292,6 +298,26 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
             onSubmitEditing={() => Keyboard.dismiss()}
           />
 
+            <TextInput
+              style={styles.input}
+              placeholder="Room Type"
+              placeholderTextColor="#b0b0b0"
+              value={roomType}
+              onChangeText={setRoomType}
+              returnKeyType="next"
+              onSubmitEditing={() => Keyboard.dismiss()}
+            />
+
+            <TextInput
+              style={styles.input}
+              placeholder="Room Number"
+              placeholderTextColor="#b0b0b0"
+              value={roomNumber}
+              keyboardType="numeric"
+              onChangeText={setRoomNumber}
+              returnKeyType="done"
+              onSubmitEditing={() => Keyboard.dismiss()}
+            />
 
           <TextInput
             style={styles.input}

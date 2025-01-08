@@ -158,7 +158,7 @@ const Alumni = () => {
         <Text style={styles.modalLabel}>Room Type:</Text>
         <Text style={styles.modalValue}>{roomDetails.roomType}</Text>
 
-        <Text style={styles.modalLabel}>Number of Rooms:</Text>
+        <Text style={styles.modalLabel}>Rooms:</Text>
         <Text style={styles.modalValue}>{roomDetails.roomNumber}</Text>
 
         {/* Status with conditional color */}

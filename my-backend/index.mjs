@@ -248,38 +248,52 @@ app.post('/login', async (req, res) => {
 
 // POST route to create a user booking
 app.post('/mvcapp/userbooking/:houseType', upload.array('receiptImages', 10), async (req, res) => {
-  // Handle the incoming request
-  const { firstname, lastname, checkin, checkout, phonenumber, amount, houseName, userId } = req.body;
+  const { 
+    firstname, 
+    lastname, 
+    checkin, 
+    checkout, 
+    phonenumber, 
+    amount, 
+    houseName, 
+    userId, 
+    roomType, // Added roomType
+    roomNumber // Added roomNumber
+  } = req.body;
+
   const pictureUrls = req.files.map(file => file.path); // Multer will store the file paths in req.files
 
   try {
-      const booking = await prisma.bookingrq.create({
-          data: {
-            firstname,
-            lastname,
-            checkin: new Date(checkin),
-            checkout: new Date(checkout),
-            phonenumber: phonenumber.trim(),
-            amount: parseInt(amount, 10),
-            houseName,
-            user: {
-              connect: {
-                id: parseInt(userId, 10), // Ensure the ID is an integer
-              },
-            },
-            pictureUrls: pictureUrls, // Ensure this matches your schema if it's an array
-          },
-        });
-        
-
-    const requestResponse = await prisma.requestresponse.create({
+    // Create a new booking
+    const booking = await prisma.bookingrq.create({
       data: {
-        firstname: firstname,
-        lastname: lastname,
+        firstname,
+        lastname,
         checkin: new Date(checkin),
         checkout: new Date(checkout),
         phonenumber: phonenumber.trim(),
-        amount: parseInt(amount),
+        amount: parseInt(amount, 10),
+        houseName,
+        roomType, // Include roomType
+        roomNumber: parseInt(roomNumber, 10), // Include roomNumber (ensure it's an integer)
+        user: {
+          connect: {
+            id: parseInt(userId, 10), // Ensure the ID is an integer
+          },
+        },
+        pictureUrls, // Ensure this matches your schema if it's an array
+      },
+    });
+
+    // Create a request response
+    const requestResponse = await prisma.requestresponse.create({
+      data: {
+        firstname,
+        lastname,
+        checkin: new Date(checkin),
+        checkout: new Date(checkout),
+        phonenumber: phonenumber.trim(),
+        amount: parseInt(amount, 10),
         houseName,
         userId: parseInt(userId, 10),
         bookingId: booking.id,
@@ -288,12 +302,14 @@ app.post('/mvcapp/userbooking/:houseType', upload.array('receiptImages', 10), as
       },
     });
 
+    // Respond with the created booking and request response
     res.status(201).json({ booking, requestResponse });
   } catch (error) {
     console.error('Error creating booking:', error);
     res.status(500).json({ error: 'Error creating booking' });
   }
 });
+
 
 
 // POST route to handle booking request responses
@@ -542,7 +558,26 @@ app.put('/mvcapp/requestresponse/:id', async (req, res) => {
     }
   });
   
+// Update room status
+app.put('/api/rooms/:id', async (req, res) => {
+  const { id } = req.params;
+  const { status, roomType, roomNumber, date } = req.body; // Added "date" to the destructured fields
 
+  console.log(`Received PUT request to update room with ID: ${id}`);
+  console.log(`Request body: `, { status, roomType, roomNumber, date });
+
+  try {
+    const updatedRoom = await prisma.roomAvailability.update({
+      where: { id: parseInt(id) },
+      data: { status, roomType, roomNumber, date }, // Include "date" in the data object
+    });
+    console.log(`Room updated successfully: `, updatedRoom);
+    res.json(updatedRoom);
+  } catch (error) {
+    console.error(`Error updating room with ID: ${id}`, error);
+    res.status(500).send('Error updating room details');
+  }
+});
 
 // Delete a booking request by ID
 app.delete('/mvcapp/userbooking/:id', async (req, res) => {
@@ -571,6 +606,7 @@ app.get('/api/rooms', async (req, res) => {
 });
 
 
+
 // GET Request to Retrieve Room by ID
 app.get('/rooms/:id', async (req, res) => {
   const roomId = parseInt(req.params.id); // Get the room ID from the URL
@@ -594,47 +630,6 @@ app.get('/rooms/:id', async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 });
-
-
-
-
-
-
-// Update room status
-app.put('/api/rooms/:id', async (req, res) => {
-  const { id } = req.params;
-  const { status, roomType, roomNumber } = req.body;  // Now handling more fields
-
-  console.log(`Received PUT request to update room with ID: ${id}`);
-  console.log(`Request body: `, { status, roomType, roomNumber });
-
-  try {
-    const updatedRoom = await prisma.roomAvailability.update({ // Correct casing here
-      where: { id: parseInt(id) },
-      data: { status, roomType, roomNumber },  // Update more fields
-    });
-    console.log(`Room updated successfully: `, updatedRoom); // Log the updated room details
-    res.json(updatedRoom);
-  } catch (error) {
-    console.error(`Error updating room with ID: ${id}`, error); // Log the error
-    res.status(500).send('Error updating room details');
-  }
-});
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // Start the server

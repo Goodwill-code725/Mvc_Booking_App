@@ -16,14 +16,17 @@ model Bookingrq {
   amount          Int?
   houseName       String?
   phonenumber     String?            @db.VarChar(11)
+  roomType        String?            // New field for room type
+  roomNumber      Int?               // New field for room number
 
   userId          Int?               // Foreign key to Login
   user            Login?             @relation(fields: [userId], references: [id])
   pictureUrls     String[]            
-    
+
   // Relation to Requestresponse (one-to-one)
   requestResponse Requestresponse?   @relation("BookingRequestResponse")
 }
+
 
 
 model Requestresponse {
@@ -79,8 +82,11 @@ model RoomAvailability {
   status      String   // Store room status (Available, Booked, etc.)
   roomType    String   // Store the type of room (Single, Double, Suite, etc.)
   location    String   // Store the location of the room
+  date        DateTime? // Optional field
+
 }
 
+  
 
 
 model AdminBooking {

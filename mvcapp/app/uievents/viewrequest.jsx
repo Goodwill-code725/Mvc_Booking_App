@@ -71,10 +71,15 @@ const ViewRequest = () => {
     router.push('/admintabs/bookings');
   };
 
-  const handleAccept = (id) => {
+  const handleAccept = (id, roomType, roomNumber) => {
+    console.log("Processing accept for:", { id, roomType, roomNumber });
     setSelectedBookingId(id);
-    setShowAcceptModal(true);
+    setRoomType(roomType || ''); // Set room type if provided
+    setRoomNumber(roomNumber?.toString() || ''); // Set room number and ensure it's a string
+    setShowAcceptModal(true); // Show the modal after setting the state
   };
+  
+  
 
   const submitAccept = async () => {
     if (!roomType || !roomNumber) {
@@ -239,12 +244,13 @@ const ViewRequest = () => {
                         </View>
 
                         <View style={styles.buttonsContainer}>
-                          <TouchableOpacity
-                            style={styles.acceptButton}
-                            onPress={() => handleAccept(userData.id)}
-                          >
-                            <Text style={styles.buttonText}>Accept</Text>
-                          </TouchableOpacity>
+                        <TouchableOpacity
+                          style={styles.acceptButton}
+                          onPress={() => handleAccept(userData.id, userData.roomType, userData.roomNumber)}
+                        >
+                          <Text style={styles.buttonText}>Accept</Text>
+                        </TouchableOpacity>
+
                           <TouchableOpacity
                             style={styles.declineButton}
                             onPress={() => handleDecline(userData.id)}
@@ -270,38 +276,39 @@ const ViewRequest = () => {
                     </Modal>
 
                     <Modal visible={showAcceptModal} transparent animationType="slide">
-                      <View style={styles.modalContainer}>
-                        <View style={styles.modalContent}>
-                          <Text style={styles.modalTitle}>Enter Room Details</Text>
-                          <TextInput
-                            style={styles.input}
-                            placeholder="Room Type"
-                            placeholderTextColor="#b0b0b0"
-                            value={roomType}
-                            onChangeText={setRoomType}
-                          />
-                          <TextInput
-                            style={styles.input}
-                            placeholder="Room Number"
-                            placeholderTextColor="#b0b0b0"
-                            value={roomNumber}
-                            onChangeText={setRoomNumber}
-                            keyboardType="numeric"
-                          />
-                          <View style={styles.modalButtons}>
-                            <TouchableOpacity onPress={submitAccept} style={styles.modalAcceptButton}>
-                              <Text style={styles.buttonText}>Submit</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                              onPress={() => setShowAcceptModal(false)}
-                              style={styles.modalCancelButton}
-                            >
-                              <Text style={styles.buttonText}>Cancel</Text>
-                            </TouchableOpacity>
-                          </View>
-                        </View>
-                      </View>
-                    </Modal>
+  <View style={styles.modalContainer}>
+    <View style={styles.modalContent}>
+      <Text style={styles.modalTitle}>Enter Room Details</Text>
+      <TextInput
+        style={styles.input}
+        placeholder="Room Type"
+        placeholderTextColor="#b0b0b0"
+        value={roomType} // Binds to updated state
+        onChangeText={setRoomType}
+      />
+      <TextInput
+        style={styles.input}
+        placeholder="Room Number"
+        placeholderTextColor="#b0b0b0"
+        value={roomNumber} // Binds to updated state
+        onChangeText={setRoomNumber}
+        keyboardType="numeric"
+      />
+      <View style={styles.modalButtons}>
+        <TouchableOpacity onPress={submitAccept} style={styles.modalAcceptButton}>
+          <Text style={styles.buttonText}>Submit</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setShowAcceptModal(false)}
+          style={styles.modalCancelButton}
+        >
+          <Text style={styles.buttonText}>Cancel</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  </View>
+</Modal>
+
             </ScrollView>
     </View>
   );
