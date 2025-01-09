@@ -7,7 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import * as FileSystem from 'expo-file-system';  
-
+import { SelectList } from 'react-native-dropdown-select-list';
 
 const handleImagePick = async () => {
   const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -88,6 +88,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
     const [receiptImages, setReceiptImages] = useState([]);
     const [roomType, setRoomType] = useState('');
     const [roomNumber, setRoomNumber] = useState('');
+    const [availableRooms, setAvailableRooms] = useState([]);
 
     const router = useRouter();
 
@@ -107,6 +108,35 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
       };
       loadUserId();
     }, []); 
+
+
+    useEffect(() => {
+      const fetchAvailableRooms = async () => {
+        try {
+          const response = await fetch(`${apiUrl}/api/rooms`);
+          const rooms = await response.json();
+          
+          // Filter rooms based on availability and id (only include rooms with id 1 or 2 that are available)
+          const filteredRooms = rooms.filter(room => (room.id === 1 || room.id === 2) && room.status === 'Available');
+          
+          setAvailableRooms(filteredRooms);  // Store the available rooms
+        } catch (error) {
+          console.error("Error fetching rooms:", error);
+        }
+      };
+    
+      fetchAvailableRooms();
+    }, [apiUrl]);
+    
+    useEffect(() => {
+      if (roomType) {
+        const filteredRooms = availableRooms.filter(room => room.roomType === roomType);
+        setAvailableRooms(filteredRooms);  // Update available rooms based on selected roomType
+      }
+    }, [roomType]);
+    
+    
+    
 
 
   const handleDateSelect = (date, type) => {
@@ -298,15 +328,19 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
             onSubmitEditing={() => Keyboard.dismiss()}
           />
 
-            <TextInput
-              style={styles.input}
-              placeholder="Room Type"
-              placeholderTextColor="#b0b0b0"
-              value={roomType}
-              onChangeText={setRoomType}
-              returnKeyType="next"
-              onSubmitEditing={() => Keyboard.dismiss()}
+
+            <SelectList
+              setSelected={setRoomType}  // Set the selected value to the roomType state
+              data={availableRooms.map(room => ({
+                key: room.id.toString(),  // Make sure keys are strings
+                value: room.roomType,     // Room type should be a property of the room
+              }))}
+              placeholder="Select Room Type"
+              boxStyles={styles.input}
+              dropdownStyles={styles.dropdown}
+              maxHeight={150}  // Adjust dropdown height as needed
             />
+
 
             <TextInput
               style={styles.input}
@@ -496,6 +530,21 @@ const styles = StyleSheet.create({
   },
   closeButtonText: {
     color: '#fff',
+  },
+  input: {
+    height: 40,
+    borderColor: '#ccc',
+    borderWidth: 1,
+    marginBottom: 15,
+    paddingHorizontal: 10,
+    borderRadius: 5,
+  },
+  dropdown: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    marginBottom: 15,
+    paddingHorizontal: 10,
+    borderRadius: 5,
   },
 });
 

@@ -45,6 +45,62 @@ app.use(cors());
 // Middleware to parse JSON requests
 app.use(express.json());
 
+//sample notify
+
+app.post('/send-notification', async (req, res) => {
+  const { userId, message } = req.body;
+
+  try {
+    // Retrieve the user's Expo push token from the database
+    const user = await prismaClient.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (user?.expoPushToken) {
+      const expoPushToken = user.expoPushToken;
+
+      // Create the message payload
+      const messagePayload = {
+        to: expoPushToken,
+        sound: 'default',
+        title: 'Booking Status Update',
+        body: message,
+        data: { customData: 'Booking Status' },
+      };
+
+      // Send the notification
+      const response = await fetch('https://exp.host/--/api/v2/push/send', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(messagePayload),
+      });
+
+      const responseData = await response.json();
+      if (response.status === 200) {
+        console.log('Notification sent successfully:', responseData);
+        res.status(200).json({ success: true, message: 'Notification sent successfully' });
+      } else {
+        console.error('Failed to send notification:', responseData);
+        res.status(400).json({ success: false, message: 'Failed to send notification' });
+      }
+    } else {
+      res.status(404).json({ success: false, message: 'User push token not found' });
+    }
+  } catch (error) {
+    console.error('Error sending notification:', error);
+    res.status(500).json({ success: false, message: 'Internal Server Error' });
+  }
+});
+
+app.listen(3000, () => {
+  console.log('Server is running on port 3000');
+});
+
+
+
+
 //get all accounts
 // GET /api/login - Fetch all login data
 app.get('/api/login', async (req, res) => {

@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import AsyncStorage from '@react-native-async-storage/async-storage'; // Import AsyncStorage
@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 
 const RequestResponse = () => {
-  const { apiUrl } = Constants.expoConfig.extra;  
+  const { apiUrl } = Constants.expoConfig.extra;
   const router = useRouter();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -15,19 +15,12 @@ const RequestResponse = () => {
 
   useEffect(() => {
     const getUserIdAndFetchRequests = async () => {
-     
       try {
-        // Retrieve userId from AsyncStorage
         const storedUserId = await AsyncStorage.getItem('userId');
         if (storedUserId) {
-          setUserId(storedUserId); // Set userId in state
+          setUserId(storedUserId);
 
-          // Fetch data from the API using the userId
-          console.log('Fetching requests for userId:', storedUserId);
           const response = await fetch(`${apiUrl}/mvcapp/Requestsresponse/${storedUserId}`);
-          console.log('Response Headers:', response.headers);
-          console.log('Response Status:', response.status);
-
           if (!response.ok) {
             throw new Error('Failed to fetch requests');
           }
@@ -42,25 +35,52 @@ const RequestResponse = () => {
         setError('Failed to load request data');
       } finally {
         setLoading(false);
-      } 
-
+      }
     };
 
     getUserIdAndFetchRequests();
   }, [apiUrl]);
 
+  const handleCancelBooking = (item) => {
+    Alert.alert(
+      "Are you sure?",
+      "Do you want to cancel this booking?",
+      [
+        { text: "No", style: "cancel" },
+        {
+          text: "Yes",
+          onPress: () => {
+            Alert.alert("Your Request is being processed. Please wait.");
+            console.log("Cancelling booking for:", item.id);
+            // Add API call logic here to handle cancellation
+          },
+        },
+      ]
+    );
+  };
+
   const renderRequest = ({ item }) => (
     <View style={styles.requestContainer}>
       <Text style={styles.requestText}>Name: {item.firstname} {item.lastname}</Text>
       <Text style={styles.requestText}>Room: {item.roomNumber}</Text>
-      <Text style={styles.requestText}>Date: {new Date(item.checkin).toLocaleDateString()} - {new Date(item.checkout).toLocaleDateString()}</Text>
+      <Text style={styles.requestText}>
+        Date: {new Date(item.checkin).toLocaleDateString()} - {new Date(item.checkout).toLocaleDateString()}
+      </Text>
       <Text style={styles.requestText}>Amount: {item.amount}</Text>
       <Text style={styles.requestText}>House Name: {item.houseName}</Text>
       <Text style={[styles.requestText, styles.statusText, getStatusStyle(item.status)]}>
         Status: {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
       </Text>
+  
+      {/* Show Cancel Button only for pending requests */}
+      {item.status.toLowerCase() === 'pending' && (
+        <TouchableOpacity style={styles.cancelButton} onPress={() => handleCancelBooking(item)}>
+          <Text style={styles.cancelButtonText}>Cancel Booking</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
+  
 
   const getStatusStyle = (status) => {
     switch (status.toLowerCase()) {
@@ -81,13 +101,11 @@ const RequestResponse = () => {
         <FontAwesome name="arrow-left" size={20} color="#000" />
       </TouchableOpacity>
       <Text style={styles.title}>Request Responses</Text>
-
       {loading && (
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color="#007bff" />
         </View>
       )}
-
       <FlatList
         data={requests}
         renderItem={renderRequest}
@@ -98,15 +116,11 @@ const RequestResponse = () => {
             <View style={styles.errorContainer}>
               <Text style={styles.errorText}>{error}</Text>
             </View>
-          ) : null
+          ) : (
+            !loading && <View style={styles.emptyContainer}><Text style={styles.emptyText}>No requests available.</Text></View>
+          )
         }
       />
-
-      {requests.length === 0 && !loading && !error && (
-        <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}>No requests available.</Text>
-        </View>
-      )}
     </View>
   );
 };
@@ -184,6 +198,17 @@ const styles = StyleSheet.create({
   emptyText: {
     color: '#333',
     fontSize: 16,
+  },
+  cancelButton: {
+    marginTop: 10,
+    padding: 10,
+    backgroundColor: '#FF746C',
+    borderRadius: 5,
+    alignItems: 'center',
+  },
+  cancelButtonText: {
+    color: '#fff',
+    fontWeight: 'bold',
   },
 });
 

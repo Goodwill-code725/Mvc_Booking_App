@@ -7,7 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import * as FileSystem from 'expo-file-system';  
-
+import { SelectList } from 'react-native-dropdown-select-list';
 
 const handleImagePick = async () => {
   const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -298,15 +298,17 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
             onSubmitEditing={() => Keyboard.dismiss()}
           />
 
-            <TextInput
-              style={styles.input}
-              placeholder="Room Type"
-              placeholderTextColor="#b0b0b0"
-              value={roomType}
-              onChangeText={setRoomType}
-              returnKeyType="next"
-              onSubmitEditing={() => Keyboard.dismiss()}
-            />
+             <SelectList
+                          setSelected={setRoomType} // Set the selected value to the roomType state
+                          data={[
+                            { key: '1', value: 'Pioneer Room' },
+                            
+                          ]}
+                          placeholder="Select Room Type"
+                          boxStyles={styles.input}
+                          dropdownStyles={styles.dropdown}
+                          maxHeight={150} // Adjust dropdown height as needed
+                        />
 
             <TextInput
               style={styles.input}

@@ -57,14 +57,16 @@ model Requestresponse {
 
 
 model Login {
-  id        Int                    @id @default(autoincrement())
-  username  String                 @unique
-  password  String
-  createdAt DateTime               @default(now())
-  updatedAt DateTime               @updatedAt
-  bookings  Bookingrq[]            // Relation to Bookingrq
-  requests  Requestresponse[]      // Back relation to Requestresponse
+  id            Int                @id @default(autoincrement())
+  username      String             @unique
+  password      String
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  bookings      Bookingrq[]        // Relation to Bookingrq
+  requests      Requestresponse[]  // Back relation to Requestresponse
+  expoPushToken String?            // New field for storing Expo push token (nullable)
 }
+
 
 model AdminLogin {
   id                Int                    @id @default(autoincrement())

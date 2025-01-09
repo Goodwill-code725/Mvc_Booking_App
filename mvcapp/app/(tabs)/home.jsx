@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
+import * as Notifications from 'expo-notifications';
 
 const Home = () => {
   // Access apiUrl from Constants.expoConfig.extra
@@ -12,39 +13,113 @@ const Home = () => {
   const [loading, setLoading] = useState(true); // State for loading indicator
   const [error, setError] = useState(null); // State for error handling
   const [userId, setUserId] = useState(null);
+  const [expoPushToken, setExpoPushToken] = useState(null); // State for Expo push token
 
-  useEffect(() => {
-    const getUserIdAndFetchRequests = async () => {
-      try {
-        // Retrieve userId from AsyncStorage
-        const storedUserId = await AsyncStorage.getItem('userId');
-        console.log("Stored User ID:", storedUserId); // Log the userId
-        if (storedUserId) {
-          setUserId(storedUserId); // Set userId in state
-
-          // Fetch data from the API using the userId
-          const response = await fetch(`${apiUrl}/mvcapp/Requestsresponse/${storedUserId}`);
-          console.log('Response Status:', response.status); // Log the status
-
-       
-
-          const data = await response.json();
-          console.log('No Request has been made', data); // Log the fetched data
-
-          setRequests(data); // Set requests in state
-        } else {
-          setError('User ID not found. Please log in again.');
-        }
-      } catch (err) {
-        console.error('Fetch error:', err.message);
-        setError('Failed to load request data');
-      } finally {
-        setLoading(false);
-      }
+  // Handle sending push notifications
+  const sendPushNotification = async (expoPushToken, message) => {
+    const messagePayload = {
+      to: expoPushToken,
+      sound: 'default',
+      title: 'Booking Status Update',
+      body: message,
+      data: { customData: 'Booking Status' },
     };
 
-    getUserIdAndFetchRequests();
-  }, [apiUrl]);
+    try {
+      const response = await fetch('https://exp.host/--/api/v2/push/send', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(messagePayload),
+      });
+      const data = await response.json();
+      if (response.status === 200) {
+        console.log('Notification sent successfully:', data);
+      } else {
+        console.error('Failed to send notification:', data);
+      }
+    } catch (error) {
+      console.error('Error sending notification:', error);
+    }
+  };
+
+  
+
+// Request push notification permissions and get the Expo push token
+const requestPushNotificationPermissions = async () => {
+  const { status } = await Notifications.requestPermissionsAsync();
+  if (status !== 'granted') {
+    alert('Permission to receive notifications was denied!');
+  } else {
+    console.log('Notification permissions granted!');
+    
+    // Get the push token for this device
+    const token = await Notifications.getExpoPushTokenAsync();
+    
+    // Log the token to see if it's being retrieved
+    console.log('Push Notification Token:', token.data);
+    
+    setExpoPushToken(token.data); // Store the token in state
+    await AsyncStorage.setItem('expoPushToken', token.data); // Save token in AsyncStorage
+  }
+};
+
+
+
+
+useEffect(() => {
+  // Request push notification permissions when the component mounts
+  requestPushNotificationPermissions();
+
+  const getUserIdAndFetchRequests = async () => {
+    try {
+      // Retrieve userId from AsyncStorage
+      const storedUserId = await AsyncStorage.getItem('userId');
+      console.log("Stored User ID:", storedUserId);
+      if (storedUserId) {
+        setUserId(storedUserId); // Set userId in state
+
+        // Fetch data from the API using the userId
+        const response = await fetch(`${apiUrl}/mvcapp/Requestsresponse/${storedUserId}`);
+        console.log('Response Status:', response.status); // Log the status
+
+        const data = await response.json();
+
+        // Set requests in state
+        setRequests(data);
+
+        // Send push notifications for each request based on its status change
+        data.forEach((request) => {
+          if (
+            (request.status === 'Accepted' || request.status === 'Declined') &&
+            request.expoPushToken
+          ) {
+            const message = `Your booking has been ${request.status}`;
+            sendPushNotification(request.expoPushToken, message);
+          }
+        });
+      } else {
+        setError('User ID not found. Please log in again.');
+      }
+    } catch (err) {
+      console.error('Fetch error:', err.message);
+      setError('Failed to load request data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Send a notification every time the page is loaded
+  if (expoPushToken) {
+    const message = 'Page has been opened. You have new updates!';
+    sendPushNotification(expoPushToken, message);
+  }
+
+  getUserIdAndFetchRequests();
+}, [apiUrl, expoPushToken]);
+
+  
 
   return (
     <ScrollView contentContainerStyle={styles.scrollViewContainer}>
