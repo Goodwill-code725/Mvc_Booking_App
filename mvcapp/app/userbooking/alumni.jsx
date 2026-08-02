@@ -6,41 +6,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
-import * as FileSystem from 'expo-file-system';  
+import * as FileSystem from 'expo-file-system';
 import { SelectList } from 'react-native-dropdown-select-list';
-
-const handleImagePick = async () => {
-  const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (permissionResult.granted === false) {
-    alert("Permission to access camera roll is required!");
-    return;
-  }
-
-  const result = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ImagePicker.MediaTypeOptions.Images,
-    allowsEditing: true,
-    aspect: [4, 3],
-    quality: 1,
-    selectionLimit: 0, // Set to 0 to allow multiple selections
-  });
-
-  if (!result.canceled) {
-    try {
-      const base64Images = await Promise.all(
-        result.assets.map(async (asset) => {
-          const base64 = await FileSystem.readAsStringAsync(asset.uri, {
-            encoding: FileSystem.EncodingType.Base64,
-          });
-          return base64;
-        })
-      );
-      setReceiptImages((prevImages) => [...prevImages, ...base64Images]);
-    } catch (error) {
-      console.error("Error converting images to Base64:", error);
-      alert("An error occurred while processing the images. Please try again.");
-    }
-  }
-};
+import globalStyles from '../../styles/globalStyles';
 
 const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   <Modal transparent={true} visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -67,77 +35,72 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
           style={{ height: 400 }}
         />
       </View>
-      <Pressable style={styles.closeButton} onPress={onClose}>
-        <Text style={styles.closeButtonText}>Close</Text>
+      <Pressable style={globalStyles.secondaryButton} onPress={onClose}>
+        <Text style={globalStyles.secondaryButtonText}>Close</Text>
       </Pressable>
     </View>
   </Modal>
-  );
+);
 
-  const Alumni = () => {
-    const { apiUrl } = Constants.expoConfig.extra;
-    const [userId, setUserId] = useState(null);
-    const [firstName, setFirstName] = useState('');
-    const [lastName, setLastName] = useState('');
-    const [checkInDate, setCheckInDate] = useState(null);
-    const [checkOutDate, setCheckOutDate] = useState(null);
-    const [phoneNumber, setPhoneNumber] = useState('');
-    const [amount, setAmount] = useState('');
-    const [showCheckInPicker, setShowCheckInPicker] = useState(false);
-    const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
-    const [receiptImages, setReceiptImages] = useState([]);
-    const [roomType, setRoomType] = useState('');
-    const [roomNumber, setRoomNumber] = useState('');
-    const [availableRooms, setAvailableRooms] = useState([]);
+const Alumni = () => {
+  const { apiUrl } = Constants.expoConfig.extra;
+  const [userId, setUserId] = useState(null);
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [checkInDate, setCheckInDate] = useState(null);
+  const [checkOutDate, setCheckOutDate] = useState(null);
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [amount, setAmount] = useState('');
+  const [showCheckInPicker, setShowCheckInPicker] = useState(false);
+  const [showCheckOutPicker, setShowCheckOutPicker] = useState(false);
+  const [receiptImages, setReceiptImages] = useState([]);
+  const [roomType, setRoomType] = useState('');
+  const [roomNumber, setRoomNumber] = useState('');
+  const [availableRooms, setAvailableRooms] = useState([]);
 
-    const router = useRouter();
+  const router = useRouter();
 
-    useEffect(() => {
-      const loadUserId = async () => {
-        try {
-          const storedUserId = await AsyncStorage.getItem('userId');
-          if (storedUserId) {
-            setUserId(storedUserId);
-            console.log('User ID loaded from storage:', storedUserId);
-          } else {
-            console.warn('No user ID found in storage');
-          }
-        } catch (error) {
-          console.error('Error loading user ID:', error);
+  useEffect(() => {
+    const loadUserId = async () => {
+      try {
+        const storedUserId = await AsyncStorage.getItem('userId');
+        if (storedUserId) {
+          setUserId(storedUserId);
+          console.log('User ID loaded from storage:', storedUserId);
+        } else {
+          console.warn('No user ID found in storage');
         }
-      };
-      loadUserId();
-    }, []); 
-
-
-    useEffect(() => {
-      const fetchAvailableRooms = async () => {
-        try {
-          const response = await fetch(`${apiUrl}/api/rooms`);
-          const rooms = await response.json();
-          
-          // Filter rooms based on availability and id (only include rooms with id 1 or 2 that are available)
-          const filteredRooms = rooms.filter(room => (room.id === 1 || room.id === 2) && room.status === 'Available');
-          
-          setAvailableRooms(filteredRooms);  // Store the available rooms
-        } catch (error) {
-          console.error("Error fetching rooms:", error);
-        }
-      };
-    
-      fetchAvailableRooms();
-    }, [apiUrl]);
-    
-    useEffect(() => {
-      if (roomType) {
-        const filteredRooms = availableRooms.filter(room => room.roomType === roomType);
-        setAvailableRooms(filteredRooms);  // Update available rooms based on selected roomType
+      } catch (error) {
+        console.error('Error loading user ID:', error);
       }
-    }, [roomType]);
-    
-    
-    
+    };
+    loadUserId();
+  }, []);
 
+  useEffect(() => {
+    const fetchAvailableRooms = async () => {
+      try {
+        const response = await fetch(`${apiUrl}/api/rooms`);
+        const rooms = await response.json();
+
+        // Filter rooms based on availability and id (only include rooms with id 1 or 2 that are available)
+        const filteredRooms = rooms.filter((room) => (room.id === 1 || room.id === 2) && room.status === 'Available');
+
+        setAvailableRooms(filteredRooms); // Store the available rooms
+      } catch (error) {
+        console.error('Error fetching rooms:', error);
+      }
+    };
+
+    fetchAvailableRooms();
+  }, [apiUrl]);
+
+  useEffect(() => {
+    if (roomType) {
+      const filteredRooms = availableRooms.filter((room) => room.roomType === roomType);
+      setAvailableRooms(filteredRooms); // Update available rooms based on selected roomType
+    }
+  }, [roomType]);
 
   const handleDateSelect = (date, type) => {
     if (type === 'checkIn') {
@@ -146,6 +109,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
       setCheckOutDate(date);
     }
   };
+
   const resetForm = () => {
     setFirstName('');
     setLastName('');
@@ -157,22 +121,20 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
     setRoomNumber('');
     setReceiptImages([]);
   };
-  
-
 
   const handleBookRoom = async () => {
     if (!firstName || !lastName || !checkInDate || !checkOutDate || !phoneNumber || !amount || !roomType || !roomNumber) {
       alert('Please fill all the fields.');
       return;
     }
-  
+
     try {
       const storedUserId = await AsyncStorage.getItem('userId');
       if (!storedUserId) {
         alert('User not logged in. Please log in to book a room.');
         return;
       }
-  
+
       const formData = new FormData();
       formData.append('firstname', firstName);
       formData.append('lastname', lastName);
@@ -184,7 +146,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
       formData.append('roomType', roomType); // Add roomType
       formData.append('roomNumber', roomNumber); // Add roomNumber
       formData.append('userId', storedUserId);
-  
+
       receiptImages.forEach((uri, index) => {
         const file = {
           uri: uri,
@@ -193,35 +155,42 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
         };
         formData.append('receiptImages', file);
       });
-  
+
       const response = await fetch(`${apiUrl}/mvcapp/userbooking/Alumni`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
         body: formData,
       });
-  
+
+      // TEMP DEBUG: read as text first so we can see what's actually coming back
+      const rawText = await response.text();
+      console.log('Response status:', response.status);
+      console.log('Raw response body:', rawText);
+
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (parseErr) {
+        console.error('Response was not valid JSON:', rawText);
+        alert('Server returned an unexpected response. Check console logs.');
+        return;
+      }
+
       if (response.ok) {
-        const booking = await response.json();
         alert('Booking successful!');
         resetForm();
       } else {
-        const error = await response.json();
-        alert(error.error || 'Something went wrong.');
+        alert(data.error || 'Something went wrong.');
       }
     } catch (error) {
       console.error('Error booking room:', error);
       alert('Error booking room. Please try again.');
     }
   };
-  
-
 
   const handleImagePick = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (permissionResult.granted === false) {
-      alert("Permission to access camera roll is required!");
+      alert('Permission to access camera roll is required!');
       return;
     }
 
@@ -234,25 +203,22 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
     });
 
     if (!result.canceled) {
-      setReceiptImages((prevImages) => [...prevImages, ...result.assets.map(asset => asset.uri)]);
+      setReceiptImages((prevImages) => [...prevImages, ...result.assets.map((asset) => asset.uri)]);
     }
   };
 
   const removeImage = (uri) => {
-    setReceiptImages(receiptImages.filter(image => image !== uri));
+    setReceiptImages(receiptImages.filter((image) => image !== uri));
   };
 
   return (
-    <LinearGradient 
-      colors={['#E2E4E6', '#F5F7FA']}
-      style={styles.container}
-    >
-      <Text style={styles.header}>Book Alumni Room</Text>
+    <LinearGradient colors={['#E2E4E6', '#F5F7FA']} style={globalStyles.container}>
+      <Text style={globalStyles.formHeader}>Book Alumni Room</Text>
 
       <ScrollView contentContainerStyle={styles.scrollContainer}>
-        <View style={styles.formContainer}>
+        <View style={globalStyles.formContainer}>
           <TextInput
-            style={styles.input}
+            style={globalStyles.formInput}
             placeholder="First Name"
             placeholderTextColor="#b0b0b0"
             value={firstName}
@@ -262,7 +228,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
           />
 
           <TextInput
-            style={styles.input}
+            style={globalStyles.formInput}
             placeholder="Last Name"
             placeholderTextColor="#b0b0b0"
             value={lastName}
@@ -280,7 +246,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
               value={checkInDate ? checkInDate.toLocaleDateString() : ''}
               editable={false}
             />
-            <Pressable onPress={() => setShowCheckInPicker(true)} style={styles.dateButton}>
+            <Pressable onPress={() => setShowCheckInPicker(true)} style={[globalStyles.secondaryButton, styles.dateButton]}>
               <Text style={styles.buttonText}>Add Date</Text>
             </Pressable>
           </View>
@@ -301,7 +267,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
               value={checkOutDate ? checkOutDate.toLocaleDateString() : ''}
               editable={false}
             />
-            <Pressable onPress={() => setShowCheckOutPicker(true)} style={styles.dateButton}>
+            <Pressable onPress={() => setShowCheckOutPicker(true)} style={[globalStyles.secondaryButton, styles.dateButton]}>
               <Text style={styles.buttonText}>Add Date</Text>
             </Pressable>
           </View>
@@ -314,7 +280,7 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
           )}
 
           <TextInput
-            style={styles.input}
+            style={globalStyles.formInput}
             placeholder="Phone Number"
             placeholderTextColor="#b0b0b0"
             keyboardType="numeric"
@@ -328,33 +294,31 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
             onSubmitEditing={() => Keyboard.dismiss()}
           />
 
-
-            <SelectList
-              setSelected={setRoomType}  // Set the selected value to the roomType state
-              data={availableRooms.map(room => ({
-                key: room.id.toString(),  // Make sure keys are strings
-                value: room.roomType,     // Room type should be a property of the room
-              }))}
-              placeholder="Select Room Type"
-              boxStyles={styles.input}
-              dropdownStyles={styles.dropdown}
-              maxHeight={150}  // Adjust dropdown height as needed
-            />
-
-
-            <TextInput
-              style={styles.input}
-              placeholder="Room Number"
-              placeholderTextColor="#b0b0b0"
-              value={roomNumber}
-              keyboardType="numeric"
-              onChangeText={setRoomNumber}
-              returnKeyType="done"
-              onSubmitEditing={() => Keyboard.dismiss()}
-            />
+          <SelectList
+            setSelected={setRoomType} // Set the selected value to the roomType state
+            data={availableRooms.map((room) => ({
+              key: room.id.toString(), // Make sure keys are strings
+              value: room.roomType, // Room type should be a property of the room
+            }))}
+            placeholder="Select Room Type"
+            boxStyles={globalStyles.formInput}
+            dropdownStyles={styles.dropdown}
+            maxHeight={150} // Adjust dropdown height as needed
+          />
 
           <TextInput
-            style={styles.input}
+            style={globalStyles.formInput}
+            placeholder="Room Number"
+            placeholderTextColor="#b0b0b0"
+            value={roomNumber}
+            keyboardType="numeric"
+            onChangeText={setRoomNumber}
+            returnKeyType="done"
+            onSubmitEditing={() => Keyboard.dismiss()}
+          />
+
+          <TextInput
+            style={globalStyles.formInput}
             placeholder="Amount"
             placeholderTextColor="#b0b0b0"
             keyboardType="numeric"
@@ -365,8 +329,8 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
           />
 
           {/* Upload Receipt Button */}
-          <Pressable style={styles.uploadButton} onPress={handleImagePick}>
-            <Text style={styles.uploadButtonText}>Upload Receipt</Text>
+          <Pressable style={[globalStyles.secondaryButton, styles.uploadButton]} onPress={handleImagePick}>
+            <Text style={globalStyles.secondaryButtonText}>Upload Receipt</Text>
           </Pressable>
 
           {/* Display Uploaded Images */}
@@ -383,11 +347,11 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
         </View>
 
         <View style={styles.buttonContainer}>
-          <Pressable style={styles.bookRoomButton} onPress={handleBookRoom}>
-            <Text style={styles.bookRoomButtonText}>Book Room</Text>
+          <Pressable style={[globalStyles.secondaryButton, styles.bookRoomButton]} onPress={handleBookRoom}>
+            <Text style={globalStyles.secondaryButtonText}>Book Room</Text>
           </Pressable>
-          <Pressable style={styles.backButton} onPress={() => router.push('/home')}>
-            <Text style={styles.backButtonText}>Return</Text>
+          <Pressable style={[globalStyles.secondaryButton, styles.backButton]} onPress={() => router.push('/home')}>
+            <Text style={globalStyles.secondaryButtonText}>Return</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -395,37 +359,11 @@ const CustomDatePicker = ({ visible, onClose, onDateSelect }) => (
   );
 };
 
+// Screen-specific styles: layout/positioning unique to this form (not reused elsewhere)
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-  },
   scrollContainer: {
     flexGrow: 1,
     justifyContent: 'space-between',
-  },
-  header: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  formContainer: {
-    flex: 1,
-    justifyContent: 'space-between',
-    borderWidth: 2,
-    borderColor: '#CEB657',
-    padding: 15,
-    borderRadius: 10,
-    backgroundColor: '#fff',
-  },
-  input: {
-    height: 40,
-    borderColor: '#ccc',
-    borderWidth: 1,
-    marginBottom: 15,
-    paddingHorizontal: 10,
-    borderRadius: 5,
   },
   dateContainer: {
     flexDirection: 'row',
@@ -441,23 +379,13 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   dateButton: {
-    backgroundColor: '#4E3B31', // Dark brown
-    padding: 10,
-    borderRadius: 5,
     marginLeft: 10,
   },
   buttonText: {
     color: '#fff',
   },
   uploadButton: {
-    backgroundColor: '#4E3B31', // Dark brown
-    padding: 10,
-    borderRadius: 5,
     marginBottom: 15,
-  },
-  uploadButtonText: {
-    color: '#fff',
-    textAlign: 'center',
   },
   imageContainer: {
     flexDirection: 'row',
@@ -490,27 +418,11 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   bookRoomButton: {
-    backgroundColor: '#4E3B31', // Dark brown
-    padding: 12,
-    borderRadius: 10,
     marginBottom: 15,
     width: '85%',
   },
-  bookRoomButtonText: {
-    color: '#fff',
-    textAlign: 'center',
-    fontSize: 20, // Increased font size for "Book Room" button text
-  },
   backButton: {
-    backgroundColor: '#4E3B31', // Dark brown
-    padding: 12,
-    borderRadius: 10,
     width: '85%',
-  },
-  backButtonText: {
-    color: '#fff',
-    textAlign: 'center',
-    fontSize: 20,
   },
   modalContainer: {
     flex: 1,
@@ -521,23 +433,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     borderRadius: 10,
     padding: 20,
-  },
-  closeButton: {
-    backgroundColor: '#4E3B31',
-    padding: 10,
-    borderRadius: 5,
-    marginTop: 15,
-  },
-  closeButtonText: {
-    color: '#fff',
-  },
-  input: {
-    height: 40,
-    borderColor: '#ccc',
-    borderWidth: 1,
-    marginBottom: 15,
-    paddingHorizontal: 10,
-    borderRadius: 5,
   },
   dropdown: {
     borderWidth: 1,

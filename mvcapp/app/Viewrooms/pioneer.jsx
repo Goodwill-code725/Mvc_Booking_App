@@ -5,26 +5,6 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome'; // Import FontA
 import { LinearGradient } from 'expo-linear-gradient'; // Import LinearGradient
 import Constants from 'expo-constants';
 
-
-useEffect(() => {
-  const fetchRoomData = async () => {
-    try {
-      const response = await fetch(`${apiUrl}/rooms/4`); // Fetch room data on mount
-      const data = await response.json();
-
-      if (response.ok) {
-        setRoomData(data); // Update room data
-      } else {
-        console.error('Failed to fetch room data:', data.message);
-      }
-    } catch (error) {
-      console.error('Error fetching room data:', error);
-    }
-  };
-
-  fetchRoomData();
-}, []);
-
 const Pioneer = () => {
   const router = useRouter();
   const { apiUrl } = Constants.expoConfig.extra; // Replace with your API URL from app.json
@@ -78,10 +58,6 @@ const Pioneer = () => {
   };
 
   // Handle booking navigation
- 
-  
-  
-
   // Open Modal
   const openModal = async () => {
     try {

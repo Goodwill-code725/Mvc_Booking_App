@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, FlatList, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, Alert } from 'react-native';
 import { useRouter } from 'expo-router'; // Import useRouter
 import Constants from 'expo-constants';
+import globalStyles from '../../styles/globalStyles';
 
 const Book = () => {
   const router = useRouter(); // Get the router object for navigation
@@ -24,7 +25,6 @@ const Book = () => {
         const data = await response.json();
 
         if (response.ok) {
-          // Process availability by room types
           const availability = roomTypes.reduce((acc, roomType) => {
             const roomsForType = data.filter((room) => roomType.roomIds.includes(room.id));
             acc[roomType.name] = roomsForType.some((room) => room.status === 'Available');
@@ -62,9 +62,8 @@ const Book = () => {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.header}>Book a Room</Text>
-
+    <View style={globalStyles.container}>
+      <Text style={globalStyles.header}>Book a Room</Text>
       {/* Display room types */}
       <FlatList
         data={roomTypes}
@@ -72,52 +71,19 @@ const Book = () => {
         renderItem={({ item }) => (
           <TouchableOpacity
             style={[
-              styles.roomCard,
-              !roomAvailability[item.name] && !isLoading && { backgroundColor: '#ccc' },
+              globalStyles.card,
+              !roomAvailability[item.name] && !isLoading && globalStyles.cardDisabled,
             ]}
             onPress={() => handleRoomSelect(item)}
             disabled={!roomAvailability[item.name] && !isLoading}
           >
-            <Text style={styles.roomName}>{item.name}</Text>
-            <Text style={styles.roomDescription}>{item.description}</Text>
+            <Text style={globalStyles.title}>{item.name}</Text>
+            <Text style={globalStyles.bodyMuted}>{item.description}</Text>
           </TouchableOpacity>
         )}
       />
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-    backgroundColor: '#f5f5f5',
-  },
-  header: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 20,
-  },
-  roomCard: {
-    backgroundColor: '#fff',
-    padding: 15,
-    marginVertical: 8,
-    borderRadius: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  roomName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 5,
-  },
-  roomDescription: {
-    fontSize: 14,
-    color: 'gray',
-  },
-});
 
 export default Book;

@@ -5,34 +5,57 @@ import cors from 'cors';
 import bcryptjs from 'bcryptjs';
 import path from 'path';
 import multer from 'multer';
-import nodemailer from 'nodemailer';// Import nodemailer
-
-
+import nodemailer from 'nodemailer';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+import { createClient } from '@supabase/supabase-js';
+import ws from 'ws';
 dotenv.config();
 const app = express();
 const prisma = new PrismaClient();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-// Get the directory name of the current module (fix for ES module)
-const __dirname = path.dirname(new URL(import.meta.url).pathname);
+//helper
+async function uploadToSupabase(file) {
+  const fileName = `${Date.now()}-${file.originalname}`;
 
-// Set up Multer storage
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, 'imageUpload/'); // Directory where images will be saved
-  },
-  filename: function (req, file, cb) {
-    cb(null, Date.now() + path.extname(file.originalname)); 
-  },
-});
+  const { data, error } = await supabase.storage
+    .from(BUCKET_NAME)
+    .upload(fileName, file.buffer, {
+      contentType: file.mimetype,
+    });
 
+  if (error) throw error;
 
+  const { data: publicUrlData } = supabase.storage
+    .from(BUCKET_NAME)
+    .getPublicUrl(fileName);
 
-// Create the Multer instance
+  return publicUrlData.publicUrl;
+}
+
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SECRET_KEY,
+  {
+    realtime: {
+      transport: ws,
+    },
+  }
+);
+
+const BUCKET_NAME = 'mvcapp-images'; // use your actual bucket name
+
+// Multer now keeps files in memory instead of writing to disk
+const storage = multer.memoryStorage();
 const upload = multer({ storage: storage });
 
 
-// Serve static files from the imageUpload directory
-app.use('/uploads', express.static('imageUpload'));
+
+
+
+
 
 app.use((req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -93,12 +116,6 @@ app.post('/send-notification', async (req, res) => {
     res.status(500).json({ success: false, message: 'Internal Server Error' });
   }
 });
-
-app.listen(3000, () => {
-  console.log('Server is running on port 3000');
-});
-
-
 
 
 //get all accounts
@@ -313,11 +330,13 @@ app.post('/mvcapp/userbooking/:houseType', upload.array('receiptImages', 10), as
     amount, 
     houseName, 
     userId, 
-    roomType, // Added roomType
-    roomNumber // Added roomNumber
+    roomType, 
+    roomNumber 
   } = req.body;
 
-  const pictureUrls = req.files.map(file => file.path); // Multer will store the file paths in req.files
+  const pictureUrls = req.files && req.files.length > 0
+    ? await Promise.all(req.files.map(file => uploadToSupabase(file)))
+    : [];
 
   try {
     // Create a new booking
@@ -457,7 +476,7 @@ app.post('/mvcapp/adminbooking/create', upload.array('receiptImages', 10), async
   }
 
   // Extract the file paths
-  const pictureUrls = req.files.map(file => file.path);
+  const pictureUrls = await Promise.all(req.files.map(file => uploadToSupabase(file)));
 
   try {
     // Create the booking
@@ -546,8 +565,6 @@ app.post('/adminlogin', async (req, res) => {
 });
 
 //sample
-
-
 app.get('/mvcapp/userbooking/:id', async (req, res) => {
     const { id } = req.params;
     try {

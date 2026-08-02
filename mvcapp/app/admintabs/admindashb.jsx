@@ -51,7 +51,6 @@ const AdminDashboard = () => {
   );
 
   return (
-    <ScrollView contentContainerStyle={styles.scrollContainer}>
       <View style={styles.container}>
         <Calendar style={styles.calendar} />
         <TouchableOpacity onPress={handleViewReport} style={styles.button}>
@@ -77,7 +76,6 @@ const AdminDashboard = () => {
           </View>
         </View>
       </View>
-    </ScrollView>
   );
 };
 

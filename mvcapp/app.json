@@ -35,7 +35,7 @@
       "typedRoutes": true
     },
     "extra": {
-      "apiUrl": "https://f5e3-202-137-112-200.ngrok-free.app"
+      "apiUrl": "https://booking-app-backend-test.onrender.com"
     }
   }
 }
