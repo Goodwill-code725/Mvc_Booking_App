@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Modal } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal } from 'react-native';
+import { Image } from 'expo-image';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
@@ -17,15 +18,15 @@ const Alumni = () => {
     const fetchRoomData = async () => {
       try {
         setIsLoading(true);
-  
+
         // Fetch Room 1 details
         const response1 = await fetch(`${apiUrl}/rooms/1`);
         const data1 = await response1.json();
-  
+
         // Fetch Room 2 details
         const response2 = await fetch(`${apiUrl}/rooms/2`);
         const data2 = await response2.json();
-  
+
         if (response1.ok && response2.ok) {
           setAllRoomsData([data1, data2]); // Assuming API returns data for each room
         } else {
@@ -37,11 +38,9 @@ const Alumni = () => {
         setIsLoading(false);
       }
     };
-  
+
     fetchRoomData();
   }, []);
-  
-
 
   const getStatusColor = (status) => {
     if (status === 'Available') {
@@ -51,9 +50,6 @@ const Alumni = () => {
     }
     return 'black'; // Default color if status doesn't match
   };
-
-
-
 
   // Function to fetch room details based on room ID
   const fetchRoomDetails = async (roomId) => {
@@ -68,7 +64,7 @@ const Alumni = () => {
   };
 
   const handleBack = () => {
-    router.replace('/(tabs)/home'); // Navigates to the home screen
+    router.back(); 
   };
 
   const handleBookNow = (roomId) => {
@@ -77,28 +73,19 @@ const Alumni = () => {
       alert('Room information is unavailable. Please try again later.');
       return;
     }
-  
+
     if (room.status === 'Not Available' || room.status === 'Fully Booked') {
       alert('The room is not available. Please try again later.');
     } else {
       router.push(`/userbooking/alumni`); // Adjust the path based on your routes
     }
   };
-  
-  
+
   return (
     <LinearGradient
       colors={['#e0f7fa', '#ffffff']} // Gradient colors
       style={styles.container}
     >
-      {/* Fixed Header with Back Button */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-          <FontAwesome name="arrow-left" size={24} color="#007bff" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Alumni Rooms</Text>
-      </View>
-
       {/* Scrollable Content */}
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Room 1 Title */}
@@ -108,6 +95,7 @@ const Alumni = () => {
         <Image
           source={require('../pictures/dining.jpg')}
           style={styles.roomImage}
+          contentFit="cover"
         />
 
         {/* Room 1 Information Container */}
@@ -124,7 +112,7 @@ const Alumni = () => {
           <Text style={styles.inclusionItem}>- Air conditioning</Text>
           <Text style={styles.inclusionItem}>- Private bathroom</Text>
           <Text style={styles.inclusionItem}>- Hot and cold shower</Text>
-          
+
           {/* Book Now Button */}
           <TouchableOpacity
             style={[
@@ -150,6 +138,7 @@ const Alumni = () => {
         <Image
           source={require('../pictures/room.webp')}
           style={styles.roomImage}
+          contentFit="cover"
         />
 
         {/* Room 2 Information Container */}
@@ -167,7 +156,7 @@ const Alumni = () => {
           <Text style={styles.inclusionItem}>- Private bathroom</Text>
           <Text style={styles.inclusionItem}>- Hot and cold shower</Text>
           <Text style={styles.inclusionItem}>- Mini-bar</Text>
-          
+
           {/* Book Now Button */}
           <TouchableOpacity
             style={[
@@ -197,55 +186,52 @@ const Alumni = () => {
 
       {/* Modal for Room Availability */}
       <Modal
-  visible={modalVisible}
-  animationType="slide"
-  transparent={true}
-  onRequestClose={() => setModalVisible(false)}
->
-  <View style={styles.modalOverlay}>
-    <View style={styles.modalContainer}>
-      <Text style={styles.modalTitle}>Room Availability</Text>
-      
-      {/* Room Type, Number of Rooms, and Location */}
-      <View style={styles.modalContent}>
-        <Text style={styles.modalLabel}>Room Type:</Text>
-        <Text style={styles.modalValue}>{roomDetails.roomType}</Text>
+        visible={modalVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            <Text style={styles.modalTitle}>Room Availability</Text>
 
-        <Text style={styles.modalLabel}>Room(s):</Text>
-        <Text style={styles.modalValue}>{roomDetails.roomNumber}</Text>
+            {/* Room Type, Number of Rooms, and Location */}
+            <View style={styles.modalContent}>
+              <Text style={styles.modalLabel}>Room Type:</Text>
+              <Text style={styles.modalValue}>{roomDetails.roomType}</Text>
 
-       
+              <Text style={styles.modalLabel}>Room(s):</Text>
+              <Text style={styles.modalValue}>{roomDetails.roomNumber}</Text>
 
-        <Text style={styles.modalLabel}>Location:</Text>
-        <Text style={styles.modalValue}>{roomDetails.location}</Text>
-        
-        <Text style={styles.modalLabel}>Will be available on:</Text>
-        <Text style={styles.modalValue}>{new Date(roomDetails.date).toDateString()}</Text>
+              <Text style={styles.modalLabel}>Location:</Text>
+              <Text style={styles.modalValue}>{roomDetails.location}</Text>
 
-         {/* Status with conditional color */}
-        <Text style={[styles.modalLabel, { color: getStatusColor(roomDetails.status) }]}>
-          Status:
-        </Text>
-        <Text style={[styles.modalValue, { color: getStatusColor(roomDetails.status) }]}>
-          {roomDetails.status}
-        </Text>
-      </View>
+              <Text style={styles.modalLabel}>Will be available on:</Text>
+              <Text style={styles.modalValue}>{new Date(roomDetails.date).toDateString()}</Text>
 
-      {/* Close Button */}
-      <TouchableOpacity style={styles.modalCloseButton} onPress={() => setModalVisible(false)}>
-        <Text style={styles.modalCloseButtonText}>Close</Text>
-      </TouchableOpacity>
-    </View>
-  </View>
-</Modal>
+              {/* Status with conditional color */}
+              <Text style={[styles.modalLabel, { color: getStatusColor(roomDetails.status) }]}>
+                Status:
+              </Text>
+              <Text style={[styles.modalValue, { color: getStatusColor(roomDetails.status) }]}>
+                {roomDetails.status}
+              </Text>
+            </View>
 
+            {/* Close Button */}
+            <TouchableOpacity style={styles.modalCloseButton} onPress={() => setModalVisible(false)}>
+              <Text style={styles.modalCloseButtonText}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </LinearGradient>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    // Removed flex: 1 to disable flexbox layout
+    flex: 1,
   },
   header: {
     paddingHorizontal: 15,
@@ -279,7 +265,6 @@ const styles = StyleSheet.create({
   roomImage: {
     width: '100%',
     height: 200,
-    resizeMode: 'cover',
     borderRadius: 10,
     marginBottom: 20,
   },
@@ -348,7 +333,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     // Removed color to prevent highlighting
   },
-   modalOverlay: {
+  modalOverlay: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',

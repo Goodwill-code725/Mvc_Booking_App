@@ -57,7 +57,7 @@ export default function AdminLoginScreen() {
 
   return (
     <View style={styles.container}>
-      <Image source={require('./pictures/Picture1.jpg')} style={styles.logo} />
+      <Image source={require('../pictures/Picture1.jpg')} style={styles.logo} />
       <Text style={styles.title}>Admin Login</Text>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}

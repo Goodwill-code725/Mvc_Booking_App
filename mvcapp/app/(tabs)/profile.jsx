@@ -1,28 +1,28 @@
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Modal } from 'react-native';
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'expo-router'; 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import { Alert } from 'react-native';
+import { useAuth } from '../../context/authContext';
 
 const Profile = () => {
   const router = useRouter();
+  const { userId, updateUserId } = useAuth();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [password, setPassword] = useState(''); // State for editing password
-  const [isModalVisible, setIsModalVisible] = useState(false); // Modal visibility
-  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false); // Loading state for password update
-  const { apiUrl } = Constants.expoConfig.extra; 
+  const [password, setPassword] = useState('');
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+  const { apiUrl } = Constants.expoConfig.extra;
 
   useEffect(() => {
+    if (!userId) {
+      router.push('/');
+      return;
+    }
+
     const fetchProfile = async () => {
       try {
-        const userId = await AsyncStorage.getItem('userId');
-        if (!userId) {
-          router.push('/'); 
-          return;
-        }
-
         const response = await fetch(`${apiUrl}/profile/${userId}`);
         const data = await response.json();
 
@@ -39,10 +39,15 @@ const Profile = () => {
     };
 
     fetchProfile();
-  }, [apiUrl]);
+  }, [apiUrl, userId]);
 
-  const handleLogout = () => {
-    router.push('/');
+  const handleLogout = async () => {
+    try {
+      await updateUserId(null);
+      router.replace('/(auth)/login');
+    } catch (error) {
+      Alert.alert('Error', 'Failed to log out. Please try again.');
+    }
   };
 
   const handlePasswordChange = async () => {
@@ -51,7 +56,7 @@ const Profile = () => {
       return;
     }
 
-    setIsUpdatingPassword(true); // Start loading state
+    setIsUpdatingPassword(true);
 
     try {
       const response = await fetch(`${apiUrl}/update-password/${user.id}`, {
@@ -65,7 +70,7 @@ const Profile = () => {
       if (response.ok) {
         Alert.alert('Success', 'Password updated successfully!');
         setPassword('');
-        setIsModalVisible(false); // Close the modal
+        setIsModalVisible(false);
       } else {
         const errorData = await response.json();
         Alert.alert('Error', `Failed to update password: ${errorData.message}`);
@@ -73,7 +78,7 @@ const Profile = () => {
     } catch (error) {
       Alert.alert('Error', 'An error occurred while updating the password.');
     } finally {
-      setIsUpdatingPassword(false); // End loading state
+      setIsUpdatingPassword(false);
     }
   };
 
@@ -103,12 +108,11 @@ const Profile = () => {
         <Text style={styles.buttonText}>Log Out</Text>
       </TouchableOpacity>
 
-      {/* Modal for password change */}
       <Modal
         visible={isModalVisible}
         animationType="slide"
         transparent={true}
-        onRequestClose={() => setIsModalVisible(false)} // Close the modal on back press
+        onRequestClose={() => setIsModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
@@ -117,7 +121,7 @@ const Profile = () => {
               style={styles.input}
               value={password}
               onChangeText={setPassword}
-              secureTextEntry={true} // Mask the password
+              secureTextEntry={true}
               placeholder="Enter new password"
             />
             <TouchableOpacity style={styles.button} onPress={handlePasswordChange}>
@@ -125,7 +129,7 @@ const Profile = () => {
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.button, styles.cancelButton]}
-              onPress={() => setIsModalVisible(false)} // Close the modal without saving
+              onPress={() => setIsModalVisible(false)}
             >
               <Text style={styles.buttonText}>Cancel</Text>
             </TouchableOpacity>
@@ -192,7 +196,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent background
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   modalContent: {
     width: '80%',
