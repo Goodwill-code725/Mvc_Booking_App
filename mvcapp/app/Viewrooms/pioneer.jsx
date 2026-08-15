@@ -99,13 +99,7 @@ const Pioneer = () => {
       colors={['#e0f7fa', '#ffffff']} // Gradient colors
       style={styles.container}
     >
-      {/* Fixed Header with Back Button */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-          <FontAwesome name="arrow-left" size={24} color="#007bff" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Pioneer</Text>
-      </View>
+     
 
       {/* Scrollable Content */}
       <ScrollView contentContainerStyle={styles.scrollContent}>

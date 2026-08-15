@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Constants from 'expo-constants';
 import { useAuth } from '../../context/authContext';
+import * as Notifications from 'expo-notifications';
 
 export default function LoginScreen() {
   const [username, setUsername] = useState('');
@@ -17,9 +18,7 @@ export default function LoginScreen() {
   const [createError, setCreateError] = useState('');
   const router = useRouter();
   const { updateUserId } = useAuth();
-
   const { apiUrl } = Constants.expoConfig.extra;
-
   const handleLogin = async () => {
     try {
       const response = await fetch(`${apiUrl}/login`, {
@@ -35,6 +34,7 @@ export default function LoginScreen() {
 
       const data = await response.json();
       await updateUserId(data.userId.toString());
+      await registerForPushNotifications(data.userId.toString(), apiUrl);
       router.push('/(tabs)/home');
     } catch (err) {
       setError(err.message || 'An error occurred. Please try again.');

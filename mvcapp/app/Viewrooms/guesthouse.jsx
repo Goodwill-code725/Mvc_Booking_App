@@ -54,12 +54,6 @@ const Guesthouse = () => {
       colors={['#e0f7fa', '#ffffff']}
       style={styles.container}
     >
-      <View style={styles.header}>
-        <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-          <FontAwesome name="arrow-left" size={24} color="#007bff" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Guesthouse</Text>
-      </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <Text style={styles.roomTitle}>Mountain View College Guesthouse</Text>

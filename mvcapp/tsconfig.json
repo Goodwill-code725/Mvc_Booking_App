@@ -13,17 +13,10 @@
     }
   },
   "include": [
-    "**/*.ts",
-    "**/*.jsx",
-    ".expo/types/**/*.ts",
-    "expo-env.d.ts",
-    "app/home.jsx",
-    "app/(tabs)/book.jsx",
-    "app/index.jsx",
-    "app/+html.jsx",
-    "app/(tabs)/Home.jsx",
-    "app/(tabs)/explore.jsx",
-    "app/index.jsx",
-    "nativewind-env.d.ts"
-  ]
+  "**/*.ts",
+  "**/*.jsx",
+  ".expo/types/**/*.ts",
+  "expo-env.d.ts",
+  "nativewind-env.d.ts"
+]
 }

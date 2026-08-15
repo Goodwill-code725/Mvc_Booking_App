@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Image, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Image, ActivityIndicator } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
@@ -33,15 +33,15 @@ const Home = () => {
   }, [apiUrl, userId]);
 
   const RoomCard = ({ image, title, subtitle, buttonLabel, onPress }) => (
-    <View style={styles.card}>
-      <Image source={image} style={styles.cardImage} resizeMode="cover" />
-      <View style={styles.cardInfo}>
-        <View style={styles.cardTextGroup}>
-          <Text style={styles.cardTitle}>{title}</Text>
-          {subtitle ? <Text style={styles.cardSubtitle}>{subtitle}</Text> : null}
+    <View style={globalStyles.roomCard}>
+      <Image source={image} style={globalStyles.roomCardImage} resizeMode="cover" />
+      <View style={globalStyles.roomCardInfo}>
+        <View style={globalStyles.roomCardTextGroup}>
+          <Text style={globalStyles.roomCardTitle}>{title}</Text>
+          {subtitle ? <Text style={globalStyles.roomCardSubtitle}>{subtitle}</Text> : null}
         </View>
-        <TouchableOpacity style={styles.cardButton} onPress={onPress}>
-          <Text style={styles.cardButtonText}>{buttonLabel}</Text>
+        <TouchableOpacity style={globalStyles.roomCardButton} onPress={onPress}>
+          <Text style={globalStyles.roomCardButtonText}>{buttonLabel}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -49,14 +49,14 @@ const Home = () => {
 
   return (
     <ScrollView contentContainerStyle={globalStyles.scrollViewContainer}>
-      <View style={[globalStyles.container, styles.homeContainer]}>
+      <View style={[globalStyles.container, globalStyles.homeContainer]}>
         <Text style={globalStyles.screenTitle}>Check out our rooms</Text>
 
         <RoomCard
           image={require('../pictures/room.webp')}
           title="Alumni"
           subtitle="Minimalist Suite"
-          buttonLabel="View Details"
+          buttonLabel="Book Now"
           onPress={() => router.push('/Viewrooms/alumni')}
         />
 
@@ -70,7 +70,7 @@ const Home = () => {
         <RoomCard
           image={require('../pictures/pioneer.jpg')}
           title="Pioneer"
-          buttonLabel="View Details"
+          buttonLabel="Book Now"
           onPress={() => router.push('/Viewrooms/pioneer')}
         />
 
@@ -81,68 +81,5 @@ const Home = () => {
     </ScrollView>
   );
 };
-
-const styles = StyleSheet.create({
-  homeContainer: {
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    backgroundColor: '#FFFFFF',
-    paddingTop: 40,
-  },
-  card: {
-    width: '100%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    marginBottom: 20,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#e6e6e6',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.22,
-    shadowRadius: 10,
-    elevation: 8,
-  },
-  cardImage: {
-    width: '100%',
-    height: 180,
-  },
-  cardInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  cardTextGroup: {
-    flexShrink: 1,
-  },
-  cardTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#1a1a1a',
-  },
-  cardSubtitle: {
-    fontSize: 14,
-    color: '#7a7a7a',
-    marginTop: 2,
-  },
-  cardButton: {
-    borderWidth: 1.5,
-    borderColor: '#0f1f3d',
-    borderRadius: 20,
-    paddingVertical: 8,
-    width: 130,
-    alignItems: 'center',
-  },
-  cardButtonText: {
-    color: '#0f1f3d',
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  scrollView: {
-    maxHeight: 200,
-  },
-});
 
 export default Home;

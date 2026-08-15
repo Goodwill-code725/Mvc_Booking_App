@@ -29,9 +29,9 @@ export const typography = {
   header: { fontSize: 24, fontWeight: 'bold' },
   title: { fontSize: 18, fontWeight: 'bold' },
   body: { fontSize: 14 },
-  screenTitle: { fontSize: 36, fontWeight: 'bold' }, // new — used for big page titles like "Check out our rooms"
-  sectionTitle: { fontSize: 24, fontWeight: 'bold' }, // new — used for "Notifications" style headers
-};
+  screenTitle: { fontSize: 26, fontWeight: 'bold' },
+  sectionTitle: { fontSize: 24, fontWeight: 'bold' },
+} as const;
 
 export const radii = { card: 8, button: 4, image: 10 };
 

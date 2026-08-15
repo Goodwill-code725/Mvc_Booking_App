@@ -130,7 +130,49 @@ secondaryButtonText: {
   color: '#fff',
   textAlign: 'center',
   fontSize: 20,
-},
+},// Room card list item (image + info row)
+  roomCard: {
+    flexDirection: 'row',
+    backgroundColor: colors.card,
+    borderRadius: radii.card,
+    marginBottom: spacing.md,
+    overflow: 'hidden',
+    ...shadow,
+  },
+  roomCardImage: {
+    width: 100,
+    height: 100,
+  },
+  roomCardInfo: {
+    flex: 1,
+    padding: spacing.md,
+    justifyContent: 'space-between',
+  },
+  roomCardTextGroup: {
+    marginBottom: spacing.sm,
+  },
+  roomCardTitle: {
+    ...typography.title,
+  },
+  roomCardSubtitle: {
+    ...typography.body,
+    color: colors.textMuted,
+  },
+  roomCardButton: {
+    backgroundColor: colors.primary,
+    paddingVertical: 8,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.button,
+    alignSelf: 'flex-end',
+  },
+  roomCardButtonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+  },
+  homeContainer: {
+    paddingBottom: spacing.lg,
+  },
+
 });
 
 export default globalStyles;

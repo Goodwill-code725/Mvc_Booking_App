@@ -1,11 +1,11 @@
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import AsyncStorage from '@react-native-async-storage/async-storage'; // Import AsyncStorage
+import AsyncStorage from '@react-native-async-storage/async-storage'; 
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 
-const RequestResponse = () => {
+  const RequestResponse = () => {
   const { apiUrl } = Constants.expoConfig.extra;
   const router = useRouter();
   const [requests, setRequests] = useState([]);
@@ -97,9 +97,6 @@ const RequestResponse = () => {
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-        <FontAwesome name="arrow-left" size={20} color="#000" />
-      </TouchableOpacity>
       <Text style={styles.title}>Request Responses</Text>
       {loading && (
         <View style={styles.loaderContainer}>

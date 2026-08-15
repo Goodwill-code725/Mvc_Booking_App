@@ -1,6 +1,28 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
+import { View, Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+
+const CustomHeader = ({ title }) => {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View
+      style={{
+        backgroundColor: '#213A57',
+        paddingTop: insets.top,
+        paddingBottom: 8,
+        paddingHorizontal: 16,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center', // no right-side action here, so just center the title
+      }}
+    >
+      <Text style={{ color: '#fff', fontSize: 20, fontWeight: '600' }}>{title}</Text>
+    </View>
+  );
+};
 
 const AdminLayout = () => {
   return (
@@ -15,29 +37,15 @@ const AdminLayout = () => {
           fontSize: 12,
         },
         tabBarItemStyle: {
-          marginHorizontal: 0, // Adjust as needed
+          marginHorizontal: 0,
         },
-        headerStyle: {
-          backgroundColor: '#213A57', // Apply the background color to the header
-          height: 70, // Adjust the height of the header as needed
-        },
-        headerTintColor: '#fff', // Set the text color for the header
-        headerTitleStyle: {
-          fontWeight: 'bold',
-          fontSize: 16, // Adjust the font size for the title
-        },
-        headerTitleAlign: 'center', // Ensure the title stays centered horizontally
-        headerTitleContainerStyle: {
-          justifyContent: 'center', // Vertically center the title
-          alignItems: 'center', // Horizontally center the title
-        },
+        header: ({ options }) => <CustomHeader title={options.title} />,
       }}
     >
       <Tabs.Screen
         name="admindashb"
         options={{
           title: "Dashboard",
-          headerTitleAlign: 'center', // Center the title in this screen
           tabBarIcon: ({ color, size }) => (
             <FontAwesome5 name="chalkboard-teacher" size={size} color={color} />
           ),
@@ -48,7 +56,6 @@ const AdminLayout = () => {
         name="bookings"
         options={{
           title: "Bookings",
-          headerTitleAlign: 'center', // Center the title in this screen
           tabBarIcon: ({ color, size }) => (
             <FontAwesome5 name="calendar-alt" size={size} color={color} />
           ),
@@ -59,7 +66,6 @@ const AdminLayout = () => {
         name="history"
         options={{
           title: "History",
-          headerTitleAlign: 'center', 
           tabBarIcon: ({ color, size }) => (
             <FontAwesome5 name="file" size={size} color={color} />
           ),
@@ -70,7 +76,6 @@ const AdminLayout = () => {
         name="adminprofile"
         options={{
           title: "Profile",
-          headerTitleAlign: 'center', // Center the title in this screen
           tabBarIcon: ({ color, size }) => (
             <FontAwesome5 name="user" size={size} color={color} />
           ),
